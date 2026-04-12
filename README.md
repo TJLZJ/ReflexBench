@@ -1,145 +1,99 @@
-# Template for Isaac Lab Projects
-
-## Overview
-
-This project/repository serves as a template for building projects or extensions based on Isaac Lab.
-It allows you to develop in an isolated environment, outside of the core Isaac Lab repository.
-
-**Key Features:**
-
-- `Isolation` Work outside the core Isaac Lab repository, ensuring that your development efforts remain self-contained.
-- `Flexibility` This template is set up to allow your code to be run as an extension in Omniverse.
-
-**Keywords:** extension, template, isaaclab
+# EMBench: Efficient Manipulation Benchmark
 
 ## Installation
 
 - Install Isaac Lab by following the [installation guide](https://isaac-sim.github.io/IsaacLab/main/source/setup/installation/index.html).
   We recommend using the conda or uv installation as it simplifies calling Python scripts from the terminal.
 
-- Clone or copy this project/repository separately from the Isaac Lab installation (i.e. outside the `IsaacLab` directory):
+- Clone or copy this project/repository separately from the Isaac Lab installation (i.e. outside the `IsaacLab` directory).
 
 - Using a python interpreter that has Isaac Lab installed, install the library in editable mode using:
 
     ```bash
-    # use 'PATH_TO_isaaclab.sh|bat -p' instead of 'python' if Isaac Lab is not installed in Python venv or conda
     python -m pip install -e source/EMBench
+    ```
 
 - Verify that the extension is correctly installed by:
 
-    - Listing the available tasks:
-
-        Note: It the task name changes, it may be necessary to update the search pattern `"Template-"`
-        (in the `scripts/list_envs.py` file) so that it can be listed.
+    - List available tasks:
 
         ```bash
-        # use 'FULL_PATH_TO_isaaclab.sh|bat -p' instead of 'python' if Isaac Lab is not installed in Python venv or conda
         python scripts/list_envs.py
         ```
 
-    - Running a task:
+    - Run a task with dummy agents (zero or random actions):
 
         ```bash
-        # use 'FULL_PATH_TO_isaaclab.sh|bat -p' instead of 'python' if Isaac Lab is not installed in Python venv or conda
-        python scripts/<RL_LIBRARY>/train.py --task=<TASK_NAME>
+        python scripts/zero_agent.py --task=<TASK_NAME>
+        python scripts/random_agent.py --task=<TASK_NAME>
         ```
 
-    - Running a task with dummy agents:
+## Codebase Structure
 
-        These include dummy agents that output zero or random agents. They are useful to ensure that the environments are configured correctly.
+```
+EMBench/
+├── source/EMBench/                    # Python extension (pip install -e source/EMBench)
+│   └── EMBench/
+│       └── tasks/
+│           └── manager_based/         # Manager-based RL envs
+│               ├── pick_place_conveyor/
+│               ├── ball_catching/
+│               ├── whack_a_mole/
+│               ├── toss_into_box/
+│               ├── pan_flipping/
+│               ├── orange_interception/
+│               └── rotating_disc_insertion/
+├── scripts/
+│   ├── list_envs.py
+│   ├── zero_agent.py / random_agent.py
+│   ├── skrl/ , rsl_rl/                # RL Training & play
+│   ├── data_collection/               # collect_vla_data.py, planning_policy.py, convert_to_lerobot.py
+│   ├── act_training/                  # train_act.py, eval_act_async.py, eval_act_sync_chunk.py
+│   └── evaluation/                    # eval.py, POLICY_SERVER.md
+└── README.md
+```
 
-        - Zero-action agent
+## Supported Tasks
 
-            ```bash
-            # use 'FULL_PATH_TO_isaaclab.sh|bat -p' instead of 'python' if Isaac Lab is not installed in Python venv or conda
-            python scripts/zero_agent.py --task=<TASK_NAME>
-            ```
-        - Random-action agent
+| Task | Gym ID | Description |
+|------|--------|-------------|
+| **Pick-place conveyor** | `PickPlace-Conveyor-Franka-{v0,Play-v0,IK-Abs-v0,IK-Rel-v0,DataCollection-v0}` | Pick object from moving conveyor and place in box |
+| **Ball catching** | `BallCatching-Franka-{v0,Play-v0,IK-Abs-v0,IK-Rel-v0,DataCollection-v0}` | Intercept and catch a launched ball with a bucket |
+| **Whack-a-mole** | `WhackAMole-Franka-{v0,Play-v0,IK-Abs-v0,IK-Rel-v0,DataCollection-v0}` | Reactively strike popping moles within time windows |
+| **Toss into box** | `TossIntoBox-Franka-{v0,Play-v0,IK-Abs-v0,IK-Rel-v0,DataCollection-v0}` | Grasp an object and toss it into a target box |
+| **Pan flipping** | `PanFlipping-Franka-{v0,Play-v0,IK-Abs-v0,IK-Rel-v0,DataCollection-v0}` | Flip a pancake by tossing it with a pan |
+| **Orange interception** | `OrangeInterception-Franka-{v0,Play-v0,IK-Abs-v0,IK-Rel-v0,DataCollection-v0}` | Intercept an orange rolling down a ramp with a cup |
+| **Rotating disc insertion** | `RotatingDiscInsertion-Franka-{v0,Play-v0,IK-Abs-v0,IK-Rel-v0,DataCollection-v0}` | Insert a peg into a hole on a rotating disc |
 
-            ```bash
-            # use 'FULL_PATH_TO_isaaclab.sh|bat -p' instead of 'python' if Isaac Lab is not installed in Python venv or conda
-            python scripts/random_agent.py --task=<TASK_NAME>
-            ```
+### Supported Control Modes
 
-### Set up IDE (Optional)
+| Control mode | `--control` flag | Action format | Action dim |
+|--------------|------------------|---------------|------------|
+| **Joint position (relative)** | `joint_pos` | Absolute joint targets + gripper | 7 + 1 |
+| **IK absolute pose** | `ik_abs` | EEF pose (x,y,z + euler) + gripper | 7 + 1 |
+| **IK relative pose** | `ik_rel` | EEF delta (dx,dy,dz + euler) + gripper | 6 + 1 |
 
-To setup the IDE, please follow these instructions:
+### Time Modeling
 
-- Run VSCode Tasks, by pressing `Ctrl+Shift+P`, selecting `Tasks: Run Task` and running the `setup_python_env` in the drop down menu.
-  When running this task, you will be prompted to add the absolute path to your Isaac Sim installation.
+| Concept | Symbol | Unit | Meaning |
+|---------|--------|------|---------|
+| Physics timestep | `sim_dt` | seconds | Duration of one physics sub-step (e.g. 0.01 s for 100 Hz) |
+| Simulation frequency | `sim_freq` | Hz | `1 / sim_dt`. Rate at which physics, rendering, cameras run |
+| Control period | `decimation` | sub-steps | Number of physics sub-steps per robot control step |
+| Control frequency | `ctrl_freq` | Hz | `sim_freq / decimation`. How often the robot receives a new action |
+| Control step dt | `env_dt` | seconds | `sim_dt × decimation`. Simulated time per `env.step()` |
 
-If everything executes correctly, it should create a file .python.env in the `.vscode` directory.
-The file contains the python paths to all the extensions provided by Isaac Sim and Omniverse.
-This helps in indexing all the python modules for intelligent suggestions while writing code.
-
-### Setup as Omniverse Extension (Optional)
-
-We provide an example UI extension that will load upon enabling your extension defined in `source/EMBench/EMBench/ui_extension_example.py`.
-
-To enable your extension, follow these steps:
-
-1. **Add the search path of this project/repository** to the extension manager:
-    - Navigate to the extension manager using `Window` -> `Extensions`.
-    - Click on the **Hamburger Icon**, then go to `Settings`.
-    - In the `Extension Search Paths`, enter the absolute path to the `source` directory of this project/repository.
-    - If not already present, in the `Extension Search Paths`, enter the path that leads to Isaac Lab's extension directory directory (`IsaacLab/source`)
-    - Click on the **Hamburger Icon**, then click `Refresh`.
-
-2. **Search and enable your extension**:
-    - Find your extension under the `Third Party` category.
-    - Toggle it to enable your extension.
+---
 
 ## Usage
 
-### RL Training
-
-Train a reinforcement learning policy using [skrl](https://skrl.readthedocs.io/):
-
-```bash
-# Quick start: train with default settings, headless mode, video recording
-python scripts/skrl/train.py --task PickPlace-Conveyor-Franka-v0 --headless --video
-
-# Full example: specify GPU, parallel envs, iterations, seed, etc.
-CUDA_VISIBLE_DEVICES=0 python scripts/skrl/train.py \
-  --task PickPlace-Conveyor-Franka-v0 \
-  --num_envs 2048 \
-  --max_iterations 2000 \
-  --headless \
-  --video \
-  --video_interval 5000 \
-  --seed 42 \
-  --distributed \
-  --device cuda
-```
-
-### Play a Trained Policy
-
-Visualize / evaluate a trained checkpoint:
-
-```bash
-python scripts/skrl/play.py \
-  --task PickPlace-Conveyor-Franka-Play-v0 \
-  --checkpoint <path-to-checkpoint>/agent_XXXXX.pt \
-  --phase3_gripper_open
-```
-
-### Record Policy Videos
-
-Record a video of a trained policy rolling out:
-
-```bash
-python scripts/skrl/play.py \
-  --task PickPlace-Conveyor-Franka-Play-v0 \
-  --checkpoint <path-to-checkpoint>/agent_XXXXX.pt \
-  --num_envs 1 \
-  --video --video_length 500 \
-  --phase3_gripper_open \
-  --headless
-```
-
 ### Data Collection
 
-Collect VLA-style demonstrations using a trained checkpoint:
+#### Planning Policy (Scripted Trajectory)
+
+Each task has a dedicated planning policy that generates scripted expert demonstrations via cuRobo motion planning.
+
+**Pick-place conveyor** (checkpoint-based or planning):
 
 ```bash
 python scripts/data_collection/collect_vla_data.py \
@@ -155,15 +109,112 @@ python scripts/data_collection/collect_vla_data.py \
   --output scripts/data_collection/collected_data/<your_dataset>.hdf5
 ```
 
+**Ball catching**:
+
+```bash
+python scripts/data_collection/collect_vla_data.py \
+  --task BallCatching-Franka-DataCollection-v0 \
+  --policy planning \
+  --control joint_pos \
+  --num_envs 4 \
+  --num_episodes 10 \
+  --planning_speed 4.0
+```
+
+**Whack-a-mole**:
+
+```bash
+python scripts/data_collection/collect_vla_data.py \
+  --task WhackAMole-Franka-DataCollection-v0 \
+  --policy planning \
+  --control joint_pos \
+  --num_envs 4 \
+  --num_episodes 10 \
+  --planning_speed 4.0
+```
+
+**Toss into box**:
+
+```bash
+python scripts/data_collection/collect_vla_data.py \
+  --task TossIntoBox-Franka-DataCollection-v0 \
+  --policy planning \
+  --control joint_pos \
+  --num_envs 4 \
+  --num_episodes 10 \
+  --planning_speed 4.0
+```
+
+**Pan flipping**:
+
+```bash
+python scripts/data_collection/collect_vla_data.py \
+  --task PanFlipping-Franka-DataCollection-v0 \
+  --policy planning \
+  --control joint_pos \
+  --num_envs 4 \
+  --num_episodes 10 \
+  --planning_speed 1.0
+```
+
+**Orange interception**:
+
+```bash
+python scripts/data_collection/collect_vla_data.py \
+  --task OrangeInterception-Franka-DataCollection-v0 \
+  --policy planning \
+  --control joint_pos \
+  --num_envs 4 \
+  --num_episodes 10 \
+  --planning_speed 1.0
+```
+
+**Rotating disc insertion**:
+
+```bash
+python scripts/data_collection/collect_vla_data.py \
+  --task RotatingDiscInsertion-Franka-DataCollection-v0 \
+  --policy planning \
+  --control joint_pos \
+  --num_envs 4 \
+  --num_episodes 10 \
+  --planning_speed 1.0
+```
+
+Key arguments:
+
+- **`--policy`**: `planning` (scripted cuRobo trajectory), `checkpoint` (trained RL policy), or `teleoperation` (SpaceMouse)
+- **`--control`**: `joint_pos`, `ik_abs`, or `ik_rel` — determines action/state format
+- **`--planning_speed`**: Trajectory speed scale (>1 = faster, fewer interpolated points)
+- **`--num_envs`**: Number of parallel environments
+- **`--headless`**: Run without GUI (add this for batch collection)
+- **`--output`**: Output HDF5 path (default: auto-generated in `scripts/data_collection/collected_data/`)
+
+#### SpaceMouse Teleoperation
+
+```bash
+sudo chmod 666 /dev/hidraw*
+
+python scripts/data_collection/collect_vla_data.py \
+  --task PickPlace-Conveyor-Franka-DataCollection-v0 \
+  --policy teleoperation \
+  --num_episodes 20
+```
+
+- Forces `num_envs=1` and `control=ik_rel`
+- **Left button**: toggle gripper; **Right button**: discard episode & reset
+
 ### LeRobot Dataset Conversion
 
-Convert the collected HDF5 to a [LeRobot](https://github.com/huggingface/lerobot) dataset (requires `pip install lerobot`):
+Convert collected HDF5 to a [LeRobot](https://github.com/huggingface/lerobot) dataset:
 
 ```bash
 python scripts/data_collection/convert_to_lerobot.py \
   --input scripts/data_collection/collected_data/<your_dataset>.hdf5 \
   --output scripts/data_collection/lerobot_dataset/<your_dataset>
 ```
+
+Optional: `--target_fps 10` to downsample, `--success_only` to keep only successful episodes.
 
 ### ACT Training
 
@@ -180,7 +231,7 @@ python scripts/act_training/train_act.py \
   --save_freq 10000
 ```
 
-Monitor training with TensorBoard:
+Monitor training:
 
 ```bash
 tensorboard --logdir scripts/act_training/outputs
@@ -238,18 +289,52 @@ python scripts/act_training/eval_act_sync_chunk.py --headless \
   --execution_horizon 8
 ```
 
-## Code formatting
+### RL Training
 
-We have a pre-commit template to automatically format your code.
-To install pre-commit:
+Train a reinforcement learning policy using [skrl](https://skrl.readthedocs.io/):
+
+```bash
+python scripts/skrl/train.py --task PickPlace-Conveyor-Franka-v0 --headless --video
+
+python scripts/skrl/train.py \
+  --task PickPlace-Conveyor-Franka-v0 \
+  --num_envs 2048 \
+  --max_iterations 2000 \
+  --headless \
+  --video \
+  --video_interval 5000 \
+  --seed 42
+```
+
+Play a trained policy:
+
+```bash
+python scripts/skrl/play.py \
+  --task PickPlace-Conveyor-Franka-Play-v0 \
+  --checkpoint <path-to-checkpoint>/agent_XXXXX.pt \
+  --phase3_gripper_open
+```
+
+### Evaluation (Remote Policy Server)
+
+```bash
+python scripts/evaluation/eval.py \
+  --task PickPlace-Conveyor-Franka-v0 \
+  --server_url http://localhost:8000 \
+  --inference_mode async --latency 100 \
+  --num_episodes 50 --output results.json
+```
+
+- **`--latency`**: Inference latency in ms
+- **`--ctrl_freq`**: Override robot control frequency (Hz)
+- **`--inference_mode`**: `sync` or `async`
+
+---
+
+## Code Formatting
 
 ```bash
 pip install pre-commit
-```
-
-Then you can run pre-commit with:
-
-```bash
 pre-commit run --all-files
 ```
 
@@ -257,8 +342,7 @@ pre-commit run --all-files
 
 ### Pylance Missing Indexing of Extensions
 
-In some VsCode versions, the indexing of part of the extensions is missing.
-In this case, add the path to your extension in `.vscode/settings.json` under the key `"python.analysis.extraPaths"`.
+Add the path to your extension in `.vscode/settings.json`:
 
 ```json
 {
@@ -266,19 +350,4 @@ In this case, add the path to your extension in `.vscode/settings.json` under th
         "<path-to-ext-repo>/source/EMBench"
     ]
 }
-```
-
-### Pylance Crash
-
-If you encounter a crash in `pylance`, it is probable that too many files are indexed and you run out of memory.
-A possible solution is to exclude some of omniverse packages that are not used in your project.
-To do so, modify `.vscode/settings.json` and comment out packages under the key `"python.analysis.extraPaths"`
-Some examples of packages that can likely be excluded are:
-
-```json
-"<path-to-isaac-sim>/extscache/omni.anim.*"         // Animation packages
-"<path-to-isaac-sim>/extscache/omni.kit.*"          // Kit UI tools
-"<path-to-isaac-sim>/extscache/omni.graph.*"        // Graph UI tools
-"<path-to-isaac-sim>/extscache/omni.services.*"     // Services tools
-...
 ```
