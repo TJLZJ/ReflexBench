@@ -89,6 +89,155 @@ To enable your extension, follow these steps:
     - Find your extension under the `Third Party` category.
     - Toggle it to enable your extension.
 
+## Usage
+
+### RL Training
+
+Train a reinforcement learning policy using [skrl](https://skrl.readthedocs.io/):
+
+```bash
+# Quick start: train with default settings, headless mode, video recording
+python scripts/skrl/train.py --task PickPlace-Conveyor-Franka-v0 --headless --video
+
+# Full example: specify GPU, parallel envs, iterations, seed, etc.
+CUDA_VISIBLE_DEVICES=0 python scripts/skrl/train.py \
+  --task PickPlace-Conveyor-Franka-v0 \
+  --num_envs 2048 \
+  --max_iterations 2000 \
+  --headless \
+  --video \
+  --video_interval 5000 \
+  --seed 42 \
+  --distributed \
+  --device cuda
+```
+
+### Play a Trained Policy
+
+Visualize / evaluate a trained checkpoint:
+
+```bash
+python scripts/skrl/play.py \
+  --task PickPlace-Conveyor-Franka-Play-v0 \
+  --checkpoint <path-to-checkpoint>/agent_XXXXX.pt \
+  --phase3_gripper_open
+```
+
+### Record Policy Videos
+
+Record a video of a trained policy rolling out:
+
+```bash
+python scripts/skrl/play.py \
+  --task PickPlace-Conveyor-Franka-Play-v0 \
+  --checkpoint <path-to-checkpoint>/agent_XXXXX.pt \
+  --num_envs 1 \
+  --video --video_length 500 \
+  --phase3_gripper_open \
+  --headless
+```
+
+### Data Collection
+
+Collect VLA-style demonstrations using a trained checkpoint:
+
+```bash
+python scripts/data_collection/collect_vla_data.py \
+  --task PickPlace-Conveyor-Franka-DataCollection-v0 \
+  --policy checkpoint \
+  --checkpoint <path-to-checkpoint>/agent_XXXXX.pt \
+  --control joint_pos \
+  --balanced_bins 8 \
+  --balanced_y_range='-0.4,0.4' \
+  --num_episodes 240 \
+  --num_envs 20 \
+  --headless \
+  --output scripts/data_collection/collected_data/<your_dataset>.hdf5
+```
+
+### LeRobot Dataset Conversion
+
+Convert the collected HDF5 to a [LeRobot](https://github.com/huggingface/lerobot) dataset (requires `pip install lerobot`):
+
+```bash
+python scripts/data_collection/convert_to_lerobot.py \
+  --input scripts/data_collection/collected_data/<your_dataset>.hdf5 \
+  --output scripts/data_collection/lerobot_dataset/<your_dataset>
+```
+
+### ACT Training
+
+Train an [ACT](https://github.com/tonyzhaozh/act) model on the converted LeRobot dataset:
+
+```bash
+python scripts/act_training/train_act.py \
+  --input scripts/data_collection/lerobot_dataset/<your_dataset> \
+  --output scripts/act_training/outputs/<your_experiment> \
+  --batch_size 64 \
+  --steps 50000 \
+  --chunk_size 8 \
+  --log_freq 100 \
+  --save_freq 10000
+```
+
+Monitor training with TensorBoard:
+
+```bash
+tensorboard --logdir scripts/act_training/outputs
+```
+
+### ACT Evaluation
+
+#### Asynchronous Inference
+
+Sweep **control frequency** (fixed inference frequency):
+
+```bash
+python scripts/act_training/eval_act_async.py --headless \
+  --sweep ctrl_freq \
+  --model_path <path-to-act-checkpoint>/pretrained_model \
+  --infer_freq 25 \
+  --ctrl_freqs 1.56 2.08 2.5 3.125 4.17 5 6.25 8.33 12.5 25 50 75 100 \
+  --execution_horizon 8
+```
+
+Sweep **inference frequency** (fixed control frequency):
+
+```bash
+python scripts/act_training/eval_act_async.py --headless \
+  --sweep infer_freq \
+  --model_path <path-to-act-checkpoint>/pretrained_model \
+  --ctrl_freq 25 \
+  --infer_freqs 1.56 2.08 2.5 3.125 4.17 5 6.25 8.33 12.5 25 50 75 100 \
+  --execution_horizon 8
+```
+
+Optionally add `--video --video_dir <output-video-dir>` to record evaluation videos.
+
+#### Synchronous Inference
+
+Sweep **control frequency** (fixed inference latency):
+
+```bash
+python scripts/act_training/eval_act_sync_chunk.py --headless \
+  --sweep ctrl_freq \
+  --model_path <path-to-act-checkpoint>/pretrained_model \
+  --simulated_infer_ms 40 \
+  --ctrl_freqs 2.5 5 8.33 12.5 25 50 100 \
+  --execution_horizon 8
+```
+
+Sweep **inference latency** (fixed control frequency):
+
+```bash
+python scripts/act_training/eval_act_sync_chunk.py --headless \
+  --sweep infer_latency \
+  --model_path <path-to-act-checkpoint>/pretrained_model \
+  --ctrl_freq 25 \
+  --infer_latencies 10 20 40 80 160 320 640 \
+  --execution_horizon 8
+```
+
 ## Code formatting
 
 We have a pre-commit template to automatically format your code.
