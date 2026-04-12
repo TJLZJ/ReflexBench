@@ -19,8 +19,20 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import TypedDict
 
 import torch
+
+from EMBench.tasks.manager_based.orange_interception.constants import (
+    RAMP_CENTER_POS as ORANGE_RAMP_CENTER_POS,
+    RAMP_EXIT_ZONE_CENTER_POS as ORANGE_RAMP_EXIT_ZONE_CENTER_POS,
+    RAMP_EXIT_ZONE_SIZE as ORANGE_RAMP_EXIT_ZONE_SIZE,
+    RAMP_QUAT as ORANGE_RAMP_QUAT,
+    RAMP_RAIL_LEFT_POS as ORANGE_RAMP_RAIL_LEFT_POS,
+    RAMP_RAIL_RIGHT_POS as ORANGE_RAMP_RAIL_RIGHT_POS,
+    RAMP_RAIL_SIZE as ORANGE_RAMP_RAIL_SIZE,
+    RAMP_SIZE as ORANGE_RAMP_SIZE,
+)
 
 from curobo.cuda_robot_model.cuda_robot_model import CudaRobotModel
 from curobo.types.base import TensorDeviceType
@@ -85,6 +97,13 @@ def _axis_angle_between(q_from: torch.Tensor, q_to: torch.Tensor) -> torch.Tenso
     return axis / norm * angle
 
 
+def _quat_apply(q: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
+    """Rotate vector by quaternion (w, x, y, z)."""
+    q_xyz = q[1:]
+    t = 2.0 * torch.cross(q_xyz, v, dim=0)
+    return v + q[0] * t + torch.cross(q_xyz, t, dim=0)
+
+
 # ------------------------------------------------------------------ #
 #  Per-env trajectory state
 # ------------------------------------------------------------------ #
@@ -109,6 +128,11 @@ class _EnvState:
     intercept_y: float = 0.0  # planned intercept Y
     t_arm: float = 0.0  # arm trajectory execution time (seconds)
     v_y: float = -0.3  # object Y velocity
+
+
+class _SwingTrajectory(TypedDict):
+    joints: torch.Tensor
+    release_step: int
 
 
 # ------------------------------------------------------------------ #
@@ -196,6 +220,37 @@ class CuRoboPlanningPolicy:
                     "dims": [4.0, 4.0, 0.02],
                     "pose": [0.0, 0.0, -0.01, 1, 0, 0, 0],
                 },
+                "ramp_surface": {
+                    "dims": list(ORANGE_RAMP_SIZE),
+                    "pose": [
+                        *ORANGE_RAMP_CENTER_POS,
+                        *ORANGE_RAMP_QUAT,
+                    ],
+                },
+                "ramp_exit_zone": {
+                    "dims": list(ORANGE_RAMP_EXIT_ZONE_SIZE),
+                    "pose": [
+                        *ORANGE_RAMP_EXIT_ZONE_CENTER_POS,
+                        1.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                    ],
+                },
+                "ramp_rail_left": {
+                    "dims": list(ORANGE_RAMP_RAIL_SIZE),
+                    "pose": [
+                        *ORANGE_RAMP_RAIL_LEFT_POS,
+                        *ORANGE_RAMP_QUAT,
+                    ],
+                },
+                "ramp_rail_right": {
+                    "dims": list(ORANGE_RAMP_RAIL_SIZE),
+                    "pose": [
+                        *ORANGE_RAMP_RAIL_RIGHT_POS,
+                        *ORANGE_RAMP_QUAT,
+                    ],
+                },
             },
         }
 
@@ -226,7 +281,7 @@ class CuRoboPlanningPolicy:
         """Forward kinematics via cuRobo.  q: (n_joints,) -> (pos(3), quat(4 wxyz))."""
         q_batch = q.unsqueeze(0).to(dtype=torch.float32)
         state = self.kin_model.get_state(q_batch)
-        return state.ee_position[0], state.ee_quaternion[0]
+        return state.ee_position[0].clone(), state.ee_quaternion[0].clone()
 
     def _fk_batch(self, q: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         """FK for (T, n_joints) -> (T, 3), (T, 4)."""
@@ -661,3 +716,1405 @@ class CuRoboPlanningPolicy:
     def reset_env(self, eid: int) -> None:
         """Reset per-env state (called when env resets)."""
         self.states[eid] = _EnvState()
+
+
+@dataclass
+class _TossEnvState(_EnvState):
+    swing_traj_idx: int = -1
+    swing_release_step: int = -1
+
+
+class TossIntoBoxPlanningPolicy(CuRoboPlanningPolicy):
+    SWING_ACCEL_STEPS = 15
+    SWING_DECEL_STEPS = 10
+    SWING_SHOULDER_OFFSETS = (-0.1, 0.0, 0.1)
+    SWING_RELEASE_STEP = 13
+
+    def __init__(
+        self,
+        env: ManagerBasedRLEnv,
+        ctrl_dt: float,
+        control_mode: str = "joint_pos",
+        speed_scale: float = 1.0,
+        active_phases: set[int] | None = None,
+    ):
+        super().__init__(
+            env,
+            ctrl_dt,
+            control_mode=control_mode,
+            speed_scale=speed_scale,
+            active_phases=active_phases,
+        )
+        self.states: list[_TossEnvState] = [_TossEnvState() for _ in range(self.num_envs)]
+        self.swing_trajectories: list[_SwingTrajectory] = self._build_swing_trajectory_library()
+
+    def _interpolate_joint_segment(
+        self, start: torch.Tensor, end: torch.Tensor, steps: int,
+    ) -> torch.Tensor:
+        alpha = torch.linspace(0.0, 1.0, steps, device=self.device, dtype=torch.float32).unsqueeze(1)
+        return start.unsqueeze(0) + alpha * (end - start).unsqueeze(0)
+
+    def _subsample_swing_trajectory(
+        self, joints: torch.Tensor, release_step: int,
+    ) -> tuple[torch.Tensor, int]:
+        if self.speed_scale <= 1.0:
+            return joints, release_step
+        stride = max(1, int(self.speed_scale))
+        indices = list(range(0, len(joints), stride))
+        if indices[-1] != len(joints) - 1:
+            indices.append(len(joints) - 1)
+        joints = joints[indices]
+        release_step = min(
+            range(len(indices)),
+            key=lambda idx: abs(indices[idx] - release_step),
+        )
+        return joints, release_step
+
+    def _build_swing_trajectory_library(self) -> list[_SwingTrajectory]:
+        lift_pose = torch.tensor(
+            [0.0, -0.4, 0.0, -2.0, 0.0, 1.6, 0.785],
+            device=self.device,
+            dtype=torch.float32,
+        )
+        swing_pose = torch.tensor(
+            [0.0, 0.3, 0.0, -1.0, 0.0, 1.8, 0.785],
+            device=self.device,
+            dtype=torch.float32,
+        )
+        follow_pose = torch.tensor(
+            [0.0, 0.6, 0.0, -0.6, 0.0, 2.0, 0.785],
+            device=self.device,
+            dtype=torch.float32,
+        )
+
+        trajectories: list[_SwingTrajectory] = []
+        for shoulder_offset in self.SWING_SHOULDER_OFFSETS:
+            wp1 = lift_pose.clone()
+            wp2 = swing_pose.clone()
+            wp3 = follow_pose.clone()
+            wp1[1] += shoulder_offset
+            wp2[1] += shoulder_offset
+            wp3[1] += shoulder_offset
+
+            accel = self._interpolate_joint_segment(wp1, wp2, self.SWING_ACCEL_STEPS)
+            decel = self._interpolate_joint_segment(wp2, wp3, self.SWING_DECEL_STEPS)[1:]
+            joints = torch.cat([accel, decel], dim=0)
+            release_step = min(self.SWING_RELEASE_STEP, len(accel) - 1)
+            joints, release_step = self._subsample_swing_trajectory(joints, release_step)
+            trajectories.append({"joints": joints, "release_step": release_step})
+
+        return trajectories
+
+    def _plan_approach(self, eid: int) -> None:
+        st = self.states[eid]
+        obj_pos = self._obj_pos_base(eid)
+        obj_quat = self._obj_quat_base(eid)
+        grasp_quat = _grasp_quat_aligned(obj_quat, self.device)
+
+        grasp_pos = torch.tensor(
+            [obj_pos[0].item(), obj_pos[1].item(), self.GRASP_Z],
+            device=self.device,
+        )
+        traj = self._plan_to_pose(eid, grasp_pos, grasp_quat)
+        if traj is None:
+            st.plan_failed = True
+            return
+        st.joint_traj = traj
+        st.step_idx = 0
+        st.gripper_open = True
+        st.close_gripper_at = max(0, len(traj) - 3)
+        st.waiting_to_start = False
+        st.swing_traj_idx = -1
+        st.swing_release_step = -1
+        self._precompute_fk(st)
+
+    def _plan_swing(self, eid: int) -> None:
+        st = self.states[eid]
+        current_q = self._current_joints(eid)
+        best_idx = min(
+            range(len(self.swing_trajectories)),
+            key=lambda idx: torch.norm(
+                current_q - self.swing_trajectories[idx]["joints"][0]
+            ).item(),
+        )
+        swing = self.swing_trajectories[best_idx]
+        swing_joints = swing["joints"].clone()
+        swing_start = swing_joints[0]
+
+        transition_traj = self._plan_to_joints(eid, swing_start)
+        if transition_traj is not None and len(transition_traj) > 1:
+            full_traj = torch.cat([transition_traj[:-1], swing_joints], dim=0)
+            release_offset = len(transition_traj) - 1
+        else:
+            full_traj = swing_joints
+            release_offset = 0
+
+        st.joint_traj = full_traj
+        st.step_idx = 0
+        st.gripper_open = False
+        st.swing_traj_idx = best_idx
+        st.swing_release_step = int(swing["release_step"]) + release_offset
+        self._precompute_fk(st)
+
+    def compute_action(self) -> torch.Tensor:
+        arm_dim = self._action_dim - 1
+        actions = torch.zeros(self.num_envs, self._action_dim, device=self.device)
+
+        for eid in range(self.num_envs):
+            phase = int(self.env.task_phase[eid].item())
+            st = self.states[eid]
+            phase_active = self.active_phases is None or phase in self.active_phases
+
+            if phase != st.last_phase:
+                st.joint_traj = None
+                st.cart_traj_pos = None
+                st.cart_traj_quat = None
+                st.step_idx = 0
+                st.plan_failed = False
+                st.close_gripper_at = -1
+                st.settle_counter = -1
+                st.release_wait_counter = -1
+                st.waiting_to_start = False
+                st.swing_traj_idx = -1
+                st.swing_release_step = -1
+                st.last_phase = phase
+
+                if not phase_active:
+                    continue
+
+                if phase == 0:
+                    st.settle_counter = self.SETTLE_STEPS
+                    st.gripper_open = True
+                elif phase == 1:
+                    st.gripper_open = False
+                    self._plan_lift(eid)
+                elif phase == 2:
+                    st.gripper_open = False
+                    self._plan_swing(eid)
+                elif phase == 3:
+                    st.gripper_open = True
+                elif phase == 4:
+                    self._plan_return_home(eid)
+
+            if not phase_active:
+                continue
+
+            if phase == 0 and st.settle_counter > 0:
+                st.settle_counter -= 1
+                actions[eid, :arm_dim] = self._hold_action(eid)
+                actions[eid, arm_dim] = 1.0
+                continue
+            if phase == 0 and st.settle_counter == 0:
+                st.settle_counter = -1
+                self._plan_approach(eid)
+
+            if phase == 3:
+                arm_action = self._hold_action(eid)
+                gripper = 1.0
+            elif st.plan_failed or st.joint_traj is None:
+                arm_action = self._hold_action(eid)
+                gripper = 1.0 if st.gripper_open else -1.0
+            elif st.step_idx < len(st.joint_traj):
+                idx = st.step_idx
+                if self.control_mode == "joint_pos":
+                    arm_action = self._format_action_joint(st.joint_traj[idx], eid)
+                else:
+                    assert st.cart_traj_pos is not None
+                    assert st.cart_traj_quat is not None
+                    if self.control_mode == "ik_abs":
+                        arm_action = self._format_action_ik_abs(
+                            st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid,
+                        )
+                    else:
+                        arm_action = self._format_action_ik_rel(
+                            st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid,
+                        )
+
+                if phase == 0 and st.close_gripper_at >= 0 and idx >= st.close_gripper_at:
+                    gripper = -1.0
+                elif phase == 2 and st.swing_release_step >= 0 and idx >= st.swing_release_step:
+                    st.gripper_open = True
+                    gripper = 1.0
+                else:
+                    gripper = 1.0 if st.gripper_open else -1.0
+                st.step_idx += 2  # 一次两步加快执行速度
+            else:
+                arm_action = self._hold_action(eid)
+                if phase == 0:
+                    gripper = -1.0
+                elif phase == 2:
+                    st.gripper_open = True
+                    gripper = 1.0
+                else:
+                    gripper = 1.0 if st.gripper_open else -1.0
+
+            actions[eid, :arm_dim] = arm_action
+            actions[eid, arm_dim] = gripper
+
+        return actions
+
+    def reset_env(self, eid: int) -> None:
+        self.states[eid] = _TossEnvState()
+
+
+# ------------------------------------------------------------------ #
+#  BallCatchingPlanningPolicy
+# ------------------------------------------------------------------ #
+
+
+@dataclass
+class _BallCatchEnvState(_EnvState):
+    hold_counter: int = 0
+
+
+class BallCatchingPlanningPolicy(CuRoboPlanningPolicy):
+    """Scripted intercept policy for ball catching.
+
+    Phases (managed by env events, not by this policy):
+      0 — wait for launch
+      1 — launch detected, waiting for intercept prediction
+      2 — intercept predicted, move EE to intercept point
+      3 — hold at intercept, absorb impact
+      4 — done / return home
+
+    The ball trajectory prediction lives in ``env.predicted_intercept_pos``
+    (robot-base frame) computed by ``mdp.update_ball_tracking``. This policy
+    plans the robot so the bucket catch point, not the raw EE frame, reaches
+    that predicted intercept.
+    """
+
+    CATCH_QUAT = [0.0, 1.0, 0.0, 0.0]  # hand-down, bucket opening up (w,x,y,z)
+    BUCKET_CATCH_POINT_Z_OFFSET = 0.05
+    HOLD_STEPS_AFTER_TRAJ = 20
+
+    def __init__(
+        self,
+        env: ManagerBasedRLEnv,
+        ctrl_dt: float,
+        control_mode: str = "ik_abs",
+        speed_scale: float = 4.0,
+        active_phases: set[int] | None = None,
+    ):
+        super().__init__(
+            env,
+            ctrl_dt,
+            control_mode=control_mode,
+            speed_scale=speed_scale,
+            active_phases=active_phases,
+        )
+        self.states: list[_BallCatchEnvState] = [
+            _BallCatchEnvState() for _ in range(self.num_envs)
+        ]
+
+    def _bucket_pose_base(self, eid: int) -> tuple[torch.Tensor, torch.Tensor]:
+        """Bucket root pose in robot base frame (pos(3), quat(4 wxyz))."""
+        robot = self.env.scene["robot"]
+        bucket = self.env.scene["bucket"]
+        bucket_pos_w = bucket.data.root_pos_w[eid : eid + 1, :3]
+        bucket_quat_w = bucket.data.root_quat_w[eid : eid + 1]
+        bucket_pos_b, bucket_quat_b = subtract_frame_transforms(
+            robot.data.root_pos_w[eid : eid + 1],
+            robot.data.root_quat_w[eid : eid + 1],
+            bucket_pos_w,
+            bucket_quat_w,
+        )
+        return bucket_pos_b[0], bucket_quat_b[0]
+
+    def _planner_ee_pose_base(self, eid: int) -> tuple[torch.Tensor, torch.Tensor]:
+        """Current cuRobo planning EE pose in robot base frame (panda_hand)."""
+        return self._fk(self._current_joints(eid))
+
+    def _plan_intercept(self, eid: int) -> None:
+        st = self.states[eid]
+        intercept_pos = self.env.predicted_intercept_pos[eid].clone()
+
+        if intercept_pos.norm() < 1e-4:
+            st.plan_failed = True
+            return
+
+        target_pos = intercept_pos.clone()
+
+        ee_pos_b, _ = self._planner_ee_pose_base(eid)
+        bucket_pos_b, bucket_quat_b = self._bucket_pose_base(eid)
+        bucket_catch_point_b = bucket_pos_b + _quat_apply(
+            bucket_quat_b,
+            torch.tensor([0.0, 0.0, self.BUCKET_CATCH_POINT_Z_OFFSET], device=self.device),
+        )
+        ee_to_catch_point_b = bucket_catch_point_b - ee_pos_b
+        target_pos -= ee_to_catch_point_b
+
+        target_quat = torch.tensor(self.CATCH_QUAT, device=self.device, dtype=torch.float32)
+
+        traj = self._plan_to_pose(eid, target_pos, target_quat)
+        if traj is None:
+            st.plan_failed = True
+            return
+
+        st.joint_traj = traj
+        st.step_idx = 0
+        self._precompute_fk(st)
+        print(
+            f"  [BallCatch] env {eid} phase 2: traj={len(traj)} steps, "
+            f"intercept=({intercept_pos[0]:.3f}, {intercept_pos[1]:.3f}, {intercept_pos[2]:.3f})"
+        )
+
+    def compute_action(self) -> torch.Tensor:
+        arm_dim = self._action_dim - 1
+        actions = torch.zeros(self.num_envs, self._action_dim, device=self.device)
+
+        for eid in range(self.num_envs):
+            phase = int(self.env.task_phase[eid].item())
+            st = self.states[eid]
+            phase_active = self.active_phases is None or phase in self.active_phases
+
+            if phase != st.last_phase:
+                st.joint_traj = None
+                st.cart_traj_pos = None
+                st.cart_traj_quat = None
+                st.step_idx = 0
+                st.plan_failed = False
+                st.hold_counter = 0
+                st.last_phase = phase
+
+                if not phase_active:
+                    continue
+
+                if phase == 2:
+                    self._plan_intercept(eid)
+                elif phase == 4:
+                    self._plan_return_home(eid)
+
+            if not phase_active:
+                continue
+
+            if phase in (0, 1, 3):
+                arm_action = self._hold_action(eid)
+            elif st.plan_failed or st.joint_traj is None:
+                arm_action = self._hold_action(eid)
+            elif st.step_idx < len(st.joint_traj):
+                idx = st.step_idx
+                if self.control_mode == "joint_pos":
+                    arm_action = self._format_action_joint(st.joint_traj[idx], eid)
+                elif self.control_mode == "ik_abs":
+                    arm_action = self._format_action_ik_abs(
+                        st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid,
+                    )
+                else:
+                    arm_action = self._format_action_ik_rel(
+                        st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid,
+                    )
+                st.step_idx += 1
+            else:
+                arm_action = self._hold_action(eid)
+
+            actions[eid, :arm_dim] = arm_action
+            actions[eid, arm_dim] = 1.0  # gripper open — bucket catch, no grasp
+
+        return actions
+
+    def reset_env(self, eid: int) -> None:
+        self.states[eid] = _BallCatchEnvState()
+
+
+# ------------------------------------------------------------------ #
+#  WhackAMolePlanningPolicy
+# ------------------------------------------------------------------ #
+
+
+@dataclass
+class _WhackAMoleEnvState(_EnvState):
+    wam_state: int = 0  # 0=idle, 1=striking, 2=pressing, 3=returning, 4=game_over
+    current_target_mole: int = -1
+    press_counter: int = 0
+
+
+class WhackAMolePlanningPolicy(CuRoboPlanningPolicy):
+    """Reactive strike policy for whack-a-mole.
+
+    The env manages popup windows and press detection geometrically.
+    This policy monitors ``env.active_mole_id`` each step, decides
+    whether to attempt a strike based on remaining window time, plans
+    a cuRobo trajectory to the mole, keeps the gripper closed while
+    pressing the active mole down, then returns to a ready hover position.
+
+    Internal state machine per env (``wam_state``):
+      0 — idle / hovering at ready
+      1 — executing strike trajectory toward active mole
+      2 — dwelling at press position
+      3 — returning to ready hover
+      4 — game over, returning home
+    """
+
+    STRIKE_QUAT = [0.0, 1.0, 0.0, 0.0]  # hand-down (w,x,y,z)
+    HAND_TO_TCP_Z = 0.107
+    TABLE_HEIGHT = 0.20
+    BOARD_SURFACE_Z = TABLE_HEIGHT + 0.02
+    TCP_STRIKE_Z = BOARD_SURFACE_Z + 0.008
+    TCP_READY_Z = BOARD_SURFACE_Z + 0.11
+    READY_XY = (0.45, 0.0)
+    PRESS_DWELL_STEPS = 3
+    MIN_WINDOW_MARGIN_STEPS = 3
+
+    MOLE_XY = [
+        (0.45, 0.00),
+        (0.45, 0.10),
+        (0.45, -0.10),
+        (0.35, 0.00),
+        (0.55, 0.00),
+    ]
+
+    def __init__(
+        self,
+        env: ManagerBasedRLEnv,
+        ctrl_dt: float,
+        control_mode: str = "ik_rel",
+        speed_scale: float = 1.0,
+        active_phases: set[int] | None = None,
+    ):
+        super().__init__(
+            env, ctrl_dt,
+            control_mode=control_mode,
+            speed_scale=speed_scale,
+            active_phases=active_phases,
+        )
+        self.states: list[_WhackAMoleEnvState] = [
+            _WhackAMoleEnvState() for _ in range(self.num_envs)
+        ]
+
+    def _active_mole_world_pos(self, eid: int, mole_id: int) -> torch.Tensor:
+        env_origin = self.env.scene.env_origins[eid]
+        x, y = self.MOLE_XY[mole_id]
+        z = self.env.mole_heights[eid, mole_id]
+        return torch.stack(
+            [
+                env_origin[0] + torch.tensor(x, device=self.device, dtype=torch.float32),
+                env_origin[1] + torch.tensor(y, device=self.device, dtype=torch.float32),
+                env_origin[2] + z,
+            ]
+        )
+
+    def _remaining_window_steps(self, eid: int) -> int:
+        if not self.env.window_active[eid]:
+            return 0
+        win_idx = int(self.env.current_window_idx[eid].item())
+        if win_idx >= 8:
+            return 0
+        start_t = self.env.popup_start_times[eid, win_idx].item()
+        dur = self.env.popup_durations[eid, win_idx].item()
+        remaining_s = max(0.0, (start_t + dur) - self.env.episode_timer[eid].item())
+        return int(remaining_s / self.ctrl_dt)
+
+    def _plan_strike(self, eid: int, mole_id: int) -> bool:
+        st = self.states[eid]
+        x, y = self.MOLE_XY[mole_id]
+        ee_frame = self.env.scene["ee_frame"]
+        tip_w = ee_frame.data.target_pos_w[eid, 0, :].detach().clone()
+        mole_w = self._active_mole_world_pos(eid, mole_id).detach().clone()
+        target_pos = torch.tensor(
+            [x, y, self.TCP_STRIKE_Z + self.HAND_TO_TCP_Z],
+            device=self.device, dtype=torch.float32,
+        )
+        target_quat = torch.tensor(self.STRIKE_QUAT, device=self.device, dtype=torch.float32)
+
+        print(
+            "  [WAM-DBG] "
+            f"env {eid}: tip_w={tip_w.tolist()} "
+            f"mole_w={mole_w.tolist()} "
+            f"dz={(tip_w[2] - mole_w[2]).item():.4f} "
+            f"planned_tip_z={self.TCP_STRIKE_Z:.4f} "
+            f"planned_hand_z={target_pos[2].item():.4f}"
+        )
+
+        traj = self._plan_to_pose(eid, target_pos, target_quat)
+        if traj is None:
+            return False
+
+        remaining = self._remaining_window_steps(eid)
+        needed = len(traj) + self.PRESS_DWELL_STEPS + self.MIN_WINDOW_MARGIN_STEPS
+        if needed > remaining:
+            print(f"  [WAM] env {eid}: skip mole {mole_id} (need {needed}, have {remaining} steps)")
+            return False
+
+        st.joint_traj = traj
+        st.step_idx = 0
+        st.current_target_mole = mole_id
+        self._precompute_fk(st)
+        print(f"  [WAM] env {eid}: strike mole {mole_id} ({len(traj)} steps, {remaining} remain)")
+        return True
+
+    def _plan_ready_pose(self, eid: int) -> bool:
+        st = self.states[eid]
+        target_pos = torch.tensor(
+            [self.READY_XY[0], self.READY_XY[1], self.TCP_READY_Z + self.HAND_TO_TCP_Z],
+            device=self.device, dtype=torch.float32,
+        )
+        target_quat = torch.tensor(self.STRIKE_QUAT, device=self.device, dtype=torch.float32)
+
+        traj = self._plan_to_pose(eid, target_pos, target_quat)
+        if traj is None:
+            return False
+        st.joint_traj = traj
+        st.step_idx = 0
+        self._precompute_fk(st)
+        return True
+
+    def _replay_step(self, eid: int, st: _WhackAMoleEnvState) -> torch.Tensor | None:
+        if st.joint_traj is None or st.step_idx >= len(st.joint_traj):
+            return None
+        idx = st.step_idx
+        if self.control_mode == "joint_pos":
+            action = self._format_action_joint(st.joint_traj[idx], eid)
+        elif self.control_mode == "ik_abs":
+            action = self._format_action_ik_abs(st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid)
+        else:
+            action = self._format_action_ik_rel(st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid)
+        st.step_idx += 1
+        return action
+
+    def compute_action(self) -> torch.Tensor:
+        arm_dim = self._action_dim - 1
+        actions = torch.zeros(self.num_envs, self._action_dim, device=self.device)
+
+        for eid in range(self.num_envs):
+            task_phase = int(self.env.task_phase[eid].item())
+            st = self.states[eid]
+
+            if task_phase == 4 and st.wam_state != 4:
+                self._plan_return_home(eid)
+                st.wam_state = 4
+
+            if st.wam_state == 0:
+                should_strike = (
+                    self.env.window_active[eid]
+                    and int(self.env.active_mole_id[eid].item()) >= 0
+                    and not self.env.window_hit_registered[eid]
+                )
+                if should_strike:
+                    mid = int(self.env.active_mole_id[eid].item())
+                    if self._plan_strike(eid, mid):
+                        st.wam_state = 1
+                        arm_action = self._replay_step(eid, st)
+                        if arm_action is None:
+                            arm_action = self._hold_action(eid)
+                    else:
+                        arm_action = self._hold_action(eid)
+                else:
+                    arm_action = self._hold_action(eid)
+
+            elif st.wam_state == 1:
+                if not self.env.window_active[eid]:
+                    if self._plan_ready_pose(eid):
+                        st.wam_state = 3
+                    else:
+                        st.wam_state = 0
+                    arm_action = self._hold_action(eid)
+                else:
+                    arm_action = self._replay_step(eid, st)
+                    if arm_action is None:
+                        st.wam_state = 2
+                        st.press_counter = self.PRESS_DWELL_STEPS
+                        arm_action = self._hold_action(eid)
+
+            elif st.wam_state == 2:
+                arm_action = self._hold_action(eid)
+                st.press_counter -= 1
+                if st.press_counter <= 0:
+                    if self._plan_ready_pose(eid):
+                        st.wam_state = 3
+                    else:
+                        st.wam_state = 0
+
+            elif st.wam_state == 3:
+                arm_action = self._replay_step(eid, st)
+                if arm_action is None:
+                    st.wam_state = 0
+                    arm_action = self._hold_action(eid)
+
+            elif st.wam_state == 4:
+                arm_action = self._replay_step(eid, st)
+                if arm_action is None:
+                    arm_action = self._hold_action(eid)
+
+            else:
+                arm_action = self._hold_action(eid)
+
+            actions[eid, :arm_dim] = arm_action
+            actions[eid, arm_dim] = -1.0  # gripper stays closed while pressing moles
+
+        return actions
+
+    def reset_env(self, eid: int) -> None:
+        self.states[eid] = _WhackAMoleEnvState()
+
+
+# ------------------------------------------------------------------ #
+#  PanFlippingPlanningPolicy
+# ------------------------------------------------------------------ #
+
+
+@dataclass
+class _PanFlipEnvState(_EnvState):
+    toss_traj_idx: int = -1
+    hold_counter: int = 0
+
+
+class PanFlippingPlanningPolicy(CuRoboPlanningPolicy):
+    """Trajectory-library policy for pan flipping.
+
+    Phases (managed by env events):
+      0 — settle (object settles on pan)
+      1 — preload (immediate transition to 2)
+      2 — toss stroke (replay joint-space trajectory)
+      3 — ballistic wait / recatch
+      4 — done / return home
+
+    The toss motion is a pre-defined joint-space trajectory with three
+    segments: dip (preload) → upward launch + wrist flip → recovery.
+    Three intensity variants are built at init time.
+    """
+
+    TOSS_DIP_STEPS = 4
+    TOSS_LAUNCH_STEPS = 6
+    TOSS_RECOVERY_STEPS = 10
+    HOLD_STEPS_PHASE3 = 40
+
+    HOLD_JOINTS = torch.tensor(
+        [0.0, -0.569, 0.0, -2.810, 0.0, 3.037, 0.741], dtype=torch.float32,
+    )
+    DIP_JOINTS = torch.tensor(
+        [0.0, -0.35, 0.0, -2.90, 0.0, 2.80, 0.741], dtype=torch.float32,
+    )
+    TOSS_VARIANTS = [
+        [0.0, -0.80, 0.0, -2.40, 0.0, 3.30, 0.741],
+        [0.0, -0.95, 0.0, -2.30, 0.0, 3.50, 0.741],
+        [0.0, -1.10, 0.0, -2.20, 0.0, 3.70, 0.741],
+    ]
+
+    def __init__(
+        self,
+        env: ManagerBasedRLEnv,
+        ctrl_dt: float,
+        control_mode: str = "joint_pos",
+        speed_scale: float = 1.0,
+        active_phases: set[int] | None = None,
+    ):
+        super().__init__(
+            env,
+            ctrl_dt,
+            control_mode=control_mode,
+            speed_scale=speed_scale,
+            active_phases=active_phases,
+        )
+        self.states: list[_PanFlipEnvState] = [
+            _PanFlipEnvState() for _ in range(self.num_envs)
+        ]
+        self.toss_trajectories = self._build_toss_trajectory_library()
+
+    def _interpolate_joint_segment(
+        self, start: torch.Tensor, end: torch.Tensor, steps: int,
+    ) -> torch.Tensor:
+        alpha = torch.linspace(
+            0.0, 1.0, steps, device=self.device, dtype=torch.float32,
+        ).unsqueeze(1)
+        return start.unsqueeze(0) + alpha * (end - start).unsqueeze(0)
+
+    def _build_toss_trajectory_library(self) -> list[dict]:
+        hold = self.HOLD_JOINTS.to(self.device)
+        dip = self.DIP_JOINTS.to(self.device)
+
+        trajectories: list[dict] = []
+        for variant in self.TOSS_VARIANTS:
+            toss_peak = torch.tensor(variant, device=self.device, dtype=torch.float32)
+
+            seg_dip = self._interpolate_joint_segment(hold, dip, self.TOSS_DIP_STEPS)
+            seg_launch = self._interpolate_joint_segment(dip, toss_peak, self.TOSS_LAUNCH_STEPS)[1:]
+            seg_recover = self._interpolate_joint_segment(toss_peak, hold, self.TOSS_RECOVERY_STEPS)[1:]
+
+            joints = torch.cat([seg_dip, seg_launch, seg_recover], dim=0)
+
+            if self.speed_scale > 1.0:
+                stride = max(1, int(self.speed_scale))
+                indices = list(range(0, len(joints), stride))
+                if indices[-1] != len(joints) - 1:
+                    indices.append(len(joints) - 1)
+                joints = joints[indices]
+
+            trajectories.append({"joints": joints})
+
+        print(
+            f"[PanFlip] Built {len(trajectories)} toss trajectories, "
+            f"lengths={[len(t['joints']) for t in trajectories]}"
+        )
+        return trajectories
+
+    def _plan_toss(self, eid: int) -> None:
+        st = self.states[eid]
+        current_q = self._current_joints(eid)
+        best_idx = min(
+            range(len(self.toss_trajectories)),
+            key=lambda idx: torch.norm(
+                current_q - self.toss_trajectories[idx]["joints"][0]
+            ).item(),
+        )
+        toss = self.toss_trajectories[best_idx]
+        st.joint_traj = toss["joints"].clone()
+        st.step_idx = 0
+        st.toss_traj_idx = best_idx
+        st.gripper_open = False
+        self._precompute_fk(st)
+
+    def compute_action(self) -> torch.Tensor:
+        arm_dim = self._action_dim - 1
+        actions = torch.zeros(self.num_envs, self._action_dim, device=self.device)
+
+        for eid in range(self.num_envs):
+            phase = int(self.env.task_phase[eid].item())
+            st = self.states[eid]
+            phase_active = self.active_phases is None or phase in self.active_phases
+
+            if phase != st.last_phase:
+                st.joint_traj = None
+                st.cart_traj_pos = None
+                st.cart_traj_quat = None
+                st.step_idx = 0
+                st.plan_failed = False
+                st.hold_counter = 0
+                st.toss_traj_idx = -1
+                st.last_phase = phase
+
+                if not phase_active:
+                    continue
+
+                if phase == 2:
+                    self._plan_toss(eid)
+                elif phase == 4:
+                    self._plan_return_home(eid)
+
+            if not phase_active:
+                continue
+
+            gripper = -1.0  # always closed — holding the pan
+
+            if phase in (0, 1):
+                arm_action = self._hold_action(eid)
+            elif phase == 3:
+                arm_action = self._hold_action(eid)
+                st.hold_counter += 1
+            elif st.plan_failed or st.joint_traj is None:
+                arm_action = self._hold_action(eid)
+            elif st.step_idx < len(st.joint_traj):
+                idx = st.step_idx
+                if self.control_mode == "joint_pos":
+                    arm_action = self._format_action_joint(st.joint_traj[idx], eid)
+                elif self.control_mode == "ik_abs":
+                    arm_action = self._format_action_ik_abs(
+                        st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid,
+                    )
+                else:
+                    arm_action = self._format_action_ik_rel(
+                        st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid,
+                    )
+                st.step_idx += 1
+            else:
+                arm_action = self._hold_action(eid)
+
+            if phase == 4:
+                gripper = 1.0  # open gripper after task done
+
+            actions[eid, :arm_dim] = arm_action
+            actions[eid, arm_dim] = gripper
+
+        return actions
+
+    def reset_env(self, eid: int) -> None:
+        self.states[eid] = _PanFlipEnvState()
+
+
+# ------------------------------------------------------------------ #
+#  RotatingDiscInsertionPlanningPolicy
+# ------------------------------------------------------------------ #
+
+
+@dataclass
+class _DiscInsertEnvState(_EnvState):
+    hold_counter: int = 0
+
+
+class RotatingDiscInsertionPlanningPolicy(CuRoboPlanningPolicy):
+    """Scripted hover-then-descend policy for rotating disc insertion.
+
+    Phases (managed by env events, not by this policy):
+      0 — pre-align: settle, then cuRobo plan to hover above hole orbit
+      1 — track disc: hold at hover, disc rotation being monitored
+      2 — wait for window: hold, alignment window approaching
+      3 — descend/insert: cuRobo plan short descent into the hole
+      4 — done: return home
+
+    The disc rotates at constant angular velocity. The policy hovers above
+    a fixed point on the hole orbit path and waits for the hole to arrive.
+    When the env transitions to phase 3 (alignment imminent), the policy
+    plans a short descent to insert the peg into the hole.
+    """
+
+    HOVER_QUAT = [0.0, 1.0, 0.0, 0.0]  # hand pointing down (w,x,y,z)
+    SETTLE_STEPS = 5
+    HOLD_STEPS_AFTER_INSERT = 15
+
+    PEG_TIP_TO_EE = 0.13  # ee_z - peg_tip_z = |peg_z_offset| + peg_length/2
+    DISC_TOP_Z = 0.405  # disc center z (0.40) + disc_height/2 (0.005)
+    HOVER_CLEARANCE = 0.03
+    INSERT_DEPTH = 0.035
+
+    HOVER_Z = DISC_TOP_Z + PEG_TIP_TO_EE + HOVER_CLEARANCE  # ~0.565
+    INSERT_Z = DISC_TOP_Z + PEG_TIP_TO_EE - INSERT_DEPTH  # ~0.500
+
+    DISC_CENTER_X = 0.5
+    DISC_CENTER_Y = 0.0
+    HOLE_OFFSET_R = 0.07
+    HOVER_X = DISC_CENTER_X + HOLE_OFFSET_R  # 0.57 — on the orbit, angle=0
+    HOVER_Y = DISC_CENTER_Y  # 0.0
+
+    def __init__(
+        self,
+        env: ManagerBasedRLEnv,
+        ctrl_dt: float,
+        control_mode: str = "ik_abs",
+        speed_scale: float = 1.0,
+        active_phases: set[int] | None = None,
+    ):
+        super().__init__(
+            env,
+            ctrl_dt,
+            control_mode=control_mode,
+            speed_scale=speed_scale,
+            active_phases=active_phases,
+        )
+        self.states: list[_DiscInsertEnvState] = [
+            _DiscInsertEnvState() for _ in range(self.num_envs)
+        ]
+
+    def _hole_pos_base(self, eid: int) -> torch.Tensor:
+        """Current hole center in robot base frame."""
+        robot = self.env.scene["robot"]
+        hole_local = self.env.current_hole_world_pos[eid]
+        hole_world = hole_local + self.env.scene.env_origins[eid]
+        p_b, _ = subtract_frame_transforms(
+            robot.data.root_pos_w[eid: eid + 1],
+            robot.data.root_quat_w[eid: eid + 1],
+            hole_world.unsqueeze(0),
+        )
+        return p_b[0]
+
+    def _plan_hover(self, eid: int) -> None:
+        st = self.states[eid]
+        target_pos = torch.tensor(
+            [self.HOVER_X, self.HOVER_Y, self.HOVER_Z],
+            device=self.device, dtype=torch.float32,
+        )
+        target_quat = torch.tensor(
+            self.HOVER_QUAT, device=self.device, dtype=torch.float32,
+        )
+        traj = self._plan_to_pose(eid, target_pos, target_quat)
+        if traj is None:
+            print(f"  [DiscInsert] env {eid}: hover planning failed")
+            st.plan_failed = True
+            return
+        st.joint_traj = traj
+        st.step_idx = 0
+        st.gripper_open = False
+        self._precompute_fk(st)
+        print(
+            f"  [DiscInsert] env {eid} phase 0: hover traj={len(traj)} steps, "
+            f"target=({self.HOVER_X:.3f}, {self.HOVER_Y:.3f}, {self.HOVER_Z:.3f})"
+        )
+
+    def _plan_descent(self, eid: int) -> None:
+        st = self.states[eid]
+        hole_pos = self._hole_pos_base(eid)
+        target_pos = torch.tensor(
+            [hole_pos[0].item(), hole_pos[1].item(), self.INSERT_Z],
+            device=self.device, dtype=torch.float32,
+        )
+        target_quat = torch.tensor(
+            self.HOVER_QUAT, device=self.device, dtype=torch.float32,
+        )
+        traj = self._plan_to_pose(eid, target_pos, target_quat)
+        if traj is None:
+            print(f"  [DiscInsert] env {eid}: descent planning failed")
+            st.plan_failed = True
+            return
+        st.joint_traj = traj
+        st.step_idx = 0
+        st.gripper_open = False
+        self._precompute_fk(st)
+        print(
+            f"  [DiscInsert] env {eid} phase 3: descent traj={len(traj)} steps, "
+            f"hole=({hole_pos[0]:.3f}, {hole_pos[1]:.3f}), insert_z={self.INSERT_Z:.3f}"
+        )
+
+    def _format_step(self, st: _DiscInsertEnvState, eid: int) -> torch.Tensor:
+        idx = st.step_idx
+        if self.control_mode == "joint_pos":
+            return self._format_action_joint(st.joint_traj[idx], eid)
+        elif self.control_mode == "ik_abs":
+            return self._format_action_ik_abs(
+                st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid,
+            )
+        else:
+            return self._format_action_ik_rel(
+                st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid,
+            )
+
+    def compute_action(self) -> torch.Tensor:
+        arm_dim = self._action_dim - 1
+        actions = torch.zeros(self.num_envs, self._action_dim, device=self.device)
+
+        for eid in range(self.num_envs):
+            phase = int(self.env.task_phase[eid].item())
+            st = self.states[eid]
+            phase_active = self.active_phases is None or phase in self.active_phases
+
+            if phase != st.last_phase:
+                st.joint_traj = None
+                st.cart_traj_pos = None
+                st.cart_traj_quat = None
+                st.step_idx = 0
+                st.plan_failed = False
+                st.hold_counter = 0
+                st.settle_counter = -1
+                st.last_phase = phase
+
+                if not phase_active:
+                    continue
+
+                if phase == 0:
+                    st.settle_counter = self.SETTLE_STEPS
+                elif phase == 3:
+                    self._plan_descent(eid)
+                elif phase == 4:
+                    self._plan_return_home(eid)
+
+            if not phase_active:
+                continue
+
+            gripper = -1.0  # closed — holding the peg
+
+            if phase == 0:
+                if st.settle_counter > 0:
+                    st.settle_counter -= 1
+                    arm_action = self._hold_action(eid)
+                elif st.settle_counter == 0:
+                    st.settle_counter = -1
+                    self._plan_hover(eid)
+                    arm_action = self._hold_action(eid)
+                elif st.joint_traj is not None and st.step_idx < len(st.joint_traj):
+                    arm_action = self._format_step(st, eid)
+                    st.step_idx += 1
+                else:
+                    arm_action = self._hold_action(eid)
+
+            elif phase in (1, 2):
+                arm_action = self._hold_action(eid)
+
+            elif phase == 3:
+                if st.plan_failed or st.joint_traj is None:
+                    arm_action = self._hold_action(eid)
+                elif st.step_idx < len(st.joint_traj):
+                    arm_action = self._format_step(st, eid)
+                    st.step_idx += 1
+                else:
+                    arm_action = self._hold_action(eid)
+                    st.hold_counter += 1
+
+            elif phase == 4:
+                gripper = 1.0
+                if st.plan_failed or st.joint_traj is None:
+                    arm_action = self._hold_action(eid)
+                elif st.step_idx < len(st.joint_traj):
+                    arm_action = self._format_step(st, eid)
+                    st.step_idx += 1
+                else:
+                    arm_action = self._hold_action(eid)
+
+            else:
+                arm_action = self._hold_action(eid)
+
+            actions[eid, :arm_dim] = arm_action
+            actions[eid, arm_dim] = gripper
+
+        return actions
+
+    def reset_env(self, eid: int) -> None:
+        self.states[eid] = _DiscInsertEnvState()
+
+
+@dataclass
+class _OrangeInterceptEnvState(_EnvState):
+    hold_counter: int = 0
+    debug_step_counter: int = 0
+    planned_target_y: float = 0.0
+
+
+class OrangeInterceptionPlanningPolicy(CuRoboPlanningPolicy):
+    CATCH_QUAT = [0.0, 1.0, 0.0, 0.0]
+    HOLD_STEPS_AFTER_TRAJ = 20
+    DEBUG_LOG_INTERVAL_STEPS = 25
+    INTERCEPT_EXEC_STEP_STRIDE = 1
+    EE_FRAME_OFFSET_TO_PANDA_HAND = [0.0, 0.0, 0.1034]
+
+    def __init__(
+        self,
+        env: ManagerBasedRLEnv,
+        ctrl_dt: float,
+        control_mode: str = "ik_abs",
+        speed_scale: float = 1.0,
+        active_phases: set[int] | None = None,
+    ):
+        super().__init__(
+            env,
+            ctrl_dt,
+            control_mode=control_mode,
+            speed_scale=speed_scale,
+            active_phases=active_phases,
+        )
+        self.states: list[_OrangeInterceptEnvState] = [
+            _OrangeInterceptEnvState() for _ in range(self.num_envs)
+        ]
+
+    def _orange_debug_snapshot(self, eid: int) -> str:
+        orange = self.env.scene["orange"]
+        robot = self.env.scene["robot"]
+        ee_frame = self.env.scene["ee_frame"]
+
+        orange_pos_w = orange.data.root_pos_w[eid, :3]
+        orange_vel_w = orange.data.root_lin_vel_w[eid, :3]
+        ee_pos_w = ee_frame.data.target_pos_w[eid : eid + 1, 0, :]
+        ee_pos_b, _ = subtract_frame_transforms(
+            robot.data.root_pos_w[eid : eid + 1],
+            robot.data.root_quat_w[eid : eid + 1],
+            ee_pos_w,
+        )
+
+        predicted_intercept = self.env.predicted_intercept_pos[eid]
+        ramp_exit = (
+            self.env.ramp_exit_pos[eid]
+            if hasattr(self.env, "ramp_exit_pos")
+            else torch.zeros(3, dtype=torch.float32, device=self.device)
+        )
+        predicted_time = (
+            float(self.env.predicted_intercept_time[eid].item())
+            if hasattr(self.env, "predicted_intercept_time")
+            else float("nan")
+        )
+        catch_counter = (
+            int(self.env.orange_in_catcher_counter[eid].item())
+            if hasattr(self.env, "orange_in_catcher_counter")
+            else -1
+        )
+
+        dist_to_intercept = float("nan")
+        if predicted_intercept.norm().item() > 1e-6:
+            dist_to_intercept = torch.norm(ee_pos_b[0] - predicted_intercept).item()
+        dist_text = f"{dist_to_intercept:.3f}" if math.isfinite(dist_to_intercept) else "n/a"
+
+        return (
+            f"orange_w=({orange_pos_w[0]:.3f}, {orange_pos_w[1]:.3f}, {orange_pos_w[2]:.3f}), "
+            f"orange_v_w=({orange_vel_w[0]:.3f}, {orange_vel_w[1]:.3f}, {orange_vel_w[2]:.3f})\n"
+            f"    ee_b=({ee_pos_b[0, 0]:.3f}, {ee_pos_b[0, 1]:.3f}, {ee_pos_b[0, 2]:.3f}), "
+            f"predicted_b=({predicted_intercept[0]:.3f}, {predicted_intercept[1]:.3f}, {predicted_intercept[2]:.3f}), "
+            f"dist_to_intercept={dist_text}\n"
+            f"    predicted_time={predicted_time:.3f}s, "
+            f"ramp_exit=({ramp_exit[0]:.3f}, {ramp_exit[1]:.3f}, {ramp_exit[2]:.3f}), "
+            f"catch_counter={catch_counter}"
+        )
+
+    def _log_orange_debug(self, eid: int, reason: str) -> None:
+        print(
+            f"  [OrangeInterceptDebug] env {eid}: {reason}\n"
+            f"    {self._orange_debug_snapshot(eid)}"
+        )
+
+    def _ee_frame_target_to_panda_hand_target(
+        self, ee_frame_pos: torch.Tensor, ee_frame_quat: torch.Tensor
+    ) -> torch.Tensor:
+        """Convert an ee_frame target pose into the panda_hand pose used by cuRobo."""
+        ee_frame_offset = torch.tensor(
+            self.EE_FRAME_OFFSET_TO_PANDA_HAND,
+            device=self.device,
+            dtype=torch.float32,
+        )
+        return ee_frame_pos - _quat_apply(ee_frame_quat, ee_frame_offset)
+
+    def _panda_hand_pose_to_ee_frame_pose(
+        self, panda_hand_pos: torch.Tensor, panda_hand_quat: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Convert a panda_hand pose into the task's ee_frame pose."""
+        ee_frame_offset = torch.tensor(
+            self.EE_FRAME_OFFSET_TO_PANDA_HAND,
+            device=self.device,
+            dtype=torch.float32,
+        )
+        ee_frame_pos = panda_hand_pos + _quat_apply(panda_hand_quat, ee_frame_offset)
+        return ee_frame_pos, panda_hand_quat
+
+    def _mouth_pose_base(self, eid: int) -> torch.Tensor:
+        """Current cup mouth center in robot base frame."""
+        robot = self.env.scene["robot"]
+        catcher = self.env.scene["catcher"]
+        catcher_pos_w = catcher.data.root_pos_w[eid : eid + 1, :3]
+        catcher_quat_w = catcher.data.root_quat_w[eid : eid + 1]
+        mouth_rel = torch.tensor(
+            [0.0, 0.0, 0.05],
+            device=self.device,
+            dtype=torch.float32,
+        ).unsqueeze(0)
+        mouth_pos_w = catcher_pos_w + _quat_apply(catcher_quat_w[0], mouth_rel[0]).unsqueeze(0)
+        mouth_pos_b, _ = subtract_frame_transforms(
+            robot.data.root_pos_w[eid : eid + 1],
+            robot.data.root_quat_w[eid : eid + 1],
+            mouth_pos_w,
+        )
+        return mouth_pos_b[0]
+
+    def _predicted_mouth_target(self, eid: int) -> torch.Tensor:
+        """Desired cup mouth target in robot base frame."""
+        if hasattr(self.env, "predicted_intercept_mouth_pos"):
+            return self.env.predicted_intercept_mouth_pos[eid].clone()
+        return self.env.predicted_intercept_pos[eid].clone()
+
+    def _ee_target_from_mouth_target(
+        self,
+        eid: int,
+        mouth_target_b: torch.Tensor,
+        target_quat: torch.Tensor,
+    ) -> torch.Tensor:
+        """Recover the EE target from the current physical mouth-to-EE transform."""
+        ee_pos_b, ee_quat_b = self._ee_pose_base(eid)
+        mouth_pos_b = self._mouth_pose_base(eid)
+        mouth_rel_to_ee, _ = subtract_frame_transforms(
+            ee_pos_b.unsqueeze(0),
+            ee_quat_b.unsqueeze(0),
+            mouth_pos_b.unsqueeze(0),
+        )
+        return mouth_target_b - _quat_apply(target_quat, mouth_rel_to_ee[0])
+
+    # Maximum joint-space step per control tick (rad) for linear interpolation.
+    _IK_INTERP_MAX_STEP = 0.05
+
+    def _solve_ik_single(
+        self, target_pos: torch.Tensor, target_quat: torch.Tensor, q_seed: torch.Tensor,
+    ) -> torch.Tensor | None:
+        """Solve IK for a single target. Returns (7,) joint config or None."""
+        goal = Pose(
+            target_pos.unsqueeze(0).to(dtype=torch.float32),
+            target_quat.unsqueeze(0).to(dtype=torch.float32),
+        )
+        ik_result = self.motion_gen.solve_ik(
+            goal,
+            retract_config=q_seed.unsqueeze(0).to(dtype=torch.float32),
+        )
+        if not ik_result.success.any():
+            print(f"    [IK] FAILED  pos_err={ik_result.position_error}  rot_err={ik_result.rotation_error}")
+            return None
+        sol = ik_result.solution[ik_result.success][0].to(device=self.device)
+        joint_delta = (sol - q_seed).norm().item()
+        fk_pos, fk_quat = self._fk(sol)
+        print(
+            f"    [IK] OK  pos_err={ik_result.position_error.item():.4f}  "
+            f"rot_err={ik_result.rotation_error.item():.4f}  "
+            f"joint_delta={joint_delta:.4f}\n"
+            f"    [IK] target_hand=({target_pos[0]:.3f},{target_pos[1]:.3f},{target_pos[2]:.3f})  "
+            f"FK_hand=({fk_pos[0]:.3f},{fk_pos[1]:.3f},{fk_pos[2]:.3f})  "
+            f"FK_quat=({fk_quat[0]:.3f},{fk_quat[1]:.3f},{fk_quat[2]:.3f},{fk_quat[3]:.3f})\n"
+            f"    [IK] target_quat=({target_quat[0]:.3f},{target_quat[1]:.3f},{target_quat[2]:.3f},{target_quat[3]:.3f})  "
+            f"sol[:4]=[{sol[0]:.3f},{sol[1]:.3f},{sol[2]:.3f},{sol[3]:.3f}]  "
+            f"seed[:4]=[{q_seed[0]:.3f},{q_seed[1]:.3f},{q_seed[2]:.3f},{q_seed[3]:.3f}]"
+        )
+        return sol
+
+    def _linear_joint_traj(
+        self, q_start: torch.Tensor, q_end: torch.Tensor,
+    ) -> torch.Tensor:
+        """Linear interpolation in joint space, respecting action-space limits.
+
+        With RelativeJointPositionActionCfg(scale=0.1) and action clip [-1,1],
+        the max per-joint movement per step is 0.1 rad.  We compute the number
+        of steps so that no single joint exceeds this limit.
+
+        Returns (N, 7) trajectory *excluding* start, *including* end.
+        """
+        max_per_joint = (q_end - q_start).abs().max().item()
+        action_limit_per_step = 0.1  # scale * clip_max
+        n_steps = max(2, int(max_per_joint / action_limit_per_step) + 1)
+        alphas = torch.linspace(0, 1, n_steps + 1, device=self.device)[1:]  # (N,)
+        return q_start.unsqueeze(0) + alphas.unsqueeze(1) * (q_end - q_start).unsqueeze(0)
+
+    def _plan_intercept(self, eid: int) -> None:
+        st = self.states[eid]
+        intercept_mouth_pos = self._predicted_mouth_target(eid)
+
+        if intercept_mouth_pos.norm() < 1e-4:
+            st.plan_failed = True
+            self._log_orange_debug(eid, "phase 2 planning skipped because predicted intercept mouth target is zero")
+            return
+
+        target_quat = torch.tensor(
+            self.CATCH_QUAT, device=self.device, dtype=torch.float32,
+        )
+        intercept_pos = self._ee_target_from_mouth_target(eid, intercept_mouth_pos, target_quat)
+        target_pos = self._ee_frame_target_to_panda_hand_target(intercept_pos.clone(), target_quat)
+
+        q_cur = self._current_joints(eid)
+        traj = None
+        method = "ik_interp"
+
+        # Primary: IK + linear joint interpolation (fast and reliable)
+        target_q = self._solve_ik_single(target_pos, target_quat, q_cur)
+        if target_q is not None:
+            traj = self._linear_joint_traj(q_cur, target_q)
+        else:
+            # Fallback: cuRobo motion planner
+            method = "motion_gen"
+            traj = self._plan_to_pose(eid, target_pos, target_quat)
+
+        if traj is None:
+            st.plan_failed = True
+            self._log_orange_debug(eid, "phase 2 planning failed (IK + motion_gen both failed)")
+            return
+
+        st.joint_traj = traj
+        st.step_idx = 0
+        st.plan_failed = False
+        st.planned_target_y = float(intercept_mouth_pos[1].item())
+        self._precompute_fk(st)
+
+        # DEBUG: verify trajectory endpoint
+        fk_end_hand_pos, fk_end_hand_quat = self._fk(traj[-1])
+        fk_cur_hand_pos, fk_cur_hand_quat = self._fk(q_cur)
+        fk_end_pos, _ = self._panda_hand_pose_to_ee_frame_pose(fk_end_hand_pos, fk_end_hand_quat)
+        fk_cur_pos, _ = self._panda_hand_pose_to_ee_frame_pose(fk_cur_hand_pos, fk_cur_hand_quat)
+        print(
+            f"  [OrangeIntercept] env {eid} phase 2 ({method}): traj={len(traj)} steps, "
+            f"intercept_mouth=({intercept_mouth_pos[0]:.3f}, {intercept_mouth_pos[1]:.3f}, {intercept_mouth_pos[2]:.3f})\n"
+            f"    FK current EE=({fk_cur_pos[0]:.3f}, {fk_cur_pos[1]:.3f}, {fk_cur_pos[2]:.3f})\n"
+            f"    FK traj[-1]  =({fk_end_pos[0]:.3f}, {fk_end_pos[1]:.3f}, {fk_end_pos[2]:.3f})\n"
+            f"    TARGET_EE    =({intercept_pos[0]:.3f}, {intercept_pos[1]:.3f}, {intercept_pos[2]:.3f})"
+        )
+
+    # Minimum Y drift (metres) to trigger a replan after trajectory is done.
+    _REPLAN_Y_THRESHOLD = 0.015
+    # Joint convergence tolerance (rad) before allowing a replan.
+    _JOINT_CONVERGE_TOL = 0.02
+
+    def _should_replan_intercept(self, eid: int) -> bool:
+        st = self.states[eid]
+        if st.plan_failed or st.joint_traj is None:
+            return True
+        # After trajectory exhausted, only replan once PD has converged AND Y drifted.
+        if st.step_idx >= len(st.joint_traj):
+            # Check if PD controller has converged to the target joints
+            q_cur = self._current_joints(eid)
+            joint_err = (q_cur - st.joint_traj[-1]).abs().max().item()
+            if joint_err > self._JOINT_CONVERGE_TOL:
+                return False  # Still converging — keep commanding traj[-1]
+            mouth_target = self._predicted_mouth_target(eid)
+            if mouth_target.norm() < 1e-4:
+                return False
+            y_delta = abs(float(mouth_target[1].item()) - st.planned_target_y)
+            return y_delta > self._REPLAN_Y_THRESHOLD
+        return False
+
+    def compute_action(self) -> torch.Tensor:
+        arm_dim = self._action_dim - 1
+        actions = torch.zeros(self.num_envs, self._action_dim, device=self.device)
+
+        for eid in range(self.num_envs):
+            phase = int(self.env.task_phase[eid].item())
+            st = self.states[eid]
+            phase_active = self.active_phases is None or phase in self.active_phases
+
+            if phase != st.last_phase:
+                prev_phase = st.last_phase
+                st.joint_traj = None
+                st.cart_traj_pos = None
+                st.cart_traj_quat = None
+                st.step_idx = 0
+                st.plan_failed = False
+                st.hold_counter = 0
+                st.debug_step_counter = 0
+                st.last_phase = phase
+
+                if not phase_active:
+                    continue
+
+                self._log_orange_debug(eid, f"phase transition {prev_phase} -> {phase}")
+
+                if phase == 2:
+                    self._plan_intercept(eid)
+                elif phase == 4:
+                    self._plan_return_home(eid)
+
+            if not phase_active:
+                continue
+
+            if phase == 2 and self._should_replan_intercept(eid):
+                self._plan_intercept(eid)
+
+            if phase in (0, 1, 3):
+                arm_action = self._hold_action(eid)
+                if phase == 3:
+                    st.hold_counter += 1
+            elif st.plan_failed or st.joint_traj is None:
+                arm_action = self._hold_action(eid)
+            elif st.step_idx < len(st.joint_traj):
+                idx = st.step_idx
+                if self.control_mode == "joint_pos":
+                    arm_action = self._format_action_joint(st.joint_traj[idx], eid)
+                elif self.control_mode == "ik_abs":
+                    arm_action = self._format_action_ik_abs(
+                        st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid,
+                    )
+                else:
+                    arm_action = self._format_action_ik_rel(
+                        st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid,
+                    )
+                st.step_idx += self.INTERCEPT_EXEC_STEP_STRIDE if phase == 2 else 1
+            elif phase == 2:
+                # Trajectory exhausted but PD may not have converged yet.
+                # Keep commanding the final target so X/Z continue converging.
+                if self.control_mode == "joint_pos":
+                    arm_action = self._format_action_joint(st.joint_traj[-1], eid)
+                elif self.control_mode == "ik_abs":
+                    arm_action = self._format_action_ik_abs(
+                        st.cart_traj_pos[-1], st.cart_traj_quat[-1], eid,
+                    )
+                else:
+                    arm_action = self._format_action_ik_rel(
+                        st.cart_traj_pos[-1], st.cart_traj_quat[-1], eid,
+                    )
+            else:
+                arm_action = self._hold_action(eid)
+
+            actions[eid, :arm_dim] = arm_action
+            actions[eid, arm_dim] = 1.0
+
+            st.debug_step_counter += 1
+            if st.debug_step_counter % self.DEBUG_LOG_INTERVAL_STEPS == 0:
+                if phase == 1:
+                    self._log_orange_debug(eid, "phase 1 waiting for intercept prediction")
+                elif phase == 2:
+                    traj_len = len(st.joint_traj) if st.joint_traj is not None else 0
+                    self._log_orange_debug(
+                        eid,
+                        f"phase 2 progress plan_failed={st.plan_failed}, step_idx={st.step_idx}/{traj_len}",
+                    )
+                elif phase == 3:
+                    self._log_orange_debug(
+                        eid,
+                        f"phase 3 holding after intercept, hold_counter={st.hold_counter}",
+                    )
+
+        return actions
+
+    def reset_env(self, eid: int) -> None:
+        self.states[eid] = _OrangeInterceptEnvState()

@@ -631,18 +631,53 @@ class VLADataCollector:
         print(f"  Pos sensitivity: {self.pos_sensitivity}  Rot sensitivity: {self.rot_sensitivity}")
 
     def _setup_planning(self) -> None:
-        from planning_policy import CuRoboPlanningPolicy
-
         self.menv.enable_ik_override = False
         ctrl_dt = self.sim_dt * self.decimation
-        self.planning_policy = CuRoboPlanningPolicy(
+        task_name = self.task.lower()
+        if "tossintobox" in task_name or "toss_into_box" in task_name:
+            from planning_policy import TossIntoBoxPlanningPolicy
+
+            policy_cls = TossIntoBoxPlanningPolicy
+            policy_name = "toss swing"
+        elif "ballcatch" in task_name or "ball_catching" in task_name:
+            from planning_policy import BallCatchingPlanningPolicy
+
+            policy_cls = BallCatchingPlanningPolicy
+            policy_name = "ball catching intercept"
+        elif "panflip" in task_name or "pan_flipping" in task_name:
+            from planning_policy import PanFlippingPlanningPolicy
+
+            policy_cls = PanFlippingPlanningPolicy
+            policy_name = "pan flipping toss library"
+        elif "rotatingdisc" in task_name or "rotating_disc" in task_name:
+            from planning_policy import RotatingDiscInsertionPlanningPolicy
+
+            policy_cls = RotatingDiscInsertionPlanningPolicy
+            policy_name = "rotating disc insertion hover-descend"
+        elif "orangeinterception" in task_name or "orange_interception" in task_name:
+            from planning_policy import OrangeInterceptionPlanningPolicy
+
+            policy_cls = OrangeInterceptionPlanningPolicy
+            policy_name = "orange interception ramp-exit"
+        elif "whackamole" in task_name or "whack_a_mole" in task_name:
+            from planning_policy import WhackAMolePlanningPolicy
+
+            policy_cls = WhackAMolePlanningPolicy
+            policy_name = "whack-a-mole reactive strike"
+        else:
+            from planning_policy import CuRoboPlanningPolicy
+
+            policy_cls = CuRoboPlanningPolicy
+            policy_name = "cuRobo MotionGen"
+
+        self.planning_policy = policy_cls(
             self.menv,
             ctrl_dt=ctrl_dt,
             control_mode=self.control_mode,
             speed_scale=self.planning_speed,
         )
         print(
-            f"[INFO] Planning policy: cuRobo MotionGen  "
+            f"[INFO] Planning policy: {policy_name}  "
             f"(control={self.control_mode}, ctrl_dt={ctrl_dt:.4f}s, speed_scale={self.planning_speed})"
         )
 

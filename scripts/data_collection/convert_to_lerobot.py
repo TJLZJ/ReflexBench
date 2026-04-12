@@ -327,6 +327,23 @@ def convert(
         print(f"FPS: {out_fps}Hz")
 
 
+def _build_action_from_skip(
+    obs: h5py.Group,
+    raw_actions: np.ndarray,
+    cur_i: int,
+    tgt_i: int,
+    meta: dict,
+) -> np.ndarray:
+    """Return the action recorded at the current sampled frame.
+
+    The collector already stores the final action sent to the environment for
+    each frame. For ACT training we must preserve this current-frame alignment
+    instead of rebuilding an action from future observations.
+    """
+    del obs, tgt_i, meta
+    return raw_actions[cur_i].astype(np.float32)
+
+
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
