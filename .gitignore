@@ -91,3 +91,7 @@ my-README.md
 scripts/act_training/eval_results/
 scripts/data_collection/lerobot_dataset/
 scripts/openvla_training/
+
+# Third-party dependencies (install separately, do not commit)
+curobo-main/
+curobo/

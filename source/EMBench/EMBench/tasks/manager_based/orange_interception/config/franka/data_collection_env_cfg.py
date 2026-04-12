@@ -15,8 +15,8 @@ from isaaclab.utils.math import quat_from_euler_xyz
 
 from .joint_pos_env_cfg import FrankaOrangeInterceptionEnvCfg
 
-_roll = math.radians(180)
-_pitch = math.radians(-35)
+_roll = math.radians(235)
+_pitch = math.radians(-40)
 _yaw = math.radians(180)
 _FIXED_CAM_QUAT_X = quat_from_euler_xyz(
     torch.tensor([_roll]),
@@ -52,7 +52,7 @@ class FrankaOrangeInterceptionDataCollectionEnvCfg(FrankaOrangeInterceptionEnvCf
                 clipping_range=(0.1, 5),
             ),
             offset=CameraCfg.OffsetCfg(
-                pos=(1.5, 0.1, 1.1),
+                pos=(1.5, 1.5, 2.0),
                 rot=FIXED_CAM_QUAT,
                 convention="world",
             ),

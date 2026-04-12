@@ -7,6 +7,17 @@
 
 - Clone or copy this project/repository separately from the Isaac Lab installation (i.e. outside the `IsaacLab` directory).
 
+- Install [cuRobo](https://curobo.org) (required for planning-based data collection):
+
+    ```bash
+    # Option A: install from source (recommended)
+    git clone https://github.com/NVlabs/curobo.git
+    pip install -e curobo/
+
+    # Option B: install from pip (if available)
+    pip install nvidia-curobo
+    ```
+
 - Using a python interpreter that has Isaac Lab installed, install the library in editable mode using:
 
     ```bash
@@ -128,8 +139,8 @@ python scripts/data_collection/collect_vla_data.py \
   --task WhackAMole-Franka-DataCollection-v0 \
   --policy planning \
   --control joint_pos \
-  --num_envs 4 \
-  --num_episodes 10 \
+  --num_envs 1 \
+  --num_episodes 100 \
   --planning_speed 4.0
 ```
 
@@ -164,9 +175,9 @@ python scripts/data_collection/collect_vla_data.py \
   --task OrangeInterception-Franka-DataCollection-v0 \
   --policy planning \
   --control joint_pos \
-  --num_envs 4 \
-  --num_episodes 10 \
-  --planning_speed 1.0
+  --num_envs 1 \
+  --num_episodes 100 \
+  --planning_speed 4.0
 ```
 
 **Rotating disc insertion**:
