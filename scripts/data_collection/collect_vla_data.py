@@ -73,6 +73,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import os
+from pathlib import Path
 
 from isaaclab.app import AppLauncher
 
@@ -202,7 +203,7 @@ def finalize_completed_episode(collector: VLADataCollector, eid: int, hf: h5py.F
             # This bin is already full, we don't need more samples from here
             success = False
             save_this = False
-            print(f"  [SKIP] bin {bin_idx} is full (y={obj_y:.3f})")
+            # print(f"  [SKIP] bin {bin_idx} is full (y={obj_y:.3f})")
 
     # 3. Save to HDF5
     if save_this and (success or collector.save_failed):
@@ -217,7 +218,8 @@ def finalize_completed_episode(collector: VLADataCollector, eid: int, hf: h5py.F
     else:
         if not success:
             # Optional: more descriptive failure logging
-            print(f"  [SKIP] env {eid} failed (terminal_phase={terminal_phase})")
+            # print(f"  [SKIP] env {eid} failed (terminal_phase={terminal_phase})")
+            pass
 
     # 4. Reset buffers for the next episode in this environment
     collector._reset_buf(eid)
@@ -243,7 +245,8 @@ def _load_skrl_cfg(task_name: str) -> dict:
         if base != task_name:
             entry = _get_entry(base)
             if entry is not None:
-                print(f"[INFO] Using skrl config from base task: {base}")
+                # print(f"[INFO] Using skrl config from base task: {base}")
+                pass
     if entry is None:
         raise ValueError(
             f"Task '{task_name}' has no skrl_cfg_entry_point. Use --policy random/zero."
@@ -268,6 +271,32 @@ _CONTROL_TO_ACTION_FMT: dict[str, str] = {
 }
 
 
+def _task_slug(task_name: str) -> str:
+    normalized = task_name.lower()
+    for suffix in ("-datacollection-v0", "-play-v0", "-ik-abs-v0", "-ik-rel-v0", "-v0"):
+        if normalized.endswith(suffix):
+            normalized = normalized[: -len(suffix)]
+            break
+    tokens = [
+        token for token in normalized.split("-")
+        if token and token not in {"franka", "panda", "ur5", "ur10", "xarm", "kinova"}
+    ]
+    if not tokens:
+        return normalized.replace("-", "_")
+    return "_".join(tokens)
+
+
+def _resolve_output_path(task_name: str, requested_output: str | None, base_dir: Path, default_name: str) -> str:
+    if requested_output is None:
+        return str(base_dir / _task_slug(task_name) / default_name)
+
+    output_path = Path(requested_output)
+    if requested_output.startswith(".") or output_path.is_absolute() or output_path.parent != Path("."):
+        return str(output_path)
+
+    return str(base_dir / _task_slug(task_name) / output_path.name)
+
+
 # ---------------------------------------------------------------------------
 # Collector
 # ---------------------------------------------------------------------------
@@ -285,8 +314,10 @@ class VLADataCollector:
         self.checkpoint: str | None = args.checkpoint
         self.num_envs: int = args.num_envs
         self.num_episodes: int = args.num_episodes
-        self.output_path: str = args.output or os.path.join(
-            os.path.dirname(__file__), "collected_data",
+        self.output_path: str = _resolve_output_path(
+            self.task,
+            args.output,
+            Path(__file__).resolve().parent / "collected_data",
             f"{args.task.replace('-', '_').lower()}.hdf5",
         )
         self.save_failed: bool = args.save_failed
@@ -302,20 +333,28 @@ class VLADataCollector:
         self.pos_sensitivity: float = args.pos_sensitivity
         self.rot_sensitivity: float = args.rot_sensitivity
         # Balanced binning
-        self.balanced_bins: int = args.balanced_bins
+        task_name = self.task.lower()
+        use_balanced_binning = (
+            ("pickplace" in task_name or "pick_place" in task_name)
+            and "conveyor" in task_name
+        )
+        self.balanced_bins: int = args.balanced_bins if use_balanced_binning else 0
         if self.balanced_bins > 0:
             y_parts = args.balanced_y_range.split(",")
             self.y_min, self.y_max = float(y_parts[0]), float(y_parts[1])
         else:
             self.y_min, self.y_max = -0.3, 0.4
 
+        # if args.balanced_bins > 0 and not use_balanced_binning:
+        #     print(f"[INFO] Balanced binning disabled for task: {self.task}")
+
         # Teleoperation forces single-env IK relative control
         if self.policy_mode == "teleoperation":
             if self.num_envs != 1:
-                print(f"[INFO] Teleoperation: overriding num_envs {self.num_envs} → 1")
+                # print(f"[INFO] Teleoperation: overriding num_envs {self.num_envs} → 1")
                 self.num_envs = 1
             if self.control_mode != "ik_rel":
-                print(f"[INFO] Teleoperation: overriding control '{self.control_mode}' → 'ik_rel'")
+                # print(f"[INFO] Teleoperation: overriding control '{self.control_mode}' → 'ik_rel'")
                 self.control_mode = "ik_rel"
 
         # Action and state format are determined by the control mode — state
@@ -367,11 +406,11 @@ class VLADataCollector:
             if hasattr(env_cfg, "robot_control_freq"):
                 env_cfg.robot_control_freq = self.target_fps
             actual_freq = 1.0 / (env_cfg.sim.dt * new_dec)
-            print(
-                f"[INFO] --fps {self.target_fps} → control freq: "
-                f"{old_freq:.1f} Hz → {actual_freq:.1f} Hz "
-                f"(decimation={new_dec}, sim_dt={env_cfg.sim.dt})"
-            )
+            # print(
+            #     f"[INFO] --fps {self.target_fps} → control freq: "
+            #     f"{old_freq:.1f} Hz → {actual_freq:.1f} Hz "
+            #     f"(decimation={new_dec}, sim_dt={env_cfg.sim.dt})"
+            # )
 
 
         self.sim_dt: float = env_cfg.sim.dt
@@ -434,13 +473,13 @@ class VLADataCollector:
         for i in range(self.num_envs):
             self._reset_buf(i)
 
-        print(f"[INFO] Arm joints ({self.n_arm}): ids={list(self.arm_ids)}")
-        print(f"[INFO] Finger joints ({len(self.finger_ids)}): ids={list(self.finger_ids)}")
-        print(f"[INFO] Cameras: {self.cam_names or 'none'}")
-        print(
-            f"[INFO] Ctrl freq={self.ctrl_freq:.1f}Hz = dataset FPS"
-        )
-        print(f"[INFO] Action dim={self.action_dim}  State dims={self.state_dims}")
+        # print(f"[INFO] Arm joints ({self.n_arm}): ids={list(self.arm_ids)}")
+        # print(f"[INFO] Finger joints ({len(self.finger_ids)}): ids={list(self.finger_ids)}")
+        # print(f"[INFO] Cameras: {self.cam_names or 'none'}")
+        # print(
+        #     f"[INFO] Ctrl freq={self.ctrl_freq:.1f}Hz = dataset FPS"
+        # )
+        # print(f"[INFO] Action dim={self.action_dim}  State dims={self.state_dims}")
 
         # Balanced binning setup
         if self.balanced_bins > 0:
@@ -448,10 +487,10 @@ class VLADataCollector:
             self.bin_edges = np.linspace(self.y_min, self.y_max, n + 1)
             self.bin_counts = np.zeros(n, dtype=int)
             self.target_per_bin = max(1, self.num_episodes // n)
-            print(
-                f"[INFO] Balanced binning: {n} bins over y=[{self.y_min}, {self.y_max}], "
-                f"target={self.target_per_bin}/bin"
-            )
+            # print(
+            #     f"[INFO] Balanced binning: {n} bins over y=[{self.y_min}, {self.y_max}], "
+            #     f"target={self.target_per_bin}/bin"
+            # )
 
     def _init_phase3_ik_override(self) -> None:
         """Initialize the phase-3 IK override used by the original working pipeline."""
@@ -540,7 +579,7 @@ class VLADataCollector:
                     pos=[0.0, 0.0, 0.107]
                 ),
             )
-            print("[INFO] Control mode: IK absolute pose (action dim = 6 + 1 gripper)")
+            # print("[INFO] Control mode: IK absolute pose (action dim = 6 + 1 gripper)")
         elif self.control_mode == "ik_rel":
             env_cfg.actions.arm_action = DifferentialInverseKinematicsActionCfg(
                 asset_name="robot",
@@ -556,7 +595,7 @@ class VLADataCollector:
                     pos=[0.0, 0.0, 0.107]
                 ),
             )
-            print("[INFO] Control mode: IK relative pose (action dim = 6 + 1 gripper)")
+            # print("[INFO] Control mode: IK relative pose (action dim = 6 + 1 gripper)")
 
     def _detect_cameras(self) -> list[str]:
         if self.cam_arg:
@@ -564,7 +603,8 @@ class VLADataCollector:
             valid = [n for n in requested if n in self.menv.scene.keys()]
             if len(valid) < len(requested):
                 missing = set(requested) - set(valid)
-                print(f"[WARN] Cameras not found in scene: {missing}")
+                # print(f"[WARN] Cameras not found in scene: {missing}")
+                pass
             return valid
         found = []
         for key in self.menv.scene.keys():
@@ -588,7 +628,7 @@ class VLADataCollector:
         cfg["agent"]["experiment"]["write_interval"] = 0
         cfg["agent"]["experiment"]["checkpoint_interval"] = 0
         self.runner = Runner(self.wrapped_env, cfg)
-        print(f"[INFO] Loading checkpoint: {self.checkpoint}")
+        # print(f"[INFO] Loading checkpoint: {self.checkpoint}")
         self.runner.agent.load(self.checkpoint)
         self.runner.agent.set_running_mode("eval")
 
@@ -596,16 +636,16 @@ class VLADataCollector:
         os.environ.pop("PHASE3_GRIPPER_OPEN", None)
         if self.control_mode == "joint_pos":
             self._init_phase3_ik_override()
-            print(
-                "[INFO] Checkpoint collection: phase 0-2 use RL; "
-                "phase 3 uses IK arm target + delayed gripper release"
-            )
+            # print(
+            #     "[INFO] Checkpoint collection: phase 0-2 use RL; "
+            #     "phase 3 uses IK arm target + delayed gripper release"
+            # )
         else:
             os.environ["PHASE3_GRIPPER_OPEN"] = "1"
-            print(
-                "[INFO] Checkpoint collection: phase 0-2 use RL; "
-                "phase 3 only forces delayed gripper release"
-            )
+            # print(
+            #     "[INFO] Checkpoint collection: phase 0-2 use RL; "
+            #     "phase 3 only forces delayed gripper release"
+            # )
 
     def _setup_teleoperation(self) -> None:
         from isaaclab.devices import Se3SpaceMouse, Se3SpaceMouseCfg
@@ -614,7 +654,7 @@ class VLADataCollector:
 
         def _on_discard():
             self._teleop_discard = True
-            print("[TELEOP] Right button pressed — episode will be discarded & env reset")
+            # print("[TELEOP] Right button pressed — episode will be discarded & env reset")
 
         self.teleop_interface = Se3SpaceMouse(
             Se3SpaceMouseCfg(
@@ -625,10 +665,10 @@ class VLADataCollector:
         self.teleop_interface.add_callback("R", _on_discard)
         # Disable env's IK override so action stays 7D (ik_rel) and human has full control
         self.menv.enable_ik_override = False
-        print(f"[INFO] SpaceMouse teleoperation ready")
-        print(f"  Left  button: toggle gripper (open/close)")
-        print(f"  Right button: discard current episode & reset env")
-        print(f"  Pos sensitivity: {self.pos_sensitivity}  Rot sensitivity: {self.rot_sensitivity}")
+        # print(f"[INFO] SpaceMouse teleoperation ready")
+        # print(f"  Left  button: toggle gripper (open/close)")
+        # print(f"  Right button: discard current episode & reset env")
+        # print(f"  Pos sensitivity: {self.pos_sensitivity}  Rot sensitivity: {self.rot_sensitivity}")
 
     def _setup_planning(self) -> None:
         self.menv.enable_ik_override = False
@@ -676,10 +716,10 @@ class VLADataCollector:
             control_mode=self.control_mode,
             speed_scale=self.planning_speed,
         )
-        print(
-            f"[INFO] Planning policy: {policy_name}  "
-            f"(control={self.control_mode}, ctrl_dt={ctrl_dt:.4f}s, speed_scale={self.planning_speed})"
-        )
+        # print(
+        #     f"[INFO] Planning policy: {policy_name}  "
+        #     f"(control={self.control_mode}, ctrl_dt={ctrl_dt:.4f}s, speed_scale={self.planning_speed})"
+        # )
 
     # ------------------------------------------------------------------ #
     # Buffers
@@ -750,6 +790,7 @@ class VLADataCollector:
             )
             buf[f"{c}_rgb"].append(rgb)
 
+
     # ------------------------------------------------------------------ #
     # Save
     # ------------------------------------------------------------------ #
@@ -801,11 +842,7 @@ class VLADataCollector:
         grp.attrs["success"] = success
 
         self.saved += 1
-        tag = "OK" if success else "FAIL"
-        print(
-            f"  [{tag}] demo_{self.saved - 1}: {T} steps  "
-            f"({self.saved}/{self.num_episodes})"
-        )
+        print(f"[COLLECT] {self.saved}/{self.num_episodes}")
 
     # ------------------------------------------------------------------ #
     # Policy
@@ -903,22 +940,22 @@ class VLADataCollector:
         if self.policy_mode == "teleoperation":
             self.teleop_interface.reset()
 
-        print(f"\n{'=' * 60}")
-        print(f"  Task         : {self.task}")
-        print(f"  Policy       : {self.policy_mode}")
-        print(f"  Control mode : {self.control_mode}")
-        print(f"  Episodes     : {self.num_episodes}")
-        print(f"  State format : {self.state_fmt} (same as action)")
-        print(f"  Action format: {self.action_fmt}  (dim={self.action_dim})")
-        print(f"  Action scale : {self.action_scale} (arm only, gripper unchanged)")
-        print(f"  EEF orient   : quat (w,x,y,z) — matches controller")
-        print(f"  Ctrl/FPS     : {self.actual_fps:.1f} Hz")
-        print(f"  Cameras      : {self.cam_names or 'none'}")
-        print(f"  Save failed  : {self.save_failed}")
-        print(f"  Output       : {self.output_path}")
-        if self.policy_mode == "teleoperation":
-            print(f"  SpaceMouse   : pos_sens={self.pos_sensitivity}, rot_sens={self.rot_sensitivity}")
-        print(f"{'=' * 60}\n")
+        # print(f"\n{'=' * 60}")
+        # print(f"  Task         : {self.task}")
+        # print(f"  Policy       : {self.policy_mode}")
+        # print(f"  Control mode : {self.control_mode}")
+        # print(f"  Episodes     : {self.num_episodes}")
+        # print(f"  State format : {self.state_fmt} (same as action)")
+        # print(f"  Action format: {self.action_fmt}  (dim={self.action_dim})")
+        # print(f"  Action scale : {self.action_scale} (arm only, gripper unchanged)")
+        # print(f"  EEF orient   : quat (w,x,y,z) — matches controller")
+        # print(f"  Ctrl/FPS     : {self.actual_fps:.1f} Hz")
+        # print(f"  Cameras      : {self.cam_names or 'none'}")
+        # print(f"  Save failed  : {self.save_failed}")
+        # print(f"  Output       : {self.output_path}")
+        # if self.policy_mode == "teleoperation":
+        #     print(f"  SpaceMouse   : pos_sens={self.pos_sensitivity}, rot_sens={self.rot_sensitivity}")
+        # print(f"{'=' * 60}\n")
 
         has_phase = hasattr(self.menv, "task_phase")
 
@@ -927,7 +964,7 @@ class VLADataCollector:
                 # Teleoperation: check if user requested discard via right button
                 if self.policy_mode == "teleoperation" and self._teleop_discard:
                     n_steps = len(self.bufs[0]["actions"])
-                    print(f"  [DISCARD] episode discarded by user ({n_steps} steps)")
+                    # print(f"  [DISCARD] episode discarded by user ({n_steps} steps)")
                     self._reset_buf(0)
                     self._teleop_discard = False
                     self.teleop_interface.reset()
@@ -994,17 +1031,17 @@ class VLADataCollector:
                         break
 
         except KeyboardInterrupt:
-            print("\n[INFO] Interrupted by user.")
+            pass
         finally:
             hf.attrs["total_demos"] = self.saved
             hf.attrs["total_attempts"] = self.attempts
             hf.close()
             self.base_env.close()
             rate = self.saved / max(1, self.attempts) * 100
-            print(f"\n{'=' * 60}")
-            print(f"  Saved {self.saved} episodes → {self.output_path}")
-            print(f"  Attempts: {self.attempts}  Success rate: {rate:.1f}%")
-            print(f"{'=' * 60}\n")
+            # print(f"\n{'=' * 60}")
+            # print(f"  Saved {self.saved} episodes → {self.output_path}")
+            # print(f"  Attempts: {self.attempts}  Success rate: {rate:.1f}%")
+            # print(f"{'=' * 60}\n")
 
 
 # ---------------------------------------------------------------------------

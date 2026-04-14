@@ -270,8 +270,8 @@ class CuRoboPlanningPolicy:
         robot_cfg = RobotConfig.from_dict(robot_cfg_dict, tensor_args)
         self.kin_model = CudaRobotModel(robot_cfg.kinematics)
 
-        print("[PlanningPolicy] cuRobo MotionGen initialised  "
-              f"(interpolation_dt={self.ctrl_dt:.4f}s, speed_scale={self.speed_scale:.2f})")
+        # print("[PlanningPolicy] cuRobo MotionGen initialised  "
+        #       f"(interpolation_dt={self.ctrl_dt:.4f}s, speed_scale={self.speed_scale:.2f})")
 
     # ------------------------------------------------------------------ #
     #  FK helper
@@ -362,9 +362,9 @@ class CuRoboPlanningPolicy:
             start, goal, MotionGenPlanConfig(max_attempts=10)
         )
         if not result.success.item():
-            print(f"    [cuRobo] plan_single FAILED to "
-                  f"pos=({target_pos[0]:.3f},{target_pos[1]:.3f},{target_pos[2]:.3f}), "
-                  f"status={result.status}")
+            # print(f"    [cuRobo] plan_single FAILED to "
+            #       f"pos=({target_pos[0]:.3f},{target_pos[1]:.3f},{target_pos[2]:.3f}), "
+            #       f"status={result.status}")
             return None
         traj = result.get_interpolated_plan()
         return self._subsample_traj(traj.position)  # (T', 7)
@@ -386,7 +386,7 @@ class CuRoboPlanningPolicy:
             start, goal, MotionGenPlanConfig(max_attempts=10)
         )
         if not result.success.item():
-            print(f"    [cuRobo] plan_single_js FAILED, status={result.status}")
+            # print(f"    [cuRobo] plan_single_js FAILED, status={result.status}")
             return None
         traj = result.get_interpolated_plan()
         return self._subsample_traj(traj.position)
@@ -430,12 +430,12 @@ class CuRoboPlanningPolicy:
         # Debug
         obj_w = self.env.scene["object"].data.root_pos_w[eid, :3]
         robot_w = self.env.scene["robot"].data.root_pos_w[eid, :3]
-        print(f"  [Plan] env {eid} phase 0:\n"
-              f"    obj_base=({obj_pos[0]:.3f}, {obj_pos[1]:.3f}, {obj_pos[2]:.3f})\n"
-              f"    obj_world=({obj_w[0]:.3f}, {obj_w[1]:.3f}, {obj_w[2]:.3f})\n"
-              f"    robot_world=({robot_w[0]:.3f}, {robot_w[1]:.3f}, {robot_w[2]:.3f})\n"
-              f"    v_y={v_y:.3f}, grasp_z={self.GRASP_Z:.3f}\n"
-              f"    grasp_quat=({grasp_quat[0]:.3f}, {grasp_quat[1]:.3f}, {grasp_quat[2]:.3f}, {grasp_quat[3]:.3f})")
+        # print(f"  [Plan] env {eid} phase 0:\n"
+        #       f"    obj_base=({obj_pos[0]:.3f}, {obj_pos[1]:.3f}, {obj_pos[2]:.3f})\n"
+        #       f"    obj_world=({obj_w[0]:.3f}, {obj_w[1]:.3f}, {obj_w[2]:.3f})\n"
+        #       f"    robot_world=({robot_w[0]:.3f}, {robot_w[1]:.3f}, {robot_w[2]:.3f})\n"
+        #       f"    v_y={v_y:.3f}, grasp_z={self.GRASP_Z:.3f}\n"
+        #       f"    grasp_quat=({grasp_quat[0]:.3f}, {grasp_quat[1]:.3f}, {grasp_quat[2]:.3f}, {grasp_quat[3]:.3f})")
 
         for _attempt in range(self.MAX_PLAN_ITERS):
             y_intercept = max(y_min, min(y_max, y_intercept))
@@ -478,7 +478,7 @@ class CuRoboPlanningPolicy:
                 best_y = y_intercept
 
         if best_traj is None:
-            print(f"  [WARN] env {eid}: approach planning failed, using fallback")
+            # print(f"  [WARN] env {eid}: approach planning failed, using fallback")
             st.plan_failed = True
             return
 
@@ -491,10 +491,10 @@ class CuRoboPlanningPolicy:
         st.t_arm = len(best_traj) * self.ctrl_dt
         st.v_y = v_y
         self._precompute_fk(st)
-        print(
-            f"  [Plan] env {eid} phase 0: traj={len(best_traj)} steps ({st.t_arm:.2f}s), "
-            f"intercept_y={best_y:.3f}, dynamic wait enabled"
-        )
+        # print(
+        #     f"  [Plan] env {eid} phase 0: traj={len(best_traj)} steps ({st.t_arm:.2f}s), "
+        #     f"intercept_y={best_y:.3f}, dynamic wait enabled"
+        # )
 
     def _plan_lift(self, eid: int) -> None:
         """Phase 1: lift the grasped object straight up."""
@@ -507,7 +507,7 @@ class CuRoboPlanningPolicy:
         lift_quat = torch.tensor(self.GRASP_QUAT, device=self.device)
         traj = self._plan_to_pose(eid, lift_pos, lift_quat)
         if traj is None:
-            print(f"  [WARN] env {eid}: lift planning failed")
+            # print(f"  [WARN] env {eid}: lift planning failed")
             st.plan_failed = True
             return
         st.joint_traj = traj
@@ -527,7 +527,7 @@ class CuRoboPlanningPolicy:
         target_quat = box_pose[3:7]
         traj = self._plan_to_pose(eid, target_pos, target_quat)
         if traj is None:
-            print(f"  [WARN] env {eid}: transport planning failed")
+            # print(f"  [WARN] env {eid}: transport planning failed")
             st.plan_failed = True
             return
         st.joint_traj = traj
@@ -540,7 +540,7 @@ class CuRoboPlanningPolicy:
         st = self.states[eid]
         traj = self._plan_to_joints(eid, self.default_joint_pos)
         if traj is None:
-            print(f"  [WARN] env {eid}: return-home planning failed")
+            # print(f"  [WARN] env {eid}: return-home planning failed")
             st.plan_failed = True
             return
         st.joint_traj = traj
@@ -650,8 +650,8 @@ class CuRoboPlanningPolicy:
                 t_arm_with_lead = st.t_arm + self.ARRIVAL_LEAD_STEPS * self.ctrl_dt
                 if t_obj_now <= t_arm_with_lead:
                     st.waiting_to_start = False
-                    print(f"  [GO] env {eid}: t_obj_now={t_obj_now:.3f}s, t_arm={st.t_arm:.3f}s, "
-                          f"obj_y_now={obj_y_now:.3f}, intercept_y={st.intercept_y:.3f}")
+                    # print(f"  [GO] env {eid}: t_obj_now={t_obj_now:.3f}s, t_arm={st.t_arm:.3f}s, "
+                    #       f"obj_y_now={obj_y_now:.3f}, intercept_y={st.intercept_y:.3f}")
                 else:
                     arm_action = self._hold_action(eid)
                     gripper = 1.0
@@ -1053,10 +1053,10 @@ class BallCatchingPlanningPolicy(CuRoboPlanningPolicy):
         st.joint_traj = traj
         st.step_idx = 0
         self._precompute_fk(st)
-        print(
-            f"  [BallCatch] env {eid} phase 2: traj={len(traj)} steps, "
-            f"intercept=({intercept_pos[0]:.3f}, {intercept_pos[1]:.3f}, {intercept_pos[2]:.3f})"
-        )
+        # print(
+        #     f"  [BallCatch] env {eid} phase 2: traj={len(traj)} steps, "
+        #     f"intercept=({intercept_pos[0]:.3f}, {intercept_pos[1]:.3f}, {intercept_pos[2]:.3f})"
+        # )
 
     def compute_action(self) -> torch.Tensor:
         arm_dim = self._action_dim - 1
@@ -1216,14 +1216,14 @@ class WhackAMolePlanningPolicy(CuRoboPlanningPolicy):
         )
         target_quat = torch.tensor(self.STRIKE_QUAT, device=self.device, dtype=torch.float32)
 
-        print(
-            "  [WAM-DBG] "
-            f"env {eid}: tip_w={tip_w.tolist()} "
-            f"mole_w={mole_w.tolist()} "
-            f"dz={(tip_w[2] - mole_w[2]).item():.4f} "
-            f"planned_tip_z={self.TCP_STRIKE_Z:.4f} "
-            f"planned_hand_z={target_pos[2].item():.4f}"
-        )
+        # print(
+        #     "  [WAM-DBG] "
+        #     f"env {eid}: tip_w={tip_w.tolist()} "
+        #     f"mole_w={mole_w.tolist()} "
+        #     f"dz={(tip_w[2] - mole_w[2]).item():.4f} "
+        #     f"planned_tip_z={self.TCP_STRIKE_Z:.4f} "
+        #     f"planned_hand_z={target_pos[2].item():.4f}"
+        # )
 
         traj = self._plan_to_pose(eid, target_pos, target_quat)
         if traj is None:
@@ -1232,14 +1232,14 @@ class WhackAMolePlanningPolicy(CuRoboPlanningPolicy):
         remaining = self._remaining_window_steps(eid)
         needed = len(traj) + self.PRESS_DWELL_STEPS + self.MIN_WINDOW_MARGIN_STEPS
         if needed > remaining:
-            print(f"  [WAM] env {eid}: skip mole {mole_id} (need {needed}, have {remaining} steps)")
+            # print(f"  [WAM] env {eid}: skip mole {mole_id} (need {needed}, have {remaining} steps)")
             return False
 
         st.joint_traj = traj
         st.step_idx = 0
         st.current_target_mole = mole_id
         self._precompute_fk(st)
-        print(f"  [WAM] env {eid}: strike mole {mole_id} ({len(traj)} steps, {remaining} remain)")
+        # print(f"  [WAM] env {eid}: strike mole {mole_id} ({len(traj)} steps, {remaining} remain)")
         return True
 
     def _plan_ready_pose(self, eid: int) -> bool:
@@ -1441,10 +1441,10 @@ class PanFlippingPlanningPolicy(CuRoboPlanningPolicy):
 
             trajectories.append({"joints": joints})
 
-        print(
-            f"[PanFlip] Built {len(trajectories)} toss trajectories, "
-            f"lengths={[len(t['joints']) for t in trajectories]}"
-        )
+        # print(
+        #     f"[PanFlip] Built {len(trajectories)} toss trajectories, "
+        #     f"lengths={[len(t['joints']) for t in trajectories]}"
+        # )
         return trajectories
 
     def _plan_toss(self, eid: int) -> None:
@@ -1616,17 +1616,17 @@ class RotatingDiscInsertionPlanningPolicy(CuRoboPlanningPolicy):
         )
         traj = self._plan_to_pose(eid, target_pos, target_quat)
         if traj is None:
-            print(f"  [DiscInsert] env {eid}: hover planning failed")
+            # print(f"  [DiscInsert] env {eid}: hover planning failed")
             st.plan_failed = True
             return
         st.joint_traj = traj
         st.step_idx = 0
         st.gripper_open = False
         self._precompute_fk(st)
-        print(
-            f"  [DiscInsert] env {eid} phase 0: hover traj={len(traj)} steps, "
-            f"target=({self.HOVER_X:.3f}, {self.HOVER_Y:.3f}, {self.HOVER_Z:.3f})"
-        )
+        # print(
+        #     f"  [DiscInsert] env {eid} phase 0: hover traj={len(traj)} steps, "
+        #     f"target=({self.HOVER_X:.3f}, {self.HOVER_Y:.3f}, {self.HOVER_Z:.3f})"
+        # )
 
     def _plan_descent(self, eid: int) -> None:
         st = self.states[eid]
@@ -1640,17 +1640,17 @@ class RotatingDiscInsertionPlanningPolicy(CuRoboPlanningPolicy):
         )
         traj = self._plan_to_pose(eid, target_pos, target_quat)
         if traj is None:
-            print(f"  [DiscInsert] env {eid}: descent planning failed")
+            # print(f"  [DiscInsert] env {eid}: descent planning failed")
             st.plan_failed = True
             return
         st.joint_traj = traj
         st.step_idx = 0
         st.gripper_open = False
         self._precompute_fk(st)
-        print(
-            f"  [DiscInsert] env {eid} phase 3: descent traj={len(traj)} steps, "
-            f"hole=({hole_pos[0]:.3f}, {hole_pos[1]:.3f}), insert_z={self.INSERT_Z:.3f}"
-        )
+        # print(
+        #     f"  [DiscInsert] env {eid} phase 3: descent traj={len(traj)} steps, "
+        #     f"hole=({hole_pos[0]:.3f}, {hole_pos[1]:.3f}), insert_z={self.INSERT_Z:.3f}"
+        # )
 
     def _format_step(self, st: _DiscInsertEnvState, eid: int) -> torch.Tensor:
         idx = st.step_idx
@@ -1829,10 +1829,11 @@ class OrangeInterceptionPlanningPolicy(CuRoboPlanningPolicy):
         )
 
     def _log_orange_debug(self, eid: int, reason: str) -> None:
-        print(
-            f"  [OrangeInterceptDebug] env {eid}: {reason}\n"
-            f"    {self._orange_debug_snapshot(eid)}"
-        )
+        # print(
+        #     f"  [OrangeInterceptDebug] env {eid}: {reason}\n"
+        #     f"    {self._orange_debug_snapshot(eid)}"
+        # )
+        pass
 
     def _ee_frame_target_to_panda_hand_target(
         self, ee_frame_pos: torch.Tensor, ee_frame_quat: torch.Tensor
@@ -1914,22 +1915,22 @@ class OrangeInterceptionPlanningPolicy(CuRoboPlanningPolicy):
             retract_config=q_seed.unsqueeze(0).to(dtype=torch.float32),
         )
         if not ik_result.success.any():
-            print(f"    [IK] FAILED  pos_err={ik_result.position_error}  rot_err={ik_result.rotation_error}")
+            # print(f"    [IK] FAILED  pos_err={ik_result.position_error}  rot_err={ik_result.rotation_error}")
             return None
         sol = ik_result.solution[ik_result.success][0].to(device=self.device)
         joint_delta = (sol - q_seed).norm().item()
         fk_pos, fk_quat = self._fk(sol)
-        print(
-            f"    [IK] OK  pos_err={ik_result.position_error.item():.4f}  "
-            f"rot_err={ik_result.rotation_error.item():.4f}  "
-            f"joint_delta={joint_delta:.4f}\n"
-            f"    [IK] target_hand=({target_pos[0]:.3f},{target_pos[1]:.3f},{target_pos[2]:.3f})  "
-            f"FK_hand=({fk_pos[0]:.3f},{fk_pos[1]:.3f},{fk_pos[2]:.3f})  "
-            f"FK_quat=({fk_quat[0]:.3f},{fk_quat[1]:.3f},{fk_quat[2]:.3f},{fk_quat[3]:.3f})\n"
-            f"    [IK] target_quat=({target_quat[0]:.3f},{target_quat[1]:.3f},{target_quat[2]:.3f},{target_quat[3]:.3f})  "
-            f"sol[:4]=[{sol[0]:.3f},{sol[1]:.3f},{sol[2]:.3f},{sol[3]:.3f}]  "
-            f"seed[:4]=[{q_seed[0]:.3f},{q_seed[1]:.3f},{q_seed[2]:.3f},{q_seed[3]:.3f}]"
-        )
+        # print(
+        #     f"    [IK] OK  pos_err={ik_result.position_error.item():.4f}  "
+        #     f"rot_err={ik_result.rotation_error.item():.4f}  "
+        #     f"joint_delta={joint_delta:.4f}\n"
+        #     f"    [IK] target_hand=({target_pos[0]:.3f},{target_pos[1]:.3f},{target_pos[2]:.3f})  "
+        #     f"FK_hand=({fk_pos[0]:.3f},{fk_pos[1]:.3f},{fk_pos[2]:.3f})  "
+        #     f"FK_quat=({fk_quat[0]:.3f},{fk_quat[1]:.3f},{fk_quat[2]:.3f},{fk_quat[3]:.3f})\n"
+        #     f"    [IK] target_quat=({target_quat[0]:.3f},{target_quat[1]:.3f},{target_quat[2]:.3f},{target_quat[3]:.3f})  "
+        #     f"sol[:4]=[{sol[0]:.3f},{sol[1]:.3f},{sol[2]:.3f},{sol[3]:.3f}]  "
+        #     f"seed[:4]=[{q_seed[0]:.3f},{q_seed[1]:.3f},{q_seed[2]:.3f},{q_seed[3]:.3f}]"
+        # )
         return sol
 
     def _linear_joint_traj(
@@ -1993,13 +1994,13 @@ class OrangeInterceptionPlanningPolicy(CuRoboPlanningPolicy):
         fk_cur_hand_pos, fk_cur_hand_quat = self._fk(q_cur)
         fk_end_pos, _ = self._panda_hand_pose_to_ee_frame_pose(fk_end_hand_pos, fk_end_hand_quat)
         fk_cur_pos, _ = self._panda_hand_pose_to_ee_frame_pose(fk_cur_hand_pos, fk_cur_hand_quat)
-        print(
-            f"  [OrangeIntercept] env {eid} phase 2 ({method}): traj={len(traj)} steps, "
-            f"intercept_mouth=({intercept_mouth_pos[0]:.3f}, {intercept_mouth_pos[1]:.3f}, {intercept_mouth_pos[2]:.3f})\n"
-            f"    FK current EE=({fk_cur_pos[0]:.3f}, {fk_cur_pos[1]:.3f}, {fk_cur_pos[2]:.3f})\n"
-            f"    FK traj[-1]  =({fk_end_pos[0]:.3f}, {fk_end_pos[1]:.3f}, {fk_end_pos[2]:.3f})\n"
-            f"    TARGET_EE    =({intercept_pos[0]:.3f}, {intercept_pos[1]:.3f}, {intercept_pos[2]:.3f})"
-        )
+        # print(
+        #     f"  [OrangeIntercept] env {eid} phase 2 ({method}): traj={len(traj)} steps, "
+        #     f"intercept_mouth=({intercept_mouth_pos[0]:.3f}, {intercept_mouth_pos[1]:.3f}, {intercept_mouth_pos[2]:.3f})\n"
+        #     f"    FK current EE=({fk_cur_pos[0]:.3f}, {fk_cur_pos[1]:.3f}, {fk_cur_pos[2]:.3f})\n"
+        #     f"    FK traj[-1]  =({fk_end_pos[0]:.3f}, {fk_end_pos[1]:.3f}, {fk_end_pos[2]:.3f})\n"
+        #     f"    TARGET_EE    =({intercept_pos[0]:.3f}, {intercept_pos[1]:.3f}, {intercept_pos[2]:.3f})"
+        # )
 
     # Minimum Y drift (metres) to trigger a replan after trajectory is done.
     _REPLAN_Y_THRESHOLD = 0.015

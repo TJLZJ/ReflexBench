@@ -35,6 +35,7 @@ from __future__ import annotations
 import argparse
 import logging
 import os
+from pathlib import Path
 
 import h5py
 import numpy as np
@@ -43,6 +44,28 @@ from tqdm import tqdm
 
 
 logger = logging.getLogger(__name__)
+
+
+def _task_slug(task_name: str) -> str:
+    normalized = task_name.lower()
+    for suffix in ("-datacollection-v0", "-play-v0", "-ik-abs-v0", "-ik-rel-v0", "-v0"):
+        if normalized.endswith(suffix):
+            normalized = normalized[: -len(suffix)]
+            break
+    tokens = [
+        token for token in normalized.split("-")
+        if token and token not in {"franka", "panda", "ur5", "ur10", "xarm", "kinova"}
+    ]
+    if not tokens:
+        return normalized.replace("-", "_")
+    return "_".join(tokens)
+
+
+def _resolve_output_dir(task_name: str, requested_output: str, base_dir: Path) -> str:
+    output_path = Path(requested_output)
+    if requested_output.startswith(".") or output_path.is_absolute() or output_path.parent != Path("."):
+        return str(output_path)
+    return str(base_dir / _task_slug(task_name) / output_path.name)
 
 
 # ---------------------------------------------------------------------------
@@ -214,6 +237,11 @@ def convert(
 
     with h5py.File(hdf5_path, "r") as f:
         meta = _read_meta(f)
+        output_dir = _resolve_output_dir(
+            meta["task"],
+            output_dir,
+            Path(__file__).resolve().parent / "lerobot_dataset",
+        )
 
         source_fps = meta["fps"]
         if target_fps is None or target_fps >= source_fps:

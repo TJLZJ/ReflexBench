@@ -95,3 +95,10 @@ scripts/openvla_training/
 # Third-party dependencies (install separately, do not commit)
 curobo-main/
 curobo/
+
+AGENTS.md
+
+# Legacy ACT eval scripts (migrated to scripts/evaluation/eval.py)
+scripts/act_training/eval_act_async.py
+scripts/act_training/eval_act_sync_chunk.py
+scripts/act_training/task_env_cfg_utils.py

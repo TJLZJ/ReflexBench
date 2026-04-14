@@ -52,7 +52,7 @@ class FrankaOrangeInterceptionDataCollectionEnvCfg(FrankaOrangeInterceptionEnvCf
                 clipping_range=(0.1, 5),
             ),
             offset=CameraCfg.OffsetCfg(
-                pos=(1.5, 1.5, 2.0),
+                pos=(1.4, 1.0, 1.5),
                 rot=FIXED_CAM_QUAT,
                 convention="world",
             ),

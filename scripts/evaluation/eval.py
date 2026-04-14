@@ -107,9 +107,36 @@ g_task = parser.add_argument_group("Task")
 g_task.add_argument("--task", type=str, required=True, help="Registered Gym task name")
 g_task.add_argument("--num_envs", type=int, default=4)
 g_task.add_argument("--num_episodes", type=int, default=100, help="Total episodes to evaluate")
+g_task.add_argument(
+    "--task_profile",
+    type=str,
+    default=None,
+    help="Task profile name from task_profiles.py (e.g. pick_place_conveyor). "
+    "Enables task-specific success criteria, action_scale, camera config, etc.",
+)
 
 g_inf = parser.add_argument_group("Inference")
-g_inf.add_argument("--server_url", type=str, required=True, help="Policy server base URL")
+g_inf.add_argument(
+    "--backend",
+    type=str,
+    default="server",
+    choices=["server", "local"],
+    help="Inference backend: server (HTTP policy server) or local (load ACT model directly). Default: server",
+)
+g_inf.add_argument("--server_url", type=str, default=None, help="Policy server base URL (required for --backend server)")
+g_inf.add_argument("--model_path", type=str, default=None, help="Path to pretrained ACT model (required for --backend local)")
+g_inf.add_argument(
+    "--temporal_ensemble_coeff",
+    type=float,
+    default=None,
+    help="Temporal ensemble coefficient for ACT (local backend only, None=disabled)",
+)
+g_inf.add_argument(
+    "--execution_horizon",
+    type=int,
+    default=None,
+    help="Number of actions to execute per inference (local backend). Default: model's chunk_size",
+)
 g_inf.add_argument(
     "--inference_mode",
     type=str,
@@ -200,9 +227,26 @@ g_sim.add_argument(
     help="Override robot control frequency (Hz). Adjusts decimation while keeping "
     "physics dt unchanged. Default: use task config (e.g. 50 Hz).",
 )
+g_sim.add_argument(
+    "--debug_whack",
+    action="store_true",
+    default=False,
+    help="Print WhackAMole press-detection diagnostics each control step.",
+)
+g_sim.add_argument("--seed", type=int, default=42, help="Base random seed (default: 42)")
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
+
+# Validate backend requirements
+if args_cli.backend == "server" and not args_cli.server_url:
+    parser.error("--server_url is required when --backend server")
+if args_cli.backend == "local" and not args_cli.model_path:
+    parser.error("--model_path is required when --backend local")
+
+# Local backend always needs cameras (ACT uses images)
+if args_cli.backend == "local":
+    args_cli.enable_cameras = True
 if args_cli.obs_mode == "vla" or args_cli.video_dir:
     args_cli.enable_cameras = True
 
@@ -233,6 +277,16 @@ from isaaclab_tasks.utils import parse_env_cfg  # noqa: E402
 import EMBench.tasks  # noqa: F401, E402
 
 from policy_client import PolicyClient, encode_images_base64  # noqa: E402
+from task_profiles import (  # noqa: E402
+    TASK_PROFILES,
+    apply_whack_a_mole_eval_overrides,
+    calculate_smoothness,
+    check_success as _tp_check_success,
+    debug_whack_a_mole_press,
+    get_camera_cfgs,
+    install_phase_tracker,
+    resolve_profile,
+)
 
 # Control mode → action format (same as collect_vla_data.py for eval/collect consistency)
 _CONTROL_TO_ACTION_FMT: dict[str, str] = {
@@ -240,6 +294,60 @@ _CONTROL_TO_ACTION_FMT: dict[str, str] = {
     "ik_abs": "abs_eef_pose",
     "ik_rel": "rel_eef_pose",
 }
+
+
+# ─────────────────── Local ACT Model ────────────────────── #
+
+
+def _ensure_lerobot_importable():
+    """Ensure lerobot is importable."""
+    try:
+        import lerobot  # noqa: F401
+        return
+    except ImportError:
+        pass
+    src = os.environ.get("LEROBOT_SRC", os.path.expanduser("~/lerobot/src"))
+    if os.path.isdir(src):
+        sys.path.insert(0, src)
+    else:
+        raise ImportError(
+            "Cannot import lerobot. Install via pip or set LEROBOT_SRC "
+            "to the path containing the lerobot package (e.g. /path/to/lerobot/src)."
+        )
+
+
+def load_act_model(model_path: str, temporal_ensemble_coeff: float | None = None):
+    """Load ACT policy, preprocessor, postprocessor from a pretrained path."""
+    print("[INFO] Loading ACT model ...")
+    _ensure_lerobot_importable()
+    from lerobot.policies.act.modeling_act import ACTPolicy
+    from lerobot.policies.factory import make_pre_post_processors
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model_path = os.path.realpath(os.path.expanduser(model_path))
+    if not os.path.isdir(model_path):
+        raise FileNotFoundError(f"Model path does not exist: {model_path}")
+    policy = ACTPolicy.from_pretrained(model_path)
+
+    if temporal_ensemble_coeff is not None:
+        policy.config.temporal_ensemble_coeff = temporal_ensemble_coeff
+        from lerobot.policies.act.modeling_act import ACTTemporalEnsembler
+        policy.temporal_ensembler = ACTTemporalEnsembler(
+            temporal_ensemble_coeff, policy.config.chunk_size
+        )
+        print(f"  Temporal Ensemble enabled: coeff={temporal_ensemble_coeff}")
+
+    policy.to(device)
+    policy.eval()
+    preprocessor, postprocessor = make_pre_post_processors(
+        policy.config, model_path,
+        preprocessor_overrides={"device_processor": {"device": str(device)}},
+    )
+    print(
+        f"  Model loaded on {device}, chunk_size={policy.config.chunk_size}, "
+        f"n_action_steps={policy.config.n_action_steps}"
+    )
+    return policy, preprocessor, postprocessor, device
 
 
 # ─────────────────── Video Writer ────────────────────── #
@@ -381,8 +489,24 @@ class Evaluator:
         self.num_envs: int = args.num_envs
         self.num_episodes: int = args.num_episodes
 
+        # Task profile (optional)
+        self.task_profile: dict | None = None
+        if args.task_profile:
+            self.task_profile = resolve_profile(args.task_profile)
+            if self.task_profile is None:
+                raise ValueError(
+                    f"Unknown task profile '{args.task_profile}'. "
+                    f"Available: {list(TASK_PROFILES.keys())}"
+                )
+
+        # Backend
+        self.backend: str = args.backend
+        self.server_url: str | None = args.server_url
+        self.model_path: str | None = args.model_path
+        self.temporal_ensemble_coeff: float | None = args.temporal_ensemble_coeff
+        self.execution_horizon_arg: int | None = args.execution_horizon
+
         # Inference
-        self.server_url: str = args.server_url
         self.inference_mode: str = args.inference_mode
         self.latency_ms: float = args.latency
         self.use_real_latency: bool = args.use_real_latency
@@ -395,7 +519,11 @@ class Evaluator:
         else:
             self.state_fmt = args.state_format
         self.orient_rep: str = args.orientation_rep
-        self.action_scale: float = args.action_scale
+        # action_scale: prefer task_profile if set, else CLI
+        if self.task_profile and "action_scale" in self.task_profile:
+            self.action_scale: float = self.task_profile["action_scale"]
+        else:
+            self.action_scale = args.action_scale
 
         # Observation
         self.obs_mode: str = args.obs_mode
@@ -408,6 +536,8 @@ class Evaluator:
 
         # Sim override
         self.ctrl_freq_override: float | None = args.ctrl_freq
+        self.seed: int = args.seed
+        self.debug_whack: bool = args.debug_whack
 
         # Output
         self.output_path: str | None = args.output
@@ -418,22 +548,37 @@ class Evaluator:
         # Populated by setup()
         self.env: gym.Env = None  # type: ignore[assignment]
         self.menv: ManagerBasedRLEnv = None  # type: ignore[assignment]
-        self.client: PolicyClient = None  # type: ignore[assignment]
+        self.client: PolicyClient | None = None
         self.env_dt: float = 0.0
         self.action_horizon: int = 1
         self.cam_names: list[str] = []
         self.arm_ids: list[int] = []
         self.finger_ids: list[int] = []
 
+        # Local backend model objects (populated by setup)
+        self._policy = None
+        self._preprocessor = None
+        self._postprocessor = None
+        self._local_device = None
+        self._raw_abs_chunks: np.ndarray | None = None   # current inference abs actions
+        self._prev_abs_chunks: np.ndarray | None = None  # previous cycle (for async)
+
         # Per-env episode tracking
         self._ep_return: list[float] = []
         self._ep_length: list[int] = []
         self._max_phase: list[int] = []
+        self._ep_actions: list[list] = []  # per-env action history for smoothness
         self.results: list[dict] = []
 
     # ─────────────── Setup ─────────────── #
 
     def setup(self) -> None:
+        # Seed
+        torch.manual_seed(self.seed)
+        torch.cuda.manual_seed_all(self.seed)
+        np.random.seed(self.seed)
+
+        # --- Env config ---
         env_cfg = parse_env_cfg(
             self.task,
             device=args_cli.device,
@@ -444,8 +589,40 @@ class Evaluator:
         # Override control mode (arm action space)
         self._apply_control_mode(env_cfg)
 
+        # Task profile: apply camera config from DataCollectionEnvCfg
+        if self.task_profile:
+            tp = self.task_profile
+            gym_id = tp["gym_id"]
+            try:
+                fixed_cam_cfg, wrist_cam_cfg = get_camera_cfgs(gym_id)
+                env_cfg.scene.fixed_cam = fixed_cam_cfg
+                env_cfg.scene.wrist_cam = wrist_cam_cfg
+                print("[INFO] Camera config loaded from DataCollectionEnvCfg")
+            except Exception as e:
+                print(f"[WARN] Could not load camera config from DataCollectionEnvCfg: {e}")
+
+            # WhackAMole episode length override
+            if tp.get("success_type") == "whack_a_mole" and "eval_episode_length_s" in tp:
+                env_cfg.episode_length_s = float(tp["eval_episode_length_s"])
+                print(f"[INFO] WhackAMole episode length override: {env_cfg.episode_length_s}s")
+
+            # IK override from profile
+            if tp.get("has_ik_override"):
+                pass  # handled below after env creation
+
+        # Disable observation noise for eval
+        if hasattr(env_cfg, "observations") and hasattr(env_cfg.observations, "policy"):
+            if hasattr(env_cfg.observations.policy, "enable_corruption"):
+                env_cfg.observations.policy.enable_corruption = False
+
+        # Suppress print_pos event if present
+        if hasattr(env_cfg, "events") and hasattr(env_cfg.events, "print_pos"):
+            env_cfg.events.print_pos = None
+
+        # render_interval = 1 for camera rendering every physics step
+        env_cfg.sim.render_interval = 1
+
         # Override robot control frequency by adjusting decimation only.
-        # render_interval is NOT changed — cameras keep running at sim_freq.
         if self.ctrl_freq_override is not None:
             new_dec = max(1, round(1.0 / (env_cfg.sim.dt * self.ctrl_freq_override)))
             old_freq = 1.0 / (env_cfg.sim.dt * env_cfg.decimation)
@@ -468,11 +645,17 @@ class Evaluator:
         # built-in IK override which assumes joint_pos (8D) actions.
         if self.control_mode in ("ik_abs", "ik_rel"):
             self.menv.enable_ik_override = False
+        if self.task_profile and self.task_profile.get("has_ik_override"):
+            self.menv.enable_ik_override = False
+            print("  IK override DISABLED — policy controls the full episode")
+
+        # Phase tracker
+        self._has_phase_tracker = install_phase_tracker(self.menv)
 
         # Video: under user dir create subdir {task}_{timestamp}
         self._video: AsyncVideoWriter | None = None
         self._video_cam_name: str | None = None
-        self._video_actual_dir: str | None = None  # path passed to writer (for display)
+        self._video_actual_dir: str | None = None
         if self.video_dir:
             cam = self._resolve_video_cam()
             if cam is not None:
@@ -492,10 +675,22 @@ class Evaluator:
             if hasattr(self.menv, "enable_substep_recording"):
                 self.menv.enable_substep_recording(self._video_cam_name)
 
-        # Policy client
-        self.client = PolicyClient(self.server_url)
-        info = self.client.get_info()
-        self.action_horizon = info.get("action_horizon", 1)
+        # --- Inference backend setup ---
+        if self.backend == "server":
+            self.client = PolicyClient(self.server_url)
+            info = self.client.get_info()
+            self.action_horizon = info.get("action_horizon", 1)
+        elif self.backend == "local":
+            policy, preprocessor, postprocessor, device = load_act_model(
+                self.model_path, self.temporal_ensemble_coeff
+            )
+            self._policy = policy
+            self._preprocessor = preprocessor
+            self._postprocessor = postprocessor
+            self._local_device = device
+            chunk_size = policy.config.chunk_size
+            self.action_horizon = self.execution_horizon_arg or chunk_size
+            print(f"  Execution horizon: {self.action_horizon} (model chunk_size={chunk_size})")
 
         if self.inference_mode == "async" and not self.use_real_latency:
             lat_sim = round(self.latency_ms / (self.sim_dt * 1000.0))
@@ -506,17 +701,18 @@ class Evaluator:
                     f"in latency period ({lat_ctrl}). Some steps will use zero actions."
                 )
 
-        # VLA sensors
-        if self.obs_mode == "vla":
-            robot = self.menv.scene["robot"]
-            self.arm_ids = list(robot.find_joints([self.arm_pattern])[0])
-            self.finger_ids = list(robot.find_joints([self.finger_pattern])[0])
+        # VLA sensors (always needed for local backend; conditional for server)
+        robot = self.menv.scene["robot"]
+        self.arm_ids = list(robot.find_joints([self.arm_pattern])[0])
+        self.finger_ids = list(robot.find_joints([self.finger_pattern])[0])
+        if self.obs_mode == "vla" or self.backend == "local":
             self.cam_names = self._detect_cameras()
 
         # Per-env tracking
         self._ep_return = [0.0] * self.num_envs
         self._ep_length = [0] * self.num_envs
         self._max_phase = [0] * self.num_envs
+        self._ep_actions = [[] for _ in range(self.num_envs)]
 
         self._print_config()
 
@@ -617,6 +813,9 @@ class Evaluator:
         lat_sim = round(self.latency_ms / (self.sim_dt * 1000.0))
         print(f"\n{'=' * 60}")
         print(f"  Task            : {self.task}")
+        print(f"  Backend         : {self.backend}")
+        if self.task_profile:
+            print(f"  Task profile    : {self.task_profile.get('success_type', '?')}")
         print(f"  Inference mode  : {self.inference_mode}")
         if self.use_real_latency:
             print(f"  Latency         : measured from real inference time (ms)")
@@ -626,13 +825,17 @@ class Evaluator:
         print(f"  Control mode    : {self.control_mode}")
         print(f"  Action format   : {self.action_fmt}")
         print(f"  State format    : {self.state_fmt} (orient={self.orient_rep})")
-        print(f"  Action scale    : {self.action_scale} (arm/pose only, gripper unchanged)")
+        print(f"  Action scale    : {self.action_scale}")
         print(f"  Obs mode        : {self.obs_mode}")
         print(f"  Num envs        : {self.num_envs}")
         print(f"  Num episodes    : {self.num_episodes}")
+        print(f"  Seed            : {self.seed}")
         print(f"  Sim freq        : {self.sim_freq:.0f} Hz (sim_dt={self.sim_dt:.4f}s)")
         print(f"  Ctrl freq       : {self.ctrl_freq:.1f} Hz (decimation={self.decimation})")
-        print(f"  Server          : {self.server_url}")
+        if self.backend == "server":
+            print(f"  Server          : {self.server_url}")
+        else:
+            print(f"  Model path      : {self.model_path}")
         if self.cam_names:
             print(f"  Cameras         : {self.cam_names}")
         if self._video and self._video_actual_dir:
@@ -763,22 +966,36 @@ class Evaluator:
             if not dones[eid]:
                 continue
 
-            # Determine success: prefer env's task_completed signal (object_in_box),
-            # fall back to max_phase, then terminated-vs-truncated.
-            tc = getattr(self.menv, "_last_step_task_completed", None)
-            if tc is not None:
-                success = bool(tc[eid].item()) if hasattr(tc[eid], "item") else bool(tc[eid])
-            elif has_phase:
-                success = self._max_phase[eid] >= 4
+            # Determine success: task_profile check_success > env signal > phase > term
+            if self.task_profile:
+                success = _tp_check_success(self.menv, self.task_profile, eid)
             else:
-                success = bool(terminated[eid]) and not bool(truncated[eid])
+                tc = getattr(self.menv, "_last_step_task_completed", None)
+                if tc is not None:
+                    success = bool(tc[eid].item()) if hasattr(tc[eid], "item") else bool(tc[eid])
+                elif has_phase:
+                    success = self._max_phase[eid] >= 4
+                else:
+                    success = bool(terminated[eid]) and not bool(truncated[eid])
+
+            # Smoothness
+            avg_diff, avg_jerk = calculate_smoothness(self._ep_actions[eid])
+
+            # Phase at termination (from phase tracker patch)
+            phase_at_term = getattr(self.menv, "_phase_at_term", -1)
+
             ep_idx = len(self.results)
+            end_reason = "success" if success else ("timeout" if bool(truncated[eid]) else "terminated")
             self.results.append({
                 "episode": ep_idx,
                 "success": success,
                 "return": round(self._ep_return[eid], 4),
                 "length": self._ep_length[eid],
                 "max_phase": self._max_phase[eid] if has_phase else -1,
+                "terminated_phase": phase_at_term,
+                "end_reason": end_reason,
+                "avg_diff": round(avg_diff, 4),
+                "avg_jerk": round(avg_jerk, 4),
             })
 
             n = len(self.results)
@@ -786,7 +1003,8 @@ class Evaluator:
             tag = "OK" if success else "FAIL"
             print(
                 f"  [{tag}] ep {n}: len={self._ep_length[eid]}  "
-                f"ret={self._ep_return[eid]:.1f}  |  SR={sr:.1f}% ({n}/{self.num_episodes})"
+                f"ret={self._ep_return[eid]:.1f}  Ph:{self._max_phase[eid]}->{phase_at_term}  "
+                f"Jk:{avg_jerk:.4f}  |  SR={sr:.1f}% ({n}/{self.num_episodes})"
             )
 
             if self._video is not None:
@@ -797,9 +1015,10 @@ class Evaluator:
             self._ep_return[eid] = 0.0
             self._ep_length[eid] = 0
             self._max_phase[eid] = 0
+            self._ep_actions[eid] = []
             reset_ids.append(eid)
 
-        if reset_ids:
+        if reset_ids and self.client is not None:
             self.client.notify_reset(reset_ids)
         return reset_ids
 
@@ -808,17 +1027,108 @@ class Evaluator:
 
     # ─────────── Common inference call ─────────── #
 
-    def _infer(self, obs) -> tuple[torch.Tensor, float]:
-        """Pause sim, call server, return ``(actions, latency_ms)``.
+    def _build_local_obs(self, env_id: int = 0) -> dict:
+        """Build observation dict for local ACT model (single env)."""
+        robot = self.menv.scene["robot"]
+        fixed_rgb = (
+            self.menv.scene["fixed_cam"]
+            .data.output["rgb"][env_id][..., :3]
+            .cpu().numpy().astype(np.uint8)
+        )
+        wrist_rgb = (
+            self.menv.scene["wrist_cam"]
+            .data.output["rgb"][env_id][..., :3]
+            .cpu().numpy().astype(np.uint8)
+        )
+        joint_pos = robot.data.joint_pos[env_id, self.arm_ids].cpu().numpy()
+        finger_pos = robot.data.joint_pos[env_id, self.finger_ids].mean().item()
+        gripper_state = np.array([1.0 if finger_pos > 0.03 else 0.0], dtype=np.float32)
+        state = np.concatenate([joint_pos, gripper_state]).astype(np.float32)
 
-        Measures wall-clock time of the blocking call.  If
-        ``--use_real_latency`` is set, the measured time is used;
-        otherwise the fixed ``--latency`` value is used.
+        dev = self._local_device
+        return {
+            "observation.images.fixed_cam": (
+                torch.from_numpy(fixed_rgb).permute(2, 0, 1).float().div(255.0).unsqueeze(0).to(dev)
+            ),
+            "observation.images.wrist_cam": (
+                torch.from_numpy(wrist_rgb).permute(2, 0, 1).float().div(255.0).unsqueeze(0).to(dev)
+            ),
+            "observation.state": (
+                torch.from_numpy(state).float().unsqueeze(0).to(dev)
+            ),
+        }
+
+    def _local_infer(self) -> tuple[torch.Tensor, float]:
+        """Run local ACT model inference for all envs.
+
+        Returns **raw absolute** actions (N, H, D) as numpy on CPU +
+        wall-clock ms.  The caller must use ``_convert_abs_action()``
+        per step to get env-ready relative actions with the *actual*
+        current joint position (more accurate than pre-computing).
+        """
+        all_chunks = []
+        t0 = time.monotonic()
+        for eid in range(self.num_envs):
+            obs_dict = self._build_local_obs(eid)
+            obs = self._preprocessor(obs_dict)
+            with torch.no_grad():
+                raw_chunk = self._policy.predict_action_chunk(obs)
+            chunk = self._postprocessor(raw_chunk).cpu().numpy()
+            if chunk.ndim == 3:
+                chunk = chunk.squeeze(0)
+            all_chunks.append(chunk[:self.action_horizon])
+        wall_ms = (time.monotonic() - t0) * 1000.0
+
+        # Stack into (N, H, D)
+        max_h = max(c.shape[0] for c in all_chunks)
+        action_dim = all_chunks[0].shape[-1]
+        actions_np = np.zeros((self.num_envs, max_h, action_dim), dtype=np.float32)
+        for eid, chunk in enumerate(all_chunks):
+            actions_np[eid, :chunk.shape[0]] = chunk
+
+        # Store raw absolute chunks (will be converted per-step)
+        self._raw_abs_chunks = actions_np
+        latency = wall_ms if self.use_real_latency else self.latency_ms
+
+        # Return a (N, H, 8) tensor — placeholder filled per-step via _convert_abs_action
+        result = torch.zeros(
+            (self.num_envs, max_h, 8), device=self.menv.device, dtype=torch.float32
+        )
+        return result, latency
+
+    def _convert_abs_action(self, h: int) -> torch.Tensor:
+        """Convert raw absolute action at chunk index *h* to env-ready relative action.
+
+        Uses the **actual** current joint position for accurate abs→rel conversion,
+        matching the original eval_act_sync_chunk.py behaviour.
+        """
+        return self._convert_abs_action_from(self._raw_abs_chunks, h)
+
+    def _convert_abs_action_from(self, abs_chunks: np.ndarray, h: int) -> torch.Tensor:
+        """Convert absolute action from arbitrary chunk array at index *h*."""
+        robot = self.menv.scene["robot"]
+        env_acts = []
+        for eid in range(self.num_envs):
+            act = abs_chunks[eid, h]
+            current_joint = robot.data.joint_pos[eid, self.arm_ids].cpu().numpy()
+            joint_rel = (act[:7] - current_joint) / self.action_scale
+            gripper = 1.0 if float(act[7]) > 0.5 else -1.0
+            env_act = np.concatenate([joint_rel, np.array([gripper], dtype=np.float32)])
+            env_acts.append(env_act)
+        return torch.tensor(np.array(env_acts), device=self.menv.device, dtype=torch.float32)
+
+    def _infer(self, obs) -> tuple[torch.Tensor, float]:
+        """Unified inference: routes to server or local backend.
 
         Returns:
             actions: ``(N, H, action_dim)`` tensor on device.
             latency_ms: latency in milliseconds.
         """
+        if self.backend == "local":
+            self._policy.reset()  # reset temporal ensembler state per inference
+            return self._local_infer()
+
+        # Server backend
         payload = self._build_obs(obs)
 
         t0 = time.monotonic()
@@ -843,20 +1153,38 @@ class Evaluator:
         """Convert latency in ms to number of physics sub-steps."""
         return max(0, round(latency_ms / (self.sim_dt * 1000.0)))
 
-    def _run_sync(self) -> None:
-        """Pause → infer → latency penalty (ms) → execute H actions.
+    def _build_freeze_action(self) -> torch.Tensor:
+        """Build a freeze-arm action: target = current joint pos, keep gripper.
 
-        Latency is expressed in ms and converted to physics sub-steps.
-        If latency does not align with full control steps, the remainder
-        is handled via ``advance_sim`` (sub-control-step physics).
+        For relative joint_pos action space, this means zero arm delta.
+        The gripper dimension is set to maintain current state.
+        """
+        robot = self.menv.scene["robot"]
+        # Zero relative arm movement = freeze in place
+        act_shape = self.env.action_space.shape
+        freeze = torch.zeros(act_shape, device=self.menv.device)
+        # Keep gripper at current state: open (1.0) or closed (-1.0)
+        finger_mean = robot.data.joint_pos[:, self.finger_ids].mean(dim=-1)
+        gripper_cmd = torch.where(finger_mean > 0.03, torch.tensor(1.0, device=self.menv.device),
+                                  torch.tensor(-1.0, device=self.menv.device))
+        freeze[:, -1] = gripper_cmd
+        return freeze
+
+    def _run_sync(self) -> None:
+        """Pause → infer → freeze-arm latency penalty → execute H actions.
+
+        During the latency period, the arm is frozen at its current position
+        (target = current joint pos) while the world continues to evolve.
         After the latency period, the action chunk is executed — one
         action per control step, H steps total.
         """
         obs, _ = self.env.reset()
+        # WhackAMole eval overrides (after reset)
+        if self.task_profile:
+            apply_whack_a_mole_eval_overrides(self.menv, self.task_profile)
         if self._video:
             for eid in range(self.num_envs):
                 self._video.start_episode(eid)
-        zero = torch.zeros(self.env.action_space.shape, device=self.menv.device)
         dec = self.decimation
         has_advance = hasattr(self.menv, "advance_sim")
 
@@ -865,14 +1193,15 @@ class Evaluator:
             self._track_phase()
             acts, lat_ms = self._infer(obs)
 
-            # ② Latency penalty: advance sim by lat_ms (zero actions)
+            # ② Latency penalty: freeze arm (target=current), world continues
+            freeze = self._build_freeze_action()
             lat_sim = self._latency_to_sim_steps(lat_ms)
             full_ctrl = lat_sim // dec
             remainder = lat_sim % dec
 
             for _ in range(full_ctrl):
                 self._track_phase()
-                obs, rew, term, trunc, _info = self.env.step(zero)
+                obs, rew, term, trunc, _info = self.env.step(freeze)
                 self._capture_frame()
                 self._process_dones(rew, term, trunc)
                 if self._done_enough():
@@ -880,12 +1209,12 @@ class Evaluator:
 
             if remainder > 0:
                 if has_advance:
-                    self.menv.advance_sim(remainder, zero)
+                    self.menv.advance_sim(remainder, freeze)
                     obs = self._clone_obs(self.menv.obs_buf)
                     self._capture_frame()
                 else:
                     self._track_phase()
-                    obs, rew, term, trunc, _info = self.env.step(zero)
+                    obs, rew, term, trunc, _info = self.env.step(freeze)
                     self._capture_frame()
                     self._process_dones(rew, term, trunc)
                     if self._done_enough():
@@ -895,12 +1224,24 @@ class Evaluator:
             H = acts.shape[1]
             for h in range(H):
                 self._track_phase()
-                obs, rew, term, trunc, _info = self.env.step(acts[:, h, :])
+                # Local backend: convert abs→rel using actual joint pos
+                if self.backend == "local":
+                    action = self._convert_abs_action(h)
+                else:
+                    action = acts[:, h, :]
+                # Track actions for smoothness metrics
+                for eid in range(self.num_envs):
+                    self._ep_actions[eid].append(action[eid].cpu().numpy())
+                obs, rew, term, trunc, _info = self.env.step(action)
                 self._capture_frame()
                 resets = self._process_dones(rew, term, trunc)
-                if resets and h < H - 1:
-                    for eid in resets:
-                        acts[eid, h + 1 :, :] = 0.0
+                if resets:
+                    # WhackAMole overrides on reset
+                    if self.task_profile:
+                        apply_whack_a_mole_eval_overrides(self.menv, self.task_profile)
+                    if h < H - 1:
+                        for eid in resets:
+                            acts[eid, h + 1 :, :] = 0.0
                 if self._done_enough():
                     return
 
@@ -916,22 +1257,15 @@ class Evaluator:
         inference (one cycle stale), reproducing real-world pipelined
         deployment.
 
-        Cycle::
-
-            ① Pause sim.  Capture O_t.  Blocking infer → A_t (+ latency_ms).
-            ② Resume sim.  Execute prev_actions at ctrl_freq for the
-               duration of the latency.  Sub-control-step remainder is
-               handled via ``advance_sim``.
-            ③ Store A_t as prev_actions for next cycle.
-            ④ Repeat from ①.
-
-        First cycle has no previous actions → zero actions.
+        First cycle has no previous actions → freeze-arm actions.
         """
         obs, _ = self.env.reset()
+        # WhackAMole eval overrides (after reset)
+        if self.task_profile:
+            apply_whack_a_mole_eval_overrides(self.menv, self.task_profile)
         if self._video:
             for eid in range(self.num_envs):
                 self._video.start_episode(eid)
-        zero = torch.zeros(self.env.action_space.shape, device=self.menv.device)
         dec = self.decimation
         has_advance = hasattr(self.menv, "advance_sim")
 
@@ -956,16 +1290,26 @@ class Evaluator:
             for _ in range(full_ctrl):
                 self._track_phase()
                 if prev_actions is not None and aidx < prev_actions.shape[1]:
-                    action = prev_actions[:, aidx, :]
+                    # Local backend: convert abs→rel on-the-fly
+                    if self.backend == "local" and self._prev_abs_chunks is not None:
+                        action = self._convert_abs_action_from(self._prev_abs_chunks, aidx)
+                    else:
+                        action = prev_actions[:, aidx, :]
                     aidx += 1
                 else:
-                    action = zero
+                    action = self._build_freeze_action()
+
+                # Track actions for smoothness
+                for eid in range(self.num_envs):
+                    self._ep_actions[eid].append(action[eid].cpu().numpy())
 
                 obs, rew, term, trunc, _info = self.env.step(action)
                 self._capture_frame()
                 resets = self._process_dones(rew, term, trunc)
-                if resets and prev_actions is not None:
-                    if aidx < prev_actions.shape[1]:
+                if resets:
+                    if self.task_profile:
+                        apply_whack_a_mole_eval_overrides(self.menv, self.task_profile)
+                    if prev_actions is not None and aidx < prev_actions.shape[1]:
                         for eid in resets:
                             prev_actions[eid, aidx:, :] = 0.0
                 if self._done_enough():
@@ -973,9 +1317,12 @@ class Evaluator:
 
             if remainder > 0:
                 if prev_actions is not None and aidx < prev_actions.shape[1]:
-                    action = prev_actions[:, aidx, :]
+                    if self.backend == "local" and self._prev_abs_chunks is not None:
+                        action = self._convert_abs_action_from(self._prev_abs_chunks, aidx)
+                    else:
+                        action = prev_actions[:, aidx, :]
                 else:
-                    action = zero
+                    action = self._build_freeze_action()
                 if has_advance:
                     self.menv.advance_sim(remainder, action)
                     obs = self._clone_obs(self.menv.obs_buf)
@@ -990,6 +1337,8 @@ class Evaluator:
 
             # ③ Store current result for the next cycle
             prev_actions = new_actions
+            if self.backend == "local":
+                self._prev_abs_chunks = self._raw_abs_chunks.copy()
 
     # ═══════════════════════════════════════════════════════ #
     #                    Entry point                          #
@@ -1008,7 +1357,8 @@ class Evaluator:
             if self._video:
                 self._video.close()
             self._report()
-            self.client.close()
+            if self.client is not None:
+                self.client.close()
             self.env.close()
 
     # ─────────── Reporting ─────────── #
@@ -1022,20 +1372,28 @@ class Evaluator:
         successes = sum(r["success"] for r in self.results)
         returns = [r["return"] for r in self.results]
         lengths = [r["length"] for r in self.results]
+        avg_diff_vals = [r["avg_diff"] for r in self.results if "avg_diff" in r]
+        avg_jerk_vals = [r["avg_jerk"] for r in self.results if "avg_jerk" in r]
 
         summary = {
             "config": {
                 "task": self.task,
+                "backend": self.backend,
                 "inference_mode": self.inference_mode,
                 "latency_ms": self.latency_ms,
                 "use_real_latency": self.use_real_latency,
                 "action_horizon": self.action_horizon,
+                "action_scale": self.action_scale,
                 "obs_mode": self.obs_mode,
                 "num_envs": self.num_envs,
+                "num_episodes": self.num_episodes,
+                "seed": self.seed,
                 "sim_freq_hz": round(self.sim_freq, 2),
                 "ctrl_freq_hz": round(self.ctrl_freq, 2),
                 "sim_dt": self.sim_dt,
                 "env_dt": self.env_dt,
+                "task_profile": self.task_profile.get("success_type") if self.task_profile else None,
+                "model_path": self.model_path,
             },
             "metrics": {
                 "total_episodes": n,
@@ -1045,15 +1403,35 @@ class Evaluator:
                 "std_return": round(float(np.std(returns)), 4),
                 "mean_length": round(float(np.mean(lengths)), 2),
                 "std_length": round(float(np.std(lengths)), 2),
+                "mean_avg_diff": round(float(np.mean(avg_diff_vals)), 4) if avg_diff_vals else 0,
+                "mean_avg_jerk": round(float(np.mean(avg_jerk_vals)), 4) if avg_jerk_vals else 0,
             },
             "episodes": self.results,
         }
+
+        # Phase histogram for failures
+        has_phase = any(r.get("max_phase", -1) >= 0 for r in self.results)
+        if has_phase:
+            fail_phases = [r["max_phase"] for r in self.results if not r["success"]]
+            phase_hist: dict[int, int] = {}
+            for p in fail_phases:
+                phase_hist[p] = phase_hist.get(p, 0) + 1
+            summary["metrics"]["fail_phase_histogram"] = phase_hist
 
         print(f"\n{'=' * 60}")
         print(f"  Episodes    : {n}")
         print(f"  Success     : {successes}/{n} = {successes / n * 100:.1f}%")
         print(f"  Return      : {np.mean(returns):.2f} ± {np.std(returns):.2f}")
         print(f"  Length      : {np.mean(lengths):.1f} ± {np.std(lengths):.1f}")
+        if avg_jerk_vals:
+            print(f"  Smoothness  : diff={np.mean(avg_diff_vals):.4f}  jerk={np.mean(avg_jerk_vals):.4f}")
+        if has_phase and phase_hist:
+            phase_names = self.task_profile.get("phase_names", {}) if self.task_profile else {}
+            parts = [
+                f"P{p}({phase_names.get(p, '?')}):{c}"
+                for p, c in sorted(phase_hist.items())
+            ]
+            print(f"  Fail phases : {', '.join(parts)}")
         print(f"{'=' * 60}\n")
 
         if self.output_path:

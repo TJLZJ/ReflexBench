@@ -60,7 +60,12 @@ EMBench/
 │   ├── skrl/ , rsl_rl/                # RL Training & play
 │   ├── data_collection/               # collect_vla_data.py, planning_policy.py, convert_to_lerobot.py
 │   ├── act_training/                  # train_act.py, eval_act_async.py, eval_act_sync_chunk.py
-│   └── evaluation/                    # eval.py, POLICY_SERVER.md
+│   └── evaluation/                    # Unified evaluation framework
+│       ├── eval.py                    # Main evaluator (local ACT + remote server backends)
+│       ├── task_profiles.py           # Task profile registry, success checks, overrides
+│       ├── sweep_eval.py              # Batch frequency sweep runner
+│       ├── policy_client.py           # HTTP client for remote policy servers
+│       └── POLICY_SERVER.md           # Policy server API specification
 └── README.md
 ```
 
@@ -129,7 +134,8 @@ python scripts/data_collection/collect_vla_data.py \
   --control joint_pos \
   --num_envs 4 \
   --num_episodes 10 \
-  --planning_speed 4.0
+  --planning_speed 4.0 \
+  --headless
 ```
 
 **Whack-a-mole**:
@@ -141,7 +147,8 @@ python scripts/data_collection/collect_vla_data.py \
   --control joint_pos \
   --num_envs 1 \
   --num_episodes 100 \
-  --planning_speed 4.0
+  --planning_speed 4.0 \
+  --headless
 ```
 
 **Toss into box**:
@@ -153,7 +160,8 @@ python scripts/data_collection/collect_vla_data.py \
   --control joint_pos \
   --num_envs 4 \
   --num_episodes 10 \
-  --planning_speed 4.0
+  --planning_speed 4.0 \
+  --headless
 ```
 
 **Pan flipping**:
@@ -165,7 +173,8 @@ python scripts/data_collection/collect_vla_data.py \
   --control joint_pos \
   --num_envs 4 \
   --num_episodes 10 \
-  --planning_speed 1.0
+  --planning_speed 1.0 \
+  --headless
 ```
 
 **Orange interception**:
@@ -177,7 +186,8 @@ python scripts/data_collection/collect_vla_data.py \
   --control joint_pos \
   --num_envs 1 \
   --num_episodes 100 \
-  --planning_speed 4.0
+  --planning_speed 4.0 \
+  --headless
 ```
 
 **Rotating disc insertion**:
@@ -189,7 +199,8 @@ python scripts/data_collection/collect_vla_data.py \
   --control joint_pos \
   --num_envs 4 \
   --num_episodes 10 \
-  --planning_speed 1.0
+  --planning_speed 1.0 \
+  --headless
 ```
 
 Key arguments:
@@ -250,55 +261,88 @@ tensorboard --logdir scripts/act_training/outputs
 
 ### ACT Evaluation
 
-#### Asynchronous Inference
+All ACT evaluation is done through the unified `scripts/evaluation/eval.py` with `--backend local`.
 
-Sweep **control frequency** (fixed inference frequency):
+#### Single Run
+
+**Synchronous inference** (freeze-arm during latency):
 
 ```bash
-python scripts/act_training/eval_act_async.py --headless \
-  --sweep ctrl_freq \
+python scripts/evaluation/eval.py --headless \
+  --task PickPlace-Conveyor-Franka-Play-v0 \
+  --backend local \
   --model_path <path-to-act-checkpoint>/pretrained_model \
-  --infer_freq 25 \
-  --ctrl_freqs 1.56 2.08 2.5 3.125 4.17 5 6.25 8.33 12.5 25 50 75 100 \
-  --execution_horizon 8
+  --task_profile pick_place_conveyor \
+  --inference_mode sync --latency 40 \
+  --execution_horizon 8 \
+  --num_episodes 200 --seed 42 \
+  --output results_sync.json
 ```
 
-Sweep **inference frequency** (fixed control frequency):
+**Asynchronous inference** (execute previous chunk during inference):
 
 ```bash
-python scripts/act_training/eval_act_async.py --headless \
+python scripts/evaluation/eval.py --headless \
+  --task PickPlace-Conveyor-Franka-Play-v0 \
+  --backend local \
+  --model_path <path-to-act-checkpoint>/pretrained_model \
+  --task_profile pick_place_conveyor \
+  --inference_mode async --latency 40 \
+  --execution_horizon 8 \
+  --num_episodes 200 --seed 42 \
+  --output results_async.json
+```
+
+Key arguments:
+
+- **`--backend`**: `local` (load ACT model directly) or `server` (HTTP policy server)
+- **`--model_path`**: Path to trained ACT checkpoint (required for `local` backend)
+- **`--task_profile`**: Task-specific config (`pick_place_conveyor`, `ball_catching`, `whack_a_mole`, `orange_interception`). Sets success criteria, action scale, camera configs, and WhackAMole overrides.
+- **`--inference_mode`**: `sync` (freeze-arm during latency) or `async` (pipelined)
+- **`--latency`**: Simulated inference latency in ms
+- **`--execution_horizon`**: Number of actions to execute per inference (overrides model chunk_size)
+- **`--temporal_ensemble_coeff`**: Temporal ensemble weight for ACT (0 = disabled)
+- **`--seed`**: Random seed for reproducibility
+- **`--debug_whack`**: Print WhackAMole press-detection diagnostics each step
+
+#### Frequency Sweep
+
+Use `sweep_eval.py` to batch-run eval.py across multiple frequencies:
+
+Sweep **control frequency**:
+
+```bash
+python scripts/evaluation/sweep_eval.py \
+  --sweep ctrl_freq \
+  --ctrl_freqs 2.5 5 12.5 25 50 \
+  --task PickPlace-Conveyor-Franka-Play-v0 \
+  --backend local --model_path <path-to-act-checkpoint>/pretrained_model \
+  --task_profile pick_place_conveyor \
+  --inference_mode sync --latency 40 \
+  --num_episodes 200 --seed 42 --headless
+```
+
+Sweep **inference frequency** (converted to latency_ms = 1000/freq):
+
+```bash
+python scripts/evaluation/sweep_eval.py \
   --sweep infer_freq \
-  --model_path <path-to-act-checkpoint>/pretrained_model \
-  --ctrl_freq 25 \
-  --infer_freqs 1.56 2.08 2.5 3.125 4.17 5 6.25 8.33 12.5 25 50 75 100 \
-  --execution_horizon 8
+  --infer_freqs 1 2 5 10 25 \
+  --fixed_ctrl_freq 25 \
+  --task PickPlace-Conveyor-Franka-Play-v0 \
+  --backend local --model_path <path-to-act-checkpoint>/pretrained_model \
+  --task_profile pick_place_conveyor \
+  --inference_mode async \
+  --num_episodes 200 --seed 42 --headless
 ```
 
-Optionally add `--video --video_dir <output-video-dir>` to record evaluation videos.
+Results are saved per-run and as `sweep_summary.json` in `--output_dir` (default: `sweep_results/<timestamp>/`).
 
-#### Synchronous Inference
+#### Legacy Scripts
 
-Sweep **control frequency** (fixed inference latency):
-
-```bash
-python scripts/act_training/eval_act_sync_chunk.py --headless \
-  --sweep ctrl_freq \
-  --model_path <path-to-act-checkpoint>/pretrained_model \
-  --simulated_infer_ms 40 \
-  --ctrl_freqs 2.5 5 8.33 12.5 25 50 100 \
-  --execution_horizon 8
-```
-
-Sweep **inference latency** (fixed control frequency):
-
-```bash
-python scripts/act_training/eval_act_sync_chunk.py --headless \
-  --sweep infer_latency \
-  --model_path <path-to-act-checkpoint>/pretrained_model \
-  --ctrl_freq 25 \
-  --infer_latencies 10 20 40 80 160 320 640 \
-  --execution_horizon 8
-```
+The original standalone evaluation scripts are still available under `scripts/act_training/`:
+- `eval_act_async.py` — Async inference with built-in frequency sweep
+- `eval_act_sync_chunk.py` — Sync inference with built-in frequency sweep
 
 ### RL Training
 
@@ -328,17 +372,30 @@ python scripts/skrl/play.py \
 
 ### Evaluation (Remote Policy Server)
 
+For VLA or other models served via HTTP (see `POLICY_SERVER.md` for API spec):
+
 ```bash
+# 1. Start your policy server
+python your_policy_server.py   # e.g. listen on http://localhost:8000
+
+# 2. Run evaluation
 python scripts/evaluation/eval.py \
   --task PickPlace-Conveyor-Franka-v0 \
+  --backend server \
   --server_url http://localhost:8000 \
   --inference_mode async --latency 100 \
+  --obs_mode vla --control ik_abs \
+  --task_description "pick up the object and place it in the box" \
   --num_episodes 50 --output results.json
 ```
 
-- **`--latency`**: Inference latency in ms
+- **`--backend server`**: Use remote HTTP policy server
+- **`--server_url`**: Policy server URL (required for `server` backend)
+- **`--latency`**: Inference latency in ms (or `--use_real_latency` to measure)
 - **`--ctrl_freq`**: Override robot control frequency (Hz)
-- **`--inference_mode`**: `sync` or `async`
+- **`--inference_mode`**: `sync` (freeze-arm during latency) or `async` (pipelined)
+- **`--obs_mode`**: `state` (joint/eef) or `vla` (proprioception + images)
+- **`--video`**: Record per-environment evaluation videos
 
 ---
 

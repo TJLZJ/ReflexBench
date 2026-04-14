@@ -15,7 +15,7 @@ from isaaclab.utils.math import quat_from_euler_xyz
 
 from .joint_pos_env_cfg import FrankaBallCatchingEnvCfg
 
-_roll = math.radians(230)#左右
+_roll = math.radians(235)#左右
 _pitch = math.radians(-40)#上下
 _yaw = math.radians(180)
 _FIXED_CAM_QUAT_X = quat_from_euler_xyz(
@@ -52,7 +52,7 @@ class FrankaBallCatchingDataCollectionEnvCfg(FrankaBallCatchingEnvCfg):
                 clipping_range=(0.1, 5),
             ),
             offset=CameraCfg.OffsetCfg(
-                pos=(2, 1.5, 2),
+                pos=(1.8, 1.3, 2),
                 rot=FIXED_CAM_QUAT,
                 convention="world",
             ),
@@ -71,8 +71,11 @@ class FrankaBallCatchingDataCollectionEnvCfg(FrankaBallCatchingEnvCfg):
                 clipping_range=(0.01, 100.0),
             ),
             offset=CameraCfg.OffsetCfg(
-                pos=(0.15, 0.04, -0.10),
-                rot=(0.5582, -0.2104, -0.1508, 0.7883),
+                #y左右，z前后，x上下摇头
+                #pos=(0.15, 0.04, -0.10),#腕部相机只看杯子
+                pos=(0.20, 0.04, -0.70),#腕部相机能看到完整轨迹
+                #rot=(0.5582, -0.2104, -0.1508, 0.7883),#腕部相机只看杯子
+                rot=(0.5965, -0.0073, 0.1272, 0.7924),#腕部相机能看到完整轨迹
                 convention="ros",
             ),
         )

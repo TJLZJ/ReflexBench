@@ -52,7 +52,7 @@ class FrankaWhackAMoleDataCollectionEnvCfg(FrankaWhackAMoleEnvCfg):
                 clipping_range=(0.1, 5),
             ),
             offset=CameraCfg.OffsetCfg(
-                pos=(1.5, 1.0, 1.4),
+                pos=(1.0, 0.6, 1.0),
                 rot=FIXED_CAM_QUAT,
                 convention="world",
             ),
@@ -71,8 +71,11 @@ class FrankaWhackAMoleDataCollectionEnvCfg(FrankaWhackAMoleEnvCfg):
                 clipping_range=(0.01, 100.0),
             ),
             offset=CameraCfg.OffsetCfg(
-                pos=(0.15, 0.04, -0.10),
-                rot=(0.5582, -0.2104, -0.1508, 0.7883),
+                #pos=(0.15, 0.04, -0.10),
+                #rot=(0.5582, -0.2104, -0.1508, 0.7883),
+                pos=(0.2, 0.0, -0.10),#原始
+                rot=(0.6830, -0.1830, -0.1830, 0.6830),#原始
+                
                 convention="ros",
             ),
         )

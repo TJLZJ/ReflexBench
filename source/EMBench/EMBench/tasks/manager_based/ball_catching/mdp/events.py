@@ -352,10 +352,10 @@ def check_phase_transitions(
                 ball_w.unsqueeze(0),
             )
             
-            print(f"  [DEBUG phase {phase[0].item()}] ball_b=({ball_b[0, 0]:.3f}, {ball_b[0, 1]:.3f}, {ball_b[0, 2]:.3f}) "
-                  f"| pred_b=({pred_b[0]:.3f}, {pred_b[1]:.3f}, {pred_b[2]:.3f}) "
-                  f"| bucket_b=({bucket_pos_b[0, 0]:.3f}, {bucket_pos_b[0, 1]:.3f}, {bucket_pos_b[0, 2]:.3f}) "
-                  f"| ee_b=({ee_b[0, 0]:.3f}, {ee_b[0, 1]:.3f}, {ee_b[0, 2]:.3f})")
+            # print(f"  [DEBUG phase {phase[0].item()}] ball_b=({ball_b[0, 0]:.3f}, {ball_b[0, 1]:.3f}, {ball_b[0, 2]:.3f}) "
+            #       f"| pred_b=({pred_b[0]:.3f}, {pred_b[1]:.3f}, {pred_b[2]:.3f}) "
+            #       f"| bucket_b=({bucket_pos_b[0, 0]:.3f}, {bucket_pos_b[0, 1]:.3f}, {bucket_pos_b[0, 2]:.3f}) "
+            #       f"| ee_b=({ee_b[0, 0]:.3f}, {ee_b[0, 1]:.3f}, {ee_b[0, 2]:.3f})")
 
     to_phase_3 = (
         (phase == 2)
@@ -405,14 +405,15 @@ def check_catch_containment(
         r_xy = xy_distance[0].item()
         dz = ball_in_catch_frame[0, 2].item()
         
-        print(f"  [CHECK] env 0: r_xy={r_xy:.3f} (max {catch_radius}), dz={dz:.3f} (must be in [-{catch_depth}, 0]) "
-              f"| in_radius={in_radius[0].item()}, in_depth={in_depth[0].item()}")
+        # print(f"  [CHECK] env 0: r_xy={r_xy:.3f} (max {catch_radius}), dz={dz:.3f} (must be in [-{catch_depth}, 0]) "
+        #       f"| in_radius={in_radius[0].item()}, in_depth={in_depth[0].item()}")
 
     if in_zone.any():
         zone_env_ids = env_ids[in_zone]
         
         if 0 in zone_env_ids:
-            print(f"  [CATCH] YES! env 0: ball is INSIDE zone (radius<={catch_radius}, depth<={catch_depth})")
+            # print(f"  [CATCH] YES! env 0: ball is INSIDE zone (radius<={catch_radius}, depth<={catch_depth})")
+            pass
             
         env.ball_in_catch_counter[zone_env_ids] += 1
 

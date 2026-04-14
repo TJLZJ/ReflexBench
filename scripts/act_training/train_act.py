@@ -32,6 +32,41 @@ import os
 import argparse
 from pathlib import Path
 
+
+def _task_slug_from_name(name: str) -> str:
+    normalized = name.lower()
+    for suffix in ("-datacollection-v0", "-play-v0", "-ik-abs-v0", "-ik-rel-v0", "-v0"):
+        if normalized.endswith(suffix):
+            normalized = normalized[: -len(suffix)]
+            break
+    for suffix in (".hdf5",):
+        if normalized.endswith(suffix):
+            normalized = normalized[: -len(suffix)]
+            break
+    tokens = [
+        token for token in normalized.replace("-", "_").split("_")
+        if token and token not in {"franka", "panda", "ur5", "ur10", "xarm", "kinova", "datacollection"}
+    ]
+    if not tokens:
+        return normalized.replace("-", "_")
+    return "_".join(tokens)
+
+
+def _infer_task_slug_from_input(input_path: str) -> str:
+    path = Path(input_path)
+    name = path.name
+    if path.parent.name and path.parent.name not in {"lerobot_dataset", "."}:
+        return _task_slug_from_name(path.parent.name)
+    return _task_slug_from_name(name)
+
+
+def _resolve_output_dir(input_path: str, requested_output: str) -> str:
+    output_path = Path(requested_output)
+    if requested_output.startswith(".") or output_path.is_absolute() or output_path.parent != Path("."):
+        return str(output_path)
+    base_dir = Path(__file__).resolve().parent / "outputs"
+    return str(base_dir / _infer_task_slug_from_input(input_path) / output_path.name)
+
 # ===== 命令行参数 =====
 parser = argparse.ArgumentParser(description="ACT 训练脚本")
 parser.add_argument("--input", type=str, required=True, help="LeRobot 格式数据集路径")
@@ -50,7 +85,7 @@ parser.add_argument(
 args = parser.parse_args()
 
 DATASET_PATH = args.input
-OUTPUT_DIR = args.output
+OUTPUT_DIR = _resolve_output_dir(DATASET_PATH, args.output)
 
 # ===== 训练参数 =====
 BATCH_SIZE = args.batch_size
@@ -150,7 +185,7 @@ cmd.extend([
     "--wandb.enable=false",  # 不使用 wandb，使用 TensorBoard
     
     # 其他配置
-    "--num_workers=2",         # 减少 worker 数量以降低内存压力
+    "--num_workers=8",         # 减少 worker 数量以降低内存压力
     "--eval_freq=0",           # 不进行评估（没有仿真环境）
     "--policy.push_to_hub=false",  # 不推送到 HuggingFace Hub
 ])
