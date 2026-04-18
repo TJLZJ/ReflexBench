@@ -40,7 +40,7 @@ MOLE_UP_Z = BOARD_SURFACE_Z + 0.010
 
 # Press detection thresholds
 PRESS_XY_THRESHOLD = 0.035   # EE within 3.5 cm of mole centre (XY)
-PRESS_Z_MAX = BOARD_SURFACE_Z + 0.018
+PRESS_Z_MAX = BOARD_SURFACE_Z + 0.045
 PRESS_Z_MIN = BOARD_SURFACE_Z - 0.010
 PRESS_DWELL_STEPS = 2        # 2 control steps ≈ 80 ms at 25 Hz
 
@@ -250,8 +250,8 @@ def reset_task_phase(
     # Gaps between consecutive windows: fixed 0.3 s
     gaps = torch.full((N, NUM_WINDOWS), 0.3, device=D)
 
-    # Initial delay before first window: fixed 1.0 s
-    initial_delay = torch.full((N,), 1.0, device=D)
+    # Initial delay before first window: fixed 0.0 s (first mole pops immediately)
+    initial_delay = torch.full((N,), 0.0, device=D)
 
     # Cumulative start times
     start_times = torch.zeros(N, NUM_WINDOWS, device=D)

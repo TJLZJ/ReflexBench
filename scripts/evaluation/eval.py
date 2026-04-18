@@ -125,7 +125,7 @@ parser = argparse.ArgumentParser(
 
 g_task = parser.add_argument_group("Task")
 g_task.add_argument("--task", type=str, default=None, help="Registered Gym task name (auto-derived from --task_profile if omitted, or vice versa)")
-g_task.add_argument("--num_envs", type=int, default=4)
+g_task.add_argument("--num_envs", type=int, default=1)
 g_task.add_argument("--num_episodes", type=int, default=100, help="Total episodes to evaluate")
 g_task.add_argument(
     "--task_profile",

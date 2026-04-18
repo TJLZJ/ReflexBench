@@ -21,8 +21,8 @@ def ball_in_catch_zone(
     env: ManagerBasedRLEnv,
     ball_cfg: SceneEntityCfg = SceneEntityCfg("ball"),
     ee_frame_cfg: SceneEntityCfg = SceneEntityCfg("ee_frame"),
-    catch_radius: float = 0.10,
-    catch_depth: float = 0.15,
+    catch_radius: float = 0.065,
+    catch_depth: float = 0.13,
 ) -> torch.Tensor:
     ball: RigidObject = env.scene[ball_cfg.name]
     ee_frame: FrameTransformer = env.scene[ee_frame_cfg.name]

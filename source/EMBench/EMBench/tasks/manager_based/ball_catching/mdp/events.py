@@ -375,8 +375,8 @@ def check_catch_containment(
     env_ids: torch.Tensor,
     ball_cfg: SceneEntityCfg = SceneEntityCfg("ball"),
     bucket_cfg: SceneEntityCfg = SceneEntityCfg("bucket"),
-    catch_radius: float = 0.10,
-    catch_depth: float = 0.15,
+    catch_radius: float = 0.065,
+    catch_depth: float = 0.13,
     catch_hold_steps: int = 3,
     catch_point_z_offset: float = 0.05,
 ) -> None:
