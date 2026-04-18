@@ -146,7 +146,7 @@ class EventCfg:
         params={
             "pose_range": {
                 "x": (-0.10, 0.10),
-                "y": (-0.4, 0.4),
+                "y": (0.0, 0.4),
                 "z": (0.0, 0.0),
                 "yaw": (-3.14159, 3.14159),
             },
@@ -161,7 +161,7 @@ class EventCfg:
         params={
             "pose_range": {
                 "x": (-0.04, 0.04),
-                "y": (-0.2, 0.2),
+                "y": (0.0, 0.2),
                 "z": (0.0, 0.0),
                 "yaw": (-3.14159, 3.14159),
             },
@@ -188,7 +188,7 @@ class EventCfg:
         mode="interval",
         interval_range_s=(0.0, 0.0),
         params={
-            "conveyor_height_range": (0.135, 0.149),
+            "conveyor_height_range": (0.10, 0.25),
             "conveyor_x_range": (0.3, 0.7),
             "asset_cfg": SceneEntityCfg("object"),
         },

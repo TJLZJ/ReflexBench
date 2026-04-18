@@ -10,22 +10,22 @@
 两种模式**都在推理时暂停仿真**（阻塞调用 `/predict`），共享同一套 Server API，
 区别仅在客户端侧的**动作调度逻辑**。
 
-两种模式均支持两种延迟来源：
-- `--latency <ms>`（固定值，单位毫秒，确定性，适合对比实验）
+两种模式均支持两种推理频率来源：
+- `--infer_freq <Hz>`（固定频率，内部换算为 `infer_period_ms = 1000 / infer_freq`，确定性，适合对比实验；默认 20 Hz）
 - `--use_real_latency`（每次推理测量实际 wall-clock 耗时 ms，适合真实性能评估）
 
-延迟在内部换算为仿真子步数：`sim_steps = round(latency_ms / (sim_dt × 1000))`，
-与机械臂控制频率无关。例如 `--latency 100` 在 100 Hz 仿真下始终等于 10 个物理子步。
+推理周期在内部换算为仿真子步数：`sim_steps = round(infer_period_ms / (sim_dt × 1000))`，
+与机械臂控制频率 `--ctrl_freq` 相互独立。例如 `--infer_freq 10` 在 100 Hz 仿真下始终等于 10 个物理子步 (100 ms)。
 
 ### Simulated Synchronous Inference (`--inference_mode sync`)
 
-模拟**单线程串行**部署：推理完成后先用零动作快进 latency_ms 对应的仿真时间（惩罚），
+模拟**单线程串行**部署：推理完成后先用零动作快进 `infer_period_ms` 对应的仿真时间（惩罚），
 再执行刚算出的动作 chunk（每个控制步执行 chunk 中的一步 action，共 H 步）。
 
 ```
 cycle at sim time t:
   ① 暂停仿真，采集 O_t，阻塞调用 /predict → 得到 A_t
-  ② 快进 latency_ms 零动作（惩罚：物理世界在无控制下演化）
+  ② 快进 infer_period_ms 零动作（惩罚：物理世界在无控制下演化）
      → 内部换算为 N 个物理子步，可能跨越多个控制步或不足一个控制步
   ③ 执行 A_t 的 H 步动作（每控制步一步 action）
   ④ 回到 ①
@@ -41,7 +41,7 @@ cycle at sim time t:
 ```
 cycle at sim time t:
   ① 暂停仿真，采集 O_t，阻塞调用 /predict → 得到 A_t
-  ② 执行 prev_actions（上一轮推理结果）latency_ms 时长
+  ② 执行 prev_actions（上一轮推理结果）infer_period_ms 时长
      → 每个控制步执行 chunk 中的一步 action，可能跨越多个控制步或不足一个
   ③ 存储 A_t 作为下一轮的 prev_actions
   ④ 回到 ①
@@ -50,7 +50,7 @@ cycle at sim time t:
 ```
 
 **核心效果**：动作永远比观测滞后一个推理周期，还原真实世界异步流水线中的**观测滞后性**：
-"我此刻看到的画面 O_t，我针对它做出的决策，要在 latency_ms 之后才真正作用于环境"。
+"我此刻看到的画面 O_t，我针对它做出的决策，要在 infer_period_ms 之后才真正作用于环境"。
 如果 action_horizon(H) 不够填满延迟期间的控制步，不足部分退化为零动作。
 使用 `--use_real_latency` 时，延迟随实际推理耗时波动。
 

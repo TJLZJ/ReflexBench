@@ -111,16 +111,22 @@ g_col = parser.add_argument_group("Collection")
 g_col.add_argument("--num_envs", type=int, default=20)
 g_col.add_argument("--num_episodes", type=int, default=210, help="Total episodes to save")
 g_col.add_argument("--output", type=str, default=None, help="Output HDF5 path (auto if omitted)")
+g_col.add_argument("--seed", type=int, default=42, help="Base random seed for collector-managed resets")
 g_col.add_argument("--save_failed", action="store_true", help="Also save failed episodes")
-g_col.add_argument("--prompt", type=str, default="manipulate the object")
+g_col.add_argument(
+    "--prompt", type=str, default=None,
+    help="Language instruction written to HDF5 attrs['prompt']. "
+         "If omitted, auto-filled from scripts/data_collection/task_prompts.py "
+         "keyed by --task; falls back to 'manipulate the object' if unknown.",
+)
 g_col.add_argument(
     "--balanced_bins", type=int, default=7,
     help="If > 0, balance episodes across Y-axis bins (e.g. 8 bins over conveyor range). "
          "Ensures uniform coverage of object starting positions.",
 )
 g_col.add_argument(
-    "--balanced_y_range", type=str, default="-0.3,0.4",
-    help="Y-range for balanced binning as 'min,max' (default: -0.3,0.4).",
+    "--balanced_y_range", type=str, default="0.0,0.4",
+    help="Y-range for balanced binning as 'min,max' (default: 0.0,0.4).",
 )
 g_fmt = parser.add_argument_group("Dataset format")
 g_fmt.add_argument(
@@ -179,6 +185,8 @@ from isaaclab_tasks.utils import parse_env_cfg  # noqa: E402
 
 import EMBench.tasks  # noqa: F401, E402
 
+from task_prompts import resolve_prompt as _resolve_task_prompt  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -229,7 +237,7 @@ def _load_skrl_cfg(task_name: str) -> dict:
     """Resolve ``skrl_cfg_entry_point`` from the gym registry and load the YAML.
 
     If this task has no skrl_cfg_entry_point (e.g. DataCollection variant),
-    tries a base task: e.g. \"Foo-DataCollection-v0\" -> \"Foo-v0\".
+    tries a base task: e.g. "Foo-DataCollection-v0" -> "Foo-v0".
     """
     def _get_entry(name: str) -> str | None:
         try:
@@ -240,12 +248,10 @@ def _load_skrl_cfg(task_name: str) -> dict:
 
     entry = _get_entry(task_name)
     if entry is None:
-        # Try base task (e.g. PickPlace-Conveyor-Franka-DataCollection-v0 -> PickPlace-Conveyor-Franka-v0)
         base = task_name.replace("-DataCollection-v0", "-v0").replace("-Play-v0", "-v0")
         if base != task_name:
             entry = _get_entry(base)
             if entry is not None:
-                # print(f"[INFO] Using skrl config from base task: {base}")
                 pass
     if entry is None:
         raise ValueError(
@@ -320,8 +326,10 @@ class VLADataCollector:
             Path(__file__).resolve().parent / "collected_data",
             f"{args.task.replace('-', '_').lower()}.hdf5",
         )
+        self.seed: int = args.seed
         self.save_failed: bool = args.save_failed
-        self.prompt: str = args.prompt
+        # Resolve language prompt: user-specified overrides the per-task table.
+        self.prompt: str = _resolve_task_prompt(self.task, args.prompt)
         self.target_fps: float | None = args.fps
         self.arm_pattern: str = args.arm_joints
         self.finger_pattern: str = args.finger_joints
@@ -343,7 +351,7 @@ class VLADataCollector:
             y_parts = args.balanced_y_range.split(",")
             self.y_min, self.y_max = float(y_parts[0]), float(y_parts[1])
         else:
-            self.y_min, self.y_max = -0.3, 0.4
+            self.y_min, self.y_max = 0.0, 0.4
 
         # if args.balanced_bins > 0 and not use_balanced_binning:
         #     print(f"[INFO] Balanced binning disabled for task: {self.task}")
@@ -412,6 +420,7 @@ class VLADataCollector:
             #     f"(decimation={new_dec}, sim_dt={env_cfg.sim.dt})"
             # )
 
+        env_cfg.sim.render_interval = 1
 
         self.sim_dt: float = env_cfg.sim.dt
         self.decimation: int = env_cfg.decimation
@@ -491,6 +500,9 @@ class VLADataCollector:
             #     f"[INFO] Balanced binning: {n} bins over y=[{self.y_min}, {self.y_max}], "
             #     f"target={self.target_per_bin}/bin"
             # )
+
+    def _reset_step_env(self):
+        return self.step_env.reset()
 
     def _init_phase3_ik_override(self) -> None:
         """Initialize the phase-3 IK override used by the original working pipeline."""
@@ -919,6 +931,7 @@ class VLADataCollector:
         for k, v in {
             "task": self.task,
             "prompt": self.prompt,
+            "seed": self.seed,
             "control_mode": self.control_mode,
             "state_format": self.state_fmt,
             "action_format": self.action_fmt,
@@ -936,7 +949,7 @@ class VLADataCollector:
         for name, dim in self.state_dims.items():
             hf.attrs[f"state_dim/{name}"] = dim
 
-        obs, _ = self.step_env.reset()
+        obs, _ = self._reset_step_env()
         if self.policy_mode == "teleoperation":
             self.teleop_interface.reset()
 
@@ -968,7 +981,7 @@ class VLADataCollector:
                     self._reset_buf(0)
                     self._teleop_discard = False
                     self.teleop_interface.reset()
-                    obs, _ = self.step_env.reset()
+                    obs, _ = self._reset_step_env()
                     continue
 
                 # Track max phase seen (before the step may reset it)

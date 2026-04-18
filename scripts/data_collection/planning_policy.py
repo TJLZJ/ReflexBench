@@ -199,6 +199,16 @@ class CuRoboPlanningPolicy:
         self.n_arm = len(self.arm_joint_ids)
         self.default_joint_pos = robot.data.default_joint_pos[0, self.arm_joint_ids].clone()
 
+        # Read the relative-joint-position action scale from the env cfg so we
+        # compute env_action = (q_target - q_current) / scale correctly.
+        # Different tasks use different scales (e.g. pick_place=0.1, whack_a_mole=0.2).
+        try:
+            self.joint_action_scale = float(env.cfg.actions.arm_action.scale)
+        except Exception:
+            self.joint_action_scale = 0.1
+        if self.joint_action_scale <= 0.0:
+            self.joint_action_scale = 0.1
+
         # joint_pos: 7 arm + 1 gripper = 8
         # ik_abs:   7 (pos+quat) + 1 gripper = 8
         # ik_rel:   6 (delta pos + axis-angle) + 1 gripper = 7
@@ -555,9 +565,14 @@ class CuRoboPlanningPolicy:
     def _format_action_joint(
         self, q_target: torch.Tensor, eid: int
     ) -> torch.Tensor:
-        """joint_pos (relative): env_action = (target - current) / scale."""
+        """joint_pos (relative): env_action = (target - current) / scale.
+
+        ``scale`` is read from the env's ``RelativeJointPositionActionCfg`` at
+        init time (see ``self.joint_action_scale``); different tasks use
+        different scales (e.g. 0.1 for pick_place, 0.2 for whack_a_mole).
+        """
         current = self._current_joints(eid)
-        return (q_target - current) / 0.1  # scale=0.1 from RelativeJointPositionActionCfg
+        return (q_target - current) / self.joint_action_scale
 
     def _format_action_ik_abs(
         self, pos: torch.Tensor, quat: torch.Tensor, _eid: int
@@ -1151,16 +1166,19 @@ class WhackAMolePlanningPolicy(CuRoboPlanningPolicy):
     BOARD_SURFACE_Z = TABLE_HEIGHT + 0.02
     TCP_STRIKE_Z = BOARD_SURFACE_Z + 0.008
     TCP_READY_Z = BOARD_SURFACE_Z + 0.11
-    READY_XY = (0.45, 0.0)
-    PRESS_DWELL_STEPS = 3
+    READY_XY = (0.55, 0.0)
+    # Dwell long enough for the PD controller to converge to the planned strike
+    # joint config and the env-side press detector (needs 2 consecutive frames)
+    # to register a hit.
+    PRESS_DWELL_STEPS = 5
     MIN_WINDOW_MARGIN_STEPS = 3
 
     MOLE_XY = [
-        (0.45, 0.00),
-        (0.45, 0.10),
-        (0.45, -0.10),
-        (0.35, 0.00),
         (0.55, 0.00),
+        (0.55, 0.10),
+        (0.55, -0.10),
+        (0.45, 0.00),
+        (0.65, 0.00),
     ]
 
     def __init__(
@@ -1243,14 +1261,10 @@ class WhackAMolePlanningPolicy(CuRoboPlanningPolicy):
         return True
 
     def _plan_ready_pose(self, eid: int) -> bool:
+        """Return to the initial (reset-time) joint configuration so the wrist
+        camera can see all 5 moles, instead of hovering above the centre mole."""
         st = self.states[eid]
-        target_pos = torch.tensor(
-            [self.READY_XY[0], self.READY_XY[1], self.TCP_READY_Z + self.HAND_TO_TCP_Z],
-            device=self.device, dtype=torch.float32,
-        )
-        target_quat = torch.tensor(self.STRIKE_QUAT, device=self.device, dtype=torch.float32)
-
-        traj = self._plan_to_pose(eid, target_pos, target_quat)
+        traj = self._plan_to_joints(eid, self.default_joint_pos)
         if traj is None:
             return False
         st.joint_traj = traj
@@ -1270,6 +1284,32 @@ class WhackAMolePlanningPolicy(CuRoboPlanningPolicy):
             action = self._format_action_ik_rel(st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid)
         st.step_idx += 1
         return action
+
+    def _strike_hold_action(
+        self, eid: int, st: _WhackAMoleEnvState,
+    ) -> torch.Tensor:
+        """Keep commanding the planned strike endpoint during press dwell.
+
+        Using :meth:`_hold_action` (zero relative action) would freeze the arm
+        at its *current* (possibly under-shot) joint config; this helper keeps
+        driving the PD controller toward ``joint_traj[-1]`` so TCP actually
+        reaches the strike z inside the press-detection window.
+        """
+        if st.joint_traj is None or len(st.joint_traj) == 0:
+            return self._hold_action(eid)
+        last_idx = len(st.joint_traj) - 1
+        if self.control_mode == "joint_pos":
+            return self._format_action_joint(st.joint_traj[last_idx], eid)
+        elif self.control_mode == "ik_abs":
+            assert st.cart_traj_pos is not None and st.cart_traj_quat is not None
+            return self._format_action_ik_abs(
+                st.cart_traj_pos[last_idx], st.cart_traj_quat[last_idx], eid,
+            )
+        else:
+            assert st.cart_traj_pos is not None and st.cart_traj_quat is not None
+            return self._format_action_ik_rel(
+                st.cart_traj_pos[last_idx], st.cart_traj_quat[last_idx], eid,
+            )
 
     def compute_action(self) -> torch.Tensor:
         arm_dim = self._action_dim - 1
@@ -1313,10 +1353,13 @@ class WhackAMolePlanningPolicy(CuRoboPlanningPolicy):
                     if arm_action is None:
                         st.wam_state = 2
                         st.press_counter = self.PRESS_DWELL_STEPS
-                        arm_action = self._hold_action(eid)
+                        # Stay locked onto the planned strike joint config so
+                        # the PD controller keeps driving TCP onto the mole
+                        # instead of freezing at an under-shot pose.
+                        arm_action = self._strike_hold_action(eid, st)
 
             elif st.wam_state == 2:
-                arm_action = self._hold_action(eid)
+                arm_action = self._strike_hold_action(eid, st)
                 st.press_counter -= 1
                 if st.press_counter <= 0:
                     if self._plan_ready_pose(eid):

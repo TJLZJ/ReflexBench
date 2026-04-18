@@ -9,9 +9,12 @@ import math
 
 import isaaclab.sim as sim_utils
 import torch
+from isaaclab.managers import EventTermCfg as EventTerm
 from isaaclab.sensors import CameraCfg
 from isaaclab.utils import configclass
 from isaaclab.utils.math import quat_from_euler_xyz
+
+from EMBench.fabric_fixes import mark_wrist_cam_usd_dirty
 
 from .joint_pos_env_cfg import FrankaWhackAMoleEnvCfg
 
@@ -78,4 +81,12 @@ class FrankaWhackAMoleDataCollectionEnvCfg(FrankaWhackAMoleEnvCfg):
                 
                 convention="ros",
             ),
+        )
+
+        # Workaround for upstream Fabric localMatrix corruption on child-mounted
+        # wrist_cam. Must run after all other reset events and before the first
+        # sim.render(). See md_file/problem/wrist_cam_inconsistency_report.md.
+        self.events.mark_wrist_cam_usd_dirty = EventTerm(
+            func=mark_wrist_cam_usd_dirty,
+            mode="reset",
         )

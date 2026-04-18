@@ -21,9 +21,9 @@ if TYPE_CHECKING:
 def object_in_box(
     env: ManagerBasedRLEnv,
     object_cfg: SceneEntityCfg = SceneEntityCfg("object"),
-    box_x_range: tuple = (-0.15, 0.15),
+    box_x_range: tuple = (-0.2, 0.2),
     box_y_range: tuple = (-0.6, -0.3),
-    box_z_range: tuple = (0.02, 0.05),
+    box_z_range: tuple = (0.0, 0.08),
 ) -> torch.Tensor:
     """True when object is inside the box region (env-local coords).
 

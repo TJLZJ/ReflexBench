@@ -23,6 +23,7 @@ parser.add_argument(
     "--disable_fabric", action="store_true", default=False, help="Disable fabric and use USD I/O operations."
 )
 parser.add_argument("--num_envs", type=int, default=None, help="Number of environments to simulate.")
+parser.add_argument("--seed", type=int, default=42, help="Base random seed (default: 42)")
 parser.add_argument(
     "--task",
     type=str,
@@ -47,6 +48,7 @@ import isaaclab_tasks  # noqa: F401
 from isaaclab_tasks.utils import parse_env_cfg
 
 import EMBench.tasks  # noqa: F401
+from EMBench.reset_utils import seed_everything
 
 
 def main():
@@ -60,6 +62,7 @@ def main():
     env_cfg = parse_env_cfg(
         args_cli.task, device=args_cli.device, num_envs=args_cli.num_envs, use_fabric=not args_cli.disable_fabric
     )
+    env_cfg.seed = args_cli.seed
     # create environment
     env = gym.make(args_cli.task, cfg=env_cfg)
 
@@ -67,6 +70,7 @@ def main():
     print(f"[INFO]: Gym observation space: {env.observation_space}")
     print(f"[INFO]: Gym action space: {env.action_space}")
     # reset environment
+    seed_everything(args_cli.seed)
     env.reset()
     # simulate environment
     while simulation_app.is_running():

@@ -6,41 +6,58 @@
 
 Time model
 ~~~~~~~~~~
-All durations in this script are expressed in **milliseconds (ms)** and
-converted internally to simulation sub-steps via::
+This script models **two independent frequencies** in the deployment loop:
 
-    sim_steps = round(latency_ms / (sim_dt * 1000))
+1. **Control frequency** (``--ctrl_freq``, Hz) — how often the robot
+   consumes an action.  One ``env.step()`` advances the sim by
+   ``decimation`` physics sub-steps; ``ctrl_freq = sim_freq / decimation``.
+   Example: ``--ctrl_freq 100`` → one action is executed every 10 ms.
 
-where ``sim_dt`` is the physics timestep (e.g. 0.01 s for 100 Hz).  One
-**control step** (``env.step()``) always executes ``decimation`` physics
-sub-steps, so the control period is ``sim_dt * decimation`` seconds.
+2. **Inference frequency** (``--infer_freq``, Hz) — how often a new
+   action chunk is produced by the policy.  Internally stored as an
+   **inference period** in milliseconds: ``infer_period_ms = 1000 /
+   infer_freq``.  Example: ``--infer_freq 25`` → one chunk every 40 ms.
 
-Because latency is measured in ms (not in control steps), it is independent
-of ``ctrl_freq``.  For example, ``--latency 100`` always equals 10 physics
-sub-steps at 100 Hz regardless of whether the robot runs at 1 Hz or 50 Hz.
+Internally all durations use ms and are converted to physics sub-steps::
+
+    sim_steps = round(infer_period_ms / (sim_dt * 1000))
+
+``sim_dt`` is the physics timestep (e.g. 0.01 s for 100 Hz).  Because the
+inference period is expressed in ms it is independent of ``ctrl_freq``;
+``--infer_freq 25`` always means 40 ms of world time between chunks,
+whether the robot controls at 25 Hz or 100 Hz.
+
+Typical deployment pattern
+--------------------------
+Control is usually **faster** than inference: e.g. ``--ctrl_freq 100``
+(10 ms per action) + ``--infer_freq 25`` (40 ms between chunks) +
+``--execution_horizon 8``.  Each 40 ms window consumes 4 actions out of
+an 8-action chunk, leaving headroom for chunk boundaries to stay
+aligned.  If ``--execution_horizon`` is smaller than the number of
+control steps per inference period, the extra steps fall back to a
+freeze-arm action (sync) or the previous chunk (async).
 
 Simulated Synchronous Inference (``--inference_mode sync``)
-    1. At sim time *t*, capture O_t.  Pause sim, call server (blocking).
-    2. Advance physics by ``latency_ms`` with **zero actions** (latency
-       penalty).  If latency is not a multiple of the control period,
-       sub-control-step advancement is used.
+    1. At sim time *t*, capture O_t.  Pause sim, call policy (blocking).
+    2. Advance physics by ``infer_period_ms`` with a **freeze-arm**
+       action (latency penalty).  Sub-control-step remainders are
+       handled via ``advance_sim`` when available.
     3. Execute the **just-returned** action chunk — one action per
-       control step, H steps total.
+       control step, up to ``execution_horizon`` steps.
     4. Repeat from 1.
 
 Simulated Asynchronous Inference (``--inference_mode async``)
-    1. At sim time *t*, capture O_t.  Pause sim, call server (blocking).
-    2. Advance physics by ``latency_ms`` using the **previous cycle's**
-       action chunk (one action per control step, cycling through the
-       chunk).
+    1. At sim time *t*, capture O_t.  Pause sim, call policy (blocking).
+    2. Advance physics by ``infer_period_ms`` using the **previous
+       cycle's** action chunk (pipelined).
     3. Store the just-returned actions for the *next* cycle.
     4. Repeat from 1.
-    Actions are always one-cycle stale, reproducing real-world pipelined
-    deployment where the robot keeps moving with old actions while the
-    next inference runs.
+    Actions are always one-cycle stale, reproducing real-world
+    pipelined deployment.
 
-Both modes support ``--latency <ms>`` (fixed) and ``--use_real_latency``
-(measure actual wall-clock inference time per cycle, in ms).
+Both modes use ``--infer_freq <Hz>`` as the fixed inference frequency.
+Pass ``--use_real_latency`` to replace the fixed value with the measured
+wall-clock inference time per cycle.
 
 How to use
 ----------
@@ -60,32 +77,35 @@ How to use
 3. Required: ``--task`` (e.g. PickPlace-Conveyor-Franka-v0),
    ``--server_url`` (e.g. http://localhost:8000).
 
-4. Optional: ``--inference_mode sync|async``, ``--latency <ms>``,
-   ``--use_real_latency``, ``--obs_mode state|vla``, ``--ctrl_freq`` (Hz),
-   ``--control joint_pos|ik_abs|ik_rel``, ``--state_format auto|joint|eef_pose|both``,
-   ``--orientation_rep quat|euler`` (default quat, same as collect), ``--num_episodes``,
-   ``--output results.json``.  With ``--state_format auto`` (default), state follows
-   control (joint_pos→joint, ik_abs|ik_rel→eef_pose), matching data collection.
+4. Recommended options (pass both frequencies explicitly):
+   ``--ctrl_freq <Hz>``, ``--infer_freq <Hz>``, ``--inference_mode sync|async``,
+   ``--use_real_latency`` (override fixed period with measured wall-clock),
+   ``--obs_mode state|vla``, ``--control joint_pos|ik_abs|ik_rel``,
+   ``--state_format auto|joint|eef_pose|both``,
+   ``--orientation_rep quat|euler`` (default quat, same as collect),
+   ``--num_episodes``, ``--output results.json``.  With ``--state_format auto``
+   (default) state follows control (joint_pos→joint, ik_abs|ik_rel→eef_pose),
+   matching data collection.
 
 Usage examples
 --------------
-    # Sync, 100 ms latency, state obs, 50 episodes
+    # Sync, control 100 Hz + inference 10 Hz (100 ms period), state obs, 50 episodes
     python eval.py --task PickPlace-Conveyor-Franka-v0 \\
         --server_url http://localhost:8000 \\
-        --inference_mode sync --latency 100 \\
+        --ctrl_freq 100 --inference_mode sync --infer_freq 10 \\
         --num_episodes 50 --output results_sync.json
 
     # Async, real latency, VLA + IK absolute (state_format=auto → eef_pose, orient=quat like collect)
     python eval.py --task PickPlace-Conveyor-Franka-DataCollection-v0 \\
         --server_url http://localhost:8000 \\
-        --inference_mode async --use_real_latency \\
+        --ctrl_freq 100 --inference_mode async --use_real_latency \\
         --control ik_abs --obs_mode vla --task_description "pick up the object" \\
         --num_episodes 20 --output results_async.json
 
-    # Override control frequency to 10 Hz, joint pos (state_format=auto → joint)
+    # Control 25 Hz + inference 25 Hz (matched frequencies), joint pos
     python eval.py --task PickPlace-Conveyor-Franka-v0 \\
-        --server_url http://localhost:8000 --ctrl_freq 10 \\
-        --control joint_pos
+        --server_url http://localhost:8000 \\
+        --ctrl_freq 25 --infer_freq 25 --control joint_pos
 """
 
 from __future__ import annotations
@@ -104,7 +124,7 @@ parser = argparse.ArgumentParser(
 )
 
 g_task = parser.add_argument_group("Task")
-g_task.add_argument("--task", type=str, required=True, help="Registered Gym task name")
+g_task.add_argument("--task", type=str, default=None, help="Registered Gym task name (auto-derived from --task_profile if omitted, or vice versa)")
 g_task.add_argument("--num_envs", type=int, default=4)
 g_task.add_argument("--num_episodes", type=int, default=100, help="Total episodes to evaluate")
 g_task.add_argument(
@@ -145,17 +165,17 @@ g_inf.add_argument(
     help="sync = pause + penalty; async = pipeline. Default: async",
 )
 g_inf.add_argument(
-    "--latency",
+    "--infer_freq",
     type=float,
-    default=50.0,
-    help="Fixed inference latency in milliseconds (default: 50). "
-    "Converted to simulation sub-steps internally.",
+    default=20.0,
+    help="Inference frequency in Hz (default: 20, i.e. one chunk every 50 ms). "
+    "Example: 25 = 40 ms per inference.",
 )
 g_inf.add_argument(
     "--use_real_latency",
     action="store_true",
-    help="Measure actual wall-clock inference time (ms) and use that as "
-    "the latency instead of the fixed --latency value.",
+    help="Measure actual wall-clock inference time (ms) per cycle and use "
+    "that as the inference period, overriding --infer_freq.",
 )
 
 g_ctrl = parser.add_argument_group("Control & representation")
@@ -238,6 +258,11 @@ g_sim.add_argument("--seed", type=int, default=42, help="Base random seed (defau
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
 
+# Validate --infer_freq and derive the internal inference period (ms).
+if args_cli.infer_freq <= 0:
+    parser.error("--infer_freq must be positive")
+args_cli.infer_period_ms = 1000.0 / args_cli.infer_freq
+
 # Validate backend requirements
 if args_cli.backend == "server" and not args_cli.server_url:
     parser.error("--server_url is required when --backend server")
@@ -275,18 +300,47 @@ import isaaclab_tasks  # noqa: F401, E402
 from isaaclab_tasks.utils import parse_env_cfg  # noqa: E402
 
 import EMBench.tasks  # noqa: F401, E402
-
+from EMBench.reset_utils import clone_obs_buf, refresh_manager_observations, seed_everything  # noqa: E402
 from policy_client import PolicyClient, encode_images_base64  # noqa: E402
 from task_profiles import (  # noqa: E402
     TASK_PROFILES,
     apply_whack_a_mole_eval_overrides,
     calculate_smoothness,
     check_success as _tp_check_success,
-    debug_whack_a_mole_press,
-    get_camera_cfgs,
     install_phase_tracker,
     resolve_profile,
 )
+
+# Resolve --task <-> --task_profile (bidirectional auto-derivation).
+# Users may pass either; the other is filled in automatically. If both are given,
+# they are kept as-is (supports variant overrides such as --task ...-IK-Abs-v0
+# together with a DataCollection-v0-bound profile).
+_GYM_ID_TO_PROFILE = {cfg["gym_id"]: key for key, cfg in TASK_PROFILES.items()}
+
+if args_cli.task is None and args_cli.task_profile is None:
+    parser.error("At least one of --task or --task_profile must be specified")
+
+if args_cli.task is None:
+    # profile -> gym_id
+    if args_cli.task_profile not in TASK_PROFILES:
+        parser.error(
+            f"Unknown --task_profile '{args_cli.task_profile}'. "
+            f"Available: {list(TASK_PROFILES.keys())}"
+        )
+    args_cli.task = TASK_PROFILES[args_cli.task_profile]["gym_id"]
+    print(f"[INFO] --task auto-derived from profile: {args_cli.task}")
+elif args_cli.task_profile is None:
+    # gym_id -> profile (exact match on DataCollection-v0 variants)
+    if args_cli.task in _GYM_ID_TO_PROFILE:
+        args_cli.task_profile = _GYM_ID_TO_PROFILE[args_cli.task]
+        print(f"[INFO] --task_profile auto-derived from task: {args_cli.task_profile}")
+    else:
+        print(
+            f"[INFO] No registered profile matches --task {args_cli.task}; "
+            f"running without task_profile (success checks, phase names and "
+            f"task-specific overrides will be skipped). Pass --task_profile "
+            f"explicitly to enable them."
+        )
 
 # Control mode → action format (same as collect_vla_data.py for eval/collect consistency)
 _CONTROL_TO_ACTION_FMT: dict[str, str] = {
@@ -364,9 +418,16 @@ class AsyncVideoWriter:
 
     _SENTINEL = object()
 
-    def __init__(self, video_dir: str, fps: int = 30):
+    def __init__(self, video_dir: str, fps: int = 30, name: str = "cam"):
         self.video_dir = video_dir
         self.fps = fps
+        # Unique tag used in tmp filenames so multiple writers sharing the
+        # same ``video_dir`` (e.g. one writer per camera) do not collide on
+        # ``_rec_env{env_id}.mp4``. Without this, concurrent writers open
+        # the same path with ``av.open(..., mode="w")`` and trample each
+        # other's bytes; the first writer to call ``os.replace`` wins the
+        # filename and the second writer's payload is silently lost.
+        self.name = name
         os.makedirs(video_dir, exist_ok=True)
 
         self._q: queue.Queue = queue.Queue(maxsize=2000)
@@ -386,9 +447,9 @@ class AsyncVideoWriter:
         except queue.Full:
             pass
 
-    def finish_episode(self, env_id: int, ep_idx: int, success: bool) -> None:
+    def finish_episode(self, env_id: int, ep_idx: int, success: bool, suffix: str = "") -> None:
         """Finalize video for *env_id*, rename with ep_idx and result."""
-        self._q.put(("END", env_id, ep_idx, success))
+        self._q.put(("END", env_id, ep_idx, success, suffix))
 
     def close(self) -> None:
         """Flush all remaining items and stop the background thread."""
@@ -405,7 +466,11 @@ class AsyncVideoWriter:
         writers: dict[int, tuple[_av.container.OutputContainer, _av.stream.Stream, int, str]] = {}
 
         def _open(env_id: int) -> None:
-            tmp = os.path.join(self.video_dir, f"_rec_env{env_id}.mp4")
+            # Include ``self.name`` so co-located writers (one per camera)
+            # never share a tmp path; see __init__ for rationale.
+            tmp = os.path.join(
+                self.video_dir, f"_rec_{self.name}_env{env_id}.mp4"
+            )
             container = _av.open(tmp, mode="w")
             stream = container.add_stream("libx264", rate=self.fps)
             stream.pix_fmt = "yuv420p"
@@ -417,7 +482,7 @@ class AsyncVideoWriter:
                 return
             container, stream, count, tmp = writers[env_id]
             h, w = frame_rgb.shape[:2]
-            if stream.width == 0:
+            if count == 0:
                 stream.width = w
                 stream.height = h
             vf = _av.VideoFrame.from_ndarray(frame_rgb, format="rgb24")
@@ -448,7 +513,11 @@ class AsyncVideoWriter:
                             pass
                 break
 
-            tag, env_id, arg1, arg2 = item
+            if len(item) == 5:
+                tag, env_id, arg1, arg2, arg3 = item
+            else:
+                tag, env_id, arg1, arg2 = item
+                arg3 = ""
 
             if tag == "START":
                 if env_id in writers:
@@ -467,9 +536,13 @@ class AsyncVideoWriter:
                 tmp = _close(env_id)
                 if tmp is not None:
                     ep_idx, success = arg1, arg2
+                    suffix = arg3 or ""
                     label = "success" if success else "fail"
+                    name = f"episode_{ep_idx:04d}_{label}"
+                    if suffix:
+                        name += f"_{suffix}"
                     final = os.path.join(
-                        self.video_dir, f"episode_{ep_idx:04d}_{label}.mp4"
+                        self.video_dir, f"{name}.mp4"
                     )
                     try:
                         os.replace(tmp, final)
@@ -481,7 +554,13 @@ class AsyncVideoWriter:
 
 
 class Evaluator:
-    """Run evaluation under simulated inference latency."""
+    """Run evaluation under simulated inference latency.
+
+    Two independent frequencies drive the eval loop:
+      * ``ctrl_freq`` (Hz): how often an action is consumed by the env.
+      * ``infer_freq`` (Hz): how often a new action chunk is produced.
+        Internally stored as ``infer_period_ms = 1000 / infer_freq``.
+    """
 
     def __init__(self, args: argparse.Namespace):
         # Task
@@ -508,7 +587,9 @@ class Evaluator:
 
         # Inference
         self.inference_mode: str = args.inference_mode
-        self.latency_ms: float = args.latency
+        # Inference period in ms (internal SoT), derived from --infer_freq in
+        # the CLI post-parse block above.
+        self.infer_period_ms: float = args.infer_period_ms
         self.use_real_latency: bool = args.use_real_latency
 
         # Control & representation (aligned with collect: action/state/rotation follow controller)
@@ -539,8 +620,16 @@ class Evaluator:
         self.seed: int = args.seed
         self.debug_whack: bool = args.debug_whack
 
-        # Output
+        # Output — bare filename auto-placed in eval_results/<profile>/
         self.output_path: str | None = args.output
+        if self.output_path and os.sep not in self.output_path and '/' not in self.output_path:
+            profile_slug = args.task_profile or "default"
+            _script_dir = os.path.dirname(os.path.abspath(__file__))
+            _project_root = os.path.abspath(os.path.join(_script_dir, "../.."))
+            self.output_path = os.path.join(
+                _project_root, "scripts", "act_training", "eval_results",
+                profile_slug, self.output_path
+            )
         self.video_dir: str | None = args.video_dir
         self.video_fps: int = args.video_fps
         self.video_cam_arg: str | None = args.video_cam
@@ -568,15 +657,16 @@ class Evaluator:
         self._ep_length: list[int] = []
         self._max_phase: list[int] = []
         self._ep_actions: list[list] = []  # per-env action history for smoothness
+        self._success_at_term: list[bool] = []
+        self._phase_at_term: list[int] = []
+        self._has_term_snapshot_hook: bool = False
         self.results: list[dict] = []
 
     # ─────────────── Setup ─────────────── #
 
     def setup(self) -> None:
         # Seed
-        torch.manual_seed(self.seed)
-        torch.cuda.manual_seed_all(self.seed)
-        np.random.seed(self.seed)
+        seed_everything(self.seed)
 
         # --- Env config ---
         env_cfg = parse_env_cfg(
@@ -589,17 +679,10 @@ class Evaluator:
         # Override control mode (arm action space)
         self._apply_control_mode(env_cfg)
 
-        # Task profile: apply camera config from DataCollectionEnvCfg
+        # Task profile: DataCollectionEnvCfg already carries both cameras and the
+        # wrist_cam Fabric-sync workaround, so no runtime scene patching needed.
         if self.task_profile:
             tp = self.task_profile
-            gym_id = tp["gym_id"]
-            try:
-                fixed_cam_cfg, wrist_cam_cfg = get_camera_cfgs(gym_id)
-                env_cfg.scene.fixed_cam = fixed_cam_cfg
-                env_cfg.scene.wrist_cam = wrist_cam_cfg
-                print("[INFO] Camera config loaded from DataCollectionEnvCfg")
-            except Exception as e:
-                print(f"[WARN] Could not load camera config from DataCollectionEnvCfg: {e}")
 
             # WhackAMole episode length override
             if tp.get("success_type") == "whack_a_mole" and "eval_episode_length_s" in tp:
@@ -652,28 +735,31 @@ class Evaluator:
         # Phase tracker
         self._has_phase_tracker = install_phase_tracker(self.menv)
 
-        # Video: under user dir create subdir {task}_{timestamp}
-        self._video: AsyncVideoWriter | None = None
-        self._video_cam_name: str | None = None
+        # Video: one writer per camera (fixed_cam, wrist_cam, etc.)
+        self._video_writers: dict[str, AsyncVideoWriter] = {}  # cam_name → writer
         self._video_actual_dir: str | None = None
         if self.video_dir:
-            cam = self._resolve_video_cam()
-            if cam is not None:
-                self._video_cam_name = cam
+            video_cams = self._resolve_video_cams()
+            if video_cams:
                 task_safe = re.sub(r"[<>:\"/\\|?*]", "_", self.task).strip(" .") or "task"
                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                 subdir = f"{task_safe}_{timestamp}"
                 self._video_actual_dir = os.path.join(self.video_dir, subdir)
-                self._video = AsyncVideoWriter(self._video_actual_dir, self.video_fps)
+                for cam in video_cams:
+                    self._video_writers[cam] = AsyncVideoWriter(
+                        self._video_actual_dir, self.video_fps, name=cam
+                    )
+                print(f"[INFO] Video recording cameras: {video_cams}")
             else:
                 print("[WARN] No scene camera found for per-env video. "
                       "Use a task with cameras (e.g. DataCollection variant) "
                       "or specify --video_cam. Video disabled.")
 
         # Enable per-physics-step video frame buffering inside the env
-        if self._video and self._video_cam_name:
+        if self._video_writers:
             if hasattr(self.menv, "enable_substep_recording"):
-                self.menv.enable_substep_recording(self._video_cam_name)
+                for cam in self._video_writers:
+                    self.menv.enable_substep_recording(cam)
 
         # --- Inference backend setup ---
         if self.backend == "server":
@@ -693,12 +779,12 @@ class Evaluator:
             print(f"  Execution horizon: {self.action_horizon} (model chunk_size={chunk_size})")
 
         if self.inference_mode == "async" and not self.use_real_latency:
-            lat_sim = round(self.latency_ms / (self.sim_dt * 1000.0))
+            lat_sim = round(self.infer_period_ms / (self.sim_dt * 1000.0))
             lat_ctrl = lat_sim // self.decimation + (1 if lat_sim % self.decimation else 0)
             if self.action_horizon < lat_ctrl:
                 print(
                     f"[WARN] action_horizon ({self.action_horizon}) < control steps "
-                    f"in latency period ({lat_ctrl}). Some steps will use zero actions."
+                    f"per inference period ({lat_ctrl}). Some steps will reuse the last action."
                 )
 
         # VLA sensors (always needed for local backend; conditional for server)
@@ -713,6 +799,9 @@ class Evaluator:
         self._ep_length = [0] * self.num_envs
         self._max_phase = [0] * self.num_envs
         self._ep_actions = [[] for _ in range(self.num_envs)]
+        self._success_at_term = [False] * self.num_envs
+        self._phase_at_term = [-1] * self.num_envs
+        self._has_term_snapshot_hook = self._install_termination_snapshot_hook()
 
         self._print_config()
 
@@ -791,13 +880,16 @@ class Evaluator:
                 found.append(key)
         return found
 
-    def _resolve_video_cam(self) -> str | None:
-        """Pick the scene camera to use for per-env video capture."""
+    def _resolve_video_cams(self) -> list[str]:
+        """Pick scene cameras for per-env video capture. Returns all cameras with rgb output."""
         if self.video_cam_arg:
-            if self.video_cam_arg in self.menv.scene.keys():
-                return self.video_cam_arg
-            print(f"[WARN] --video_cam '{self.video_cam_arg}' not in scene.")
-            return None
+            requested = [c.strip() for c in self.video_cam_arg.split(",") if c.strip()]
+            valid = [c for c in requested if c in self.menv.scene.keys()]
+            invalid = [c for c in requested if c not in self.menv.scene.keys()]
+            if invalid:
+                print(f"[WARN] --video_cam cameras not in scene: {invalid}")
+            return valid
+        found: list[str] = []
         for key in self.menv.scene.keys():
             ent = self.menv.scene[key]
             if (
@@ -806,11 +898,11 @@ class Evaluator:
                 and isinstance(ent.data.output, dict)
                 and "rgb" in ent.data.output
             ):
-                return key
-        return None
+                found.append(key)
+        return found
 
     def _print_config(self) -> None:
-        lat_sim = round(self.latency_ms / (self.sim_dt * 1000.0))
+        lat_sim = round(self.infer_period_ms / (self.sim_dt * 1000.0))
         print(f"\n{'=' * 60}")
         print(f"  Task            : {self.task}")
         print(f"  Backend         : {self.backend}")
@@ -818,9 +910,13 @@ class Evaluator:
             print(f"  Task profile    : {self.task_profile.get('success_type', '?')}")
         print(f"  Inference mode  : {self.inference_mode}")
         if self.use_real_latency:
-            print(f"  Latency         : measured from real inference time (ms)")
+            print(f"  Infer period    : measured from real inference time (ms)")
         else:
-            print(f"  Latency         : {self.latency_ms:.1f} ms ({lat_sim} sim steps)")
+            infer_hz = 1000.0 / self.infer_period_ms if self.infer_period_ms > 0 else float('inf')
+            print(
+                f"  Infer period    : {self.infer_period_ms:.1f} ms "
+                f"(= {infer_hz:.2f} Hz, {lat_sim} sim steps)"
+            )
         print(f"  Action horizon  : {self.action_horizon}")
         print(f"  Control mode    : {self.control_mode}")
         print(f"  Action format   : {self.action_fmt}")
@@ -838,17 +934,96 @@ class Evaluator:
             print(f"  Model path      : {self.model_path}")
         if self.cam_names:
             print(f"  Cameras         : {self.cam_names}")
-        if self._video and self._video_actual_dir:
-            print(f"  Video           : {self._video_actual_dir} @ {self.video_fps} FPS (cam={self._video_cam_name})")
+        if self._video_writers and self._video_actual_dir:
+            print(f"  Video           : {self._video_actual_dir} @ {self.video_fps} FPS (cams={list(self._video_writers.keys())})")
         print(f"{'=' * 60}\n")
 
-    # ─────────── Observation builder ─────────── #
+    def _install_termination_snapshot_hook(self) -> bool:
+        if not hasattr(self.menv, "_reset_idx"):
+            return False
+
+        original_reset_idx = self.menv._reset_idx
+
+        def _patched_reset_idx(env_ids, *args, **kwargs):
+            if isinstance(env_ids, torch.Tensor):
+                if env_ids.ndim == 0:
+                    env_id_list = [int(env_ids.item())]
+                else:
+                    env_id_list = [int(eid) for eid in env_ids.tolist()]
+            else:
+                env_id_list = [int(eid) for eid in env_ids]
+
+            tc = getattr(self.menv, "_last_step_task_completed", None)
+            term = getattr(self.menv, "reset_terminated", None)
+            time_outs = getattr(self.menv, "reset_time_outs", None)
+            has_phase = hasattr(self.menv, "task_phase")
+
+            for eid in env_id_list:
+                if has_phase:
+                    self._phase_at_term[eid] = int(self.menv.task_phase[eid].item())
+
+                if self.task_profile:
+                    self._success_at_term[eid] = bool(
+                        _tp_check_success(self.menv, self.task_profile, eid)
+                    )
+                elif tc is not None:
+                    tc_eid = tc[eid]
+                    self._success_at_term[eid] = (
+                        bool(tc_eid.item()) if hasattr(tc_eid, "item") else bool(tc_eid)
+                    )
+                elif has_phase:
+                    self._success_at_term[eid] = self._phase_at_term[eid] >= 4
+                elif term is not None and time_outs is not None:
+                    term_eid = term[eid]
+                    timeout_eid = time_outs[eid]
+                    is_term = bool(term_eid.item()) if hasattr(term_eid, "item") else bool(term_eid)
+                    is_timeout = bool(timeout_eid.item()) if hasattr(timeout_eid, "item") else bool(timeout_eid)
+                    self._success_at_term[eid] = is_term and not is_timeout
+                else:
+                    self._success_at_term[eid] = False
+
+            return original_reset_idx(env_ids, *args, **kwargs)
+
+        self.menv._reset_idx = _patched_reset_idx
+        return True
 
     def _clone_obs(self, obs_buf) -> dict | torch.Tensor:
         """Return a copy of obs_buf (dict of tensors or single tensor)."""
-        if isinstance(obs_buf, dict):
-            return {k: v.clone() if isinstance(v, torch.Tensor) else v for k, v in obs_buf.items()}
-        return obs_buf.clone()
+        return clone_obs_buf(obs_buf)
+
+    def _apply_post_reset_task_overrides(self) -> None:
+        if self.task_profile:
+            apply_whack_a_mole_eval_overrides(self.menv, self.task_profile)
+
+    def _refresh_obs_after_reset(self):
+        return self._clone_obs(refresh_manager_observations(self.menv))
+
+    def _reset_env_for_episode(self):
+        obs, info = self.env.reset()
+        if self.task_profile:
+            self._apply_post_reset_task_overrides()
+            obs = self._refresh_obs_after_reset()
+        # Episode-boundary policy state reset (local backend only).
+        # Must happen at the START of the first episode so any in-policy
+        # buffers (ACT's _action_queue / temporal_ensembler.ensembled_actions)
+        # do not carry over from a previously-loaded checkpoint or prior run.
+        self._reset_policy_state()
+        return obs, info
+
+    def _reset_policy_state(self) -> None:
+        """Clear in-policy per-episode state (local backend).
+
+        ACTPolicy.reset() wipes either ``_action_queue`` (used by
+        ``select_action``) or ``temporal_ensembler.ensembled_actions``
+        (used when ``temporal_ensemble_coeff`` is set). Our ``_local_infer``
+        currently calls ``predict_action_chunk`` directly, which is
+        stateless, so this is effectively a no-op today. It is still
+        correct to call at episode boundaries only (NOT per inference)
+        so that if the inference path ever switches to ``select_action``
+        or ``temporal_ensembler.update`` the semantics hold automatically.
+        """
+        if self.backend == "local" and self._policy is not None:
+            self._policy.reset()
 
     def _build_obs(self, obs) -> dict:
         """Package env observation for the policy server."""
@@ -927,26 +1102,14 @@ class Evaluator:
     # ─────────── Video capture ─────────── #
 
     def _capture_frame(self) -> None:
-        """Enqueue per-env video frames.
-
-        If the env buffers sub-step frames (one per physics step), all of
-        them are written so the video runs at sim_freq regardless of the
-        robot control frequency.  Otherwise falls back to a single frame
-        from the current camera state.
-        """
-        if self._video is None:
+        """Enqueue per-env video frames for all recording cameras."""
+        if not self._video_writers:
             return
-        substep = getattr(self.menv, "_substep_frames", None)
-        if substep:
-            for frame_batch in substep:
-                for eid in range(self.num_envs):
-                    self._video.put_frame(eid, frame_batch[eid])
-            substep.clear()
-        else:
-            rgb = self.menv.scene[self._video_cam_name].data.output["rgb"]
+        for cam_name, writer in self._video_writers.items():
+            rgb = self.menv.scene[cam_name].data.output["rgb"]
             for eid in range(self.num_envs):
                 frame = rgb[eid, ..., :3].cpu().numpy().astype(np.uint8)
-                self._video.put_frame(eid, frame)
+                writer.put_frame(eid, frame)
 
     def _process_dones(
         self,
@@ -954,20 +1117,50 @@ class Evaluator:
         terminated: torch.Tensor,
         truncated: torch.Tensor,
     ) -> list[int]:
-        """Record finished episodes. Returns list of env IDs that just reset."""
+        """Record finished episodes. Returns list of env IDs that just reset.
+
+        Also applies task-profile ``short_circuit_success``: envs that are not
+        yet done but satisfy ``check_success`` are force-reset here so the
+        episode ends at the exact step of success. WhackAMole sets
+        ``short_circuit_success=False`` so valid_hits can accumulate across
+        the full episode.
+        """
         dones = terminated | truncated
         has_phase = hasattr(self.menv, "task_phase")
         reset_ids: list[int] = []
+
+        # Per-env done flag after possibly injecting a short-circuit reset.
+        done_flags = [bool(dones[eid].item()) for eid in range(self.num_envs)]
+        if (
+            self.task_profile
+            and self.task_profile.get("short_circuit_success", True)
+            and self._has_term_snapshot_hook
+        ):
+            for eid in range(self.num_envs):
+                if done_flags[eid]:
+                    continue
+                if not _tp_check_success(self.menv, self.task_profile, eid):
+                    continue
+                # Force-reset this env. The patched _reset_idx hook will
+                # snapshot _success_at_term[eid]=True and _phase_at_term[eid]
+                # before the real reset runs.
+                reset_env_ids = torch.tensor(
+                    [eid], device=self.menv.device, dtype=torch.long
+                )
+                self.menv._reset_idx(reset_env_ids)
+                done_flags[eid] = True
 
         for eid in range(self.num_envs):
             self._ep_return[eid] += rew[eid].item()
             self._ep_length[eid] += 1
 
-            if not dones[eid]:
+            if not done_flags[eid]:
                 continue
 
             # Determine success: task_profile check_success > env signal > phase > term
-            if self.task_profile:
+            if self._has_term_snapshot_hook:
+                success = self._success_at_term[eid]
+            elif self.task_profile:
                 success = _tp_check_success(self.menv, self.task_profile, eid)
             else:
                 tc = getattr(self.menv, "_last_step_task_completed", None)
@@ -982,7 +1175,11 @@ class Evaluator:
             avg_diff, avg_jerk = calculate_smoothness(self._ep_actions[eid])
 
             # Phase at termination (from phase tracker patch)
-            phase_at_term = getattr(self.menv, "_phase_at_term", -1)
+            phase_at_term = (
+                self._phase_at_term[eid]
+                if self._has_term_snapshot_hook
+                else getattr(self.menv, "_phase_at_term", -1)
+            )
 
             ep_idx = len(self.results)
             end_reason = "success" if success else ("timeout" if bool(truncated[eid]) else "terminated")
@@ -1007,19 +1204,34 @@ class Evaluator:
                 f"Jk:{avg_jerk:.4f}  |  SR={sr:.1f}% ({n}/{self.num_episodes})"
             )
 
-            if self._video is not None:
-                self._video.finish_episode(eid, ep_idx, success)
+            if self._video_writers:
+                for cam_name, writer in self._video_writers.items():
+                    writer.finish_episode(eid, ep_idx, success, suffix=cam_name)
                 if not self._done_enough():
-                    self._video.start_episode(eid)
+                    for writer in self._video_writers.values():
+                        writer.start_episode(eid)
 
             self._ep_return[eid] = 0.0
             self._ep_length[eid] = 0
             self._max_phase[eid] = 0
             self._ep_actions[eid] = []
+            if self._has_term_snapshot_hook:
+                self._success_at_term[eid] = False
+                self._phase_at_term[eid] = -1
             reset_ids.append(eid)
 
-        if reset_ids and self.client is not None:
-            self.client.notify_reset(reset_ids)
+        if reset_ids:
+            if self.client is not None:
+                self.client.notify_reset(reset_ids)
+            # Local backend: episode-boundary policy state reset. Note that
+            # ACT's temporal ensembler buffer is GLOBAL (not per-env), so any
+            # episode boundary on any env invalidates the buffer for all
+            # envs. This is acceptable for num_envs=1 (the supported config
+            # for temporal ensemble); for num_envs>1 with temporal ensemble
+            # enabled, the buffer would get clipped whenever ANY env resets
+            # — the upstream LeRobot ensembler does not support per-env
+            # state, so this is a known limitation, not a new one.
+            self._reset_policy_state()
         return reset_ids
 
     def _done_enough(self) -> bool:
@@ -1088,13 +1300,13 @@ class Evaluator:
 
         # Store raw absolute chunks (will be converted per-step)
         self._raw_abs_chunks = actions_np
-        latency = wall_ms if self.use_real_latency else self.latency_ms
+        period_ms = wall_ms if self.use_real_latency else self.infer_period_ms
 
         # Return a (N, H, 8) tensor — placeholder filled per-step via _convert_abs_action
         result = torch.zeros(
             (self.num_envs, max_h, 8), device=self.menv.device, dtype=torch.float32
         )
-        return result, latency
+        return result, period_ms
 
     def _convert_abs_action(self, h: int) -> torch.Tensor:
         """Convert raw absolute action at chunk index *h* to env-ready relative action.
@@ -1122,10 +1334,14 @@ class Evaluator:
 
         Returns:
             actions: ``(N, H, action_dim)`` tensor on device.
-            latency_ms: latency in milliseconds.
+            period_ms: inference period to advance sim for, in milliseconds.
         """
         if self.backend == "local":
-            self._policy.reset()  # reset temporal ensembler state per inference
+            # NOTE: policy.reset() is intentionally NOT called here. It is
+            # invoked at episode boundaries only (see _reset_env_for_episode
+            # and _process_dones -> _reset_policy_state). Calling it every
+            # inference would wipe ACT's temporal ensembler buffer each
+            # cycle, defeating the purpose of temporal ensembling.
             return self._local_infer()
 
         # Server backend
@@ -1142,16 +1358,16 @@ class Evaluator:
             actions = actions.clone()
             actions[..., :-1] *= self.action_scale
 
-        latency = wall_ms if self.use_real_latency else self.latency_ms
-        return actions, latency
+        period_ms = wall_ms if self.use_real_latency else self.infer_period_ms
+        return actions, period_ms
 
     # ═══════════════════════════════════════════════════════ #
     #          Simulated Synchronous Inference                #
     # ═══════════════════════════════════════════════════════ #
 
-    def _latency_to_sim_steps(self, latency_ms: float) -> int:
-        """Convert latency in ms to number of physics sub-steps."""
-        return max(0, round(latency_ms / (self.sim_dt * 1000.0)))
+    def _period_to_sim_steps(self, period_ms: float) -> int:
+        """Convert an inference period in ms to number of physics sub-steps."""
+        return max(0, round(period_ms / (self.sim_dt * 1000.0)))
 
     def _build_freeze_action(self) -> torch.Tensor:
         """Build a freeze-arm action: target = current joint pos, keep gripper.
@@ -1171,31 +1387,30 @@ class Evaluator:
         return freeze
 
     def _run_sync(self) -> None:
-        """Pause → infer → freeze-arm latency penalty → execute H actions.
+        """Pause → infer → freeze-arm during inference period → execute H actions.
 
-        During the latency period, the arm is frozen at its current position
-        (target = current joint pos) while the world continues to evolve.
-        After the latency period, the action chunk is executed — one
-        action per control step, H steps total.
+        During the inference period (``infer_period_ms`` of world time), the
+        arm is frozen at its current position (target = current joint pos)
+        while physics continues. After that penalty window, the action chunk
+        is executed — one action per control step, up to ``execution_horizon``
+        steps.
         """
-        obs, _ = self.env.reset()
-        # WhackAMole eval overrides (after reset)
-        if self.task_profile:
-            apply_whack_a_mole_eval_overrides(self.menv, self.task_profile)
-        if self._video:
+        obs, _ = self._reset_env_for_episode()
+        if self._video_writers:
             for eid in range(self.num_envs):
-                self._video.start_episode(eid)
+                for writer in self._video_writers.values():
+                    writer.start_episode(eid)
         dec = self.decimation
         has_advance = hasattr(self.menv, "advance_sim")
 
         while not self._done_enough():
             # ① Pause sim — capture observation and infer
             self._track_phase()
-            acts, lat_ms = self._infer(obs)
+            acts, period_ms = self._infer(obs)
 
-            # ② Latency penalty: freeze arm (target=current), world continues
+            # ② Inference period: freeze arm (target=current), world continues
             freeze = self._build_freeze_action()
-            lat_sim = self._latency_to_sim_steps(lat_ms)
+            lat_sim = self._period_to_sim_steps(period_ms)
             full_ctrl = lat_sim // dec
             remainder = lat_sim % dec
 
@@ -1236,12 +1451,22 @@ class Evaluator:
                 self._capture_frame()
                 resets = self._process_dones(rew, term, trunc)
                 if resets:
-                    # WhackAMole overrides on reset
                     if self.task_profile:
-                        apply_whack_a_mole_eval_overrides(self.menv, self.task_profile)
+                        self._apply_post_reset_task_overrides()
+                        obs = self._refresh_obs_after_reset()
                     if h < H - 1:
                         for eid in resets:
                             acts[eid, h + 1 :, :] = 0.0
+                            # Clear local-backend abs cache too: _convert_abs_action
+                            # reads self._raw_abs_chunks directly, not `acts`, so
+                            # zeroing only `acts` still leaves stale abs targets
+                            # that would drag the just-reset arm toward the old
+                            # episode's chunk. Match by clearing both.
+                            if (
+                                self.backend == "local"
+                                and self._raw_abs_chunks is not None
+                            ):
+                                self._raw_abs_chunks[eid, h + 1 :, :] = 0.0
                 if self._done_enough():
                     return
 
@@ -1250,22 +1475,20 @@ class Evaluator:
     # ═══════════════════════════════════════════════════════ #
 
     def _run_async(self) -> None:
-        """Pause → infer → execute *previous* chunk for latency_ms.
+        """Pause → infer → execute *previous* chunk for one inference period.
 
-        Each cycle advances sim by ``latency_ms`` worth of physics
+        Each cycle advances sim by ``infer_period_ms`` worth of physics
         sub-steps.  The actions executed are always from the *previous*
         inference (one cycle stale), reproducing real-world pipelined
         deployment.
 
         First cycle has no previous actions → freeze-arm actions.
         """
-        obs, _ = self.env.reset()
-        # WhackAMole eval overrides (after reset)
-        if self.task_profile:
-            apply_whack_a_mole_eval_overrides(self.menv, self.task_profile)
-        if self._video:
+        obs, _ = self._reset_env_for_episode()
+        if self._video_writers:
             for eid in range(self.num_envs):
-                self._video.start_episode(eid)
+                for writer in self._video_writers.values():
+                    writer.start_episode(eid)
         dec = self.decimation
         has_advance = hasattr(self.menv, "advance_sim")
 
@@ -1274,10 +1497,10 @@ class Evaluator:
         while not self._done_enough():
             # ① Pause sim — capture observation and infer
             self._track_phase()
-            new_actions, lat_ms = self._infer(obs)
+            new_actions, period_ms = self._infer(obs)
 
-            # ② Execute PREVIOUS chunk during the latency period
-            lat_sim = self._latency_to_sim_steps(lat_ms)
+            # ② Execute PREVIOUS chunk during the inference period
+            lat_sim = self._period_to_sim_steps(period_ms)
             full_ctrl = lat_sim // dec
             remainder = lat_sim % dec
             # Must call env.step() at least once per cycle for episode
@@ -1286,6 +1509,13 @@ class Evaluator:
                 full_ctrl = 1
                 remainder = 0
             aidx = 0
+            # Track envs that reset anywhere in this cycle so we can scrub
+            # `new_actions` / `_raw_abs_chunks` before promoting them to
+            # `prev_actions` / `_prev_abs_chunks`. Otherwise the freshly
+            # reset env would start its new episode by executing ~1 infer
+            # period of actions computed from the PREVIOUS episode's
+            # pre-reset observation.
+            resets_this_cycle: set[int] = set()
 
             for _ in range(full_ctrl):
                 self._track_phase()
@@ -1308,10 +1538,19 @@ class Evaluator:
                 resets = self._process_dones(rew, term, trunc)
                 if resets:
                     if self.task_profile:
-                        apply_whack_a_mole_eval_overrides(self.menv, self.task_profile)
+                        self._apply_post_reset_task_overrides()
+                        obs = self._refresh_obs_after_reset()
+                    resets_this_cycle.update(resets)
                     if prev_actions is not None and aidx < prev_actions.shape[1]:
                         for eid in resets:
                             prev_actions[eid, aidx:, :] = 0.0
+                            # Mirror in the local-backend abs cache that
+                            # `_convert_abs_action_from` actually consumes.
+                            if (
+                                self.backend == "local"
+                                and self._prev_abs_chunks is not None
+                            ):
+                                self._prev_abs_chunks[eid, aidx:, :] = 0.0
                 if self._done_enough():
                     return
 
@@ -1331,11 +1570,47 @@ class Evaluator:
                     self._track_phase()
                     obs, rew, term, trunc, _info = self.env.step(action)
                     self._capture_frame()
-                    self._process_dones(rew, term, trunc)
+                    resets = self._process_dones(rew, term, trunc)
+                    if resets:
+                        if self.task_profile:
+                            self._apply_post_reset_task_overrides()
+                            obs = self._refresh_obs_after_reset()
+                        resets_this_cycle.update(resets)
                     if self._done_enough():
                         return
 
             # ③ Store current result for the next cycle
+            # Invalidate per-env slices of the just-computed chunk for envs
+            # that reset during this cycle: `new_actions` was produced from
+            # the PRE-reset observation and would otherwise be executed as
+            # `prev_actions` at the start of the next (already-new) episode
+            # for ~1 inference period. Replace the stale chunk with a
+            # physically-correct freeze: arm delta=0 (rel) / target=current
+            # joint (abs), gripper = maintain current open/close state.
+            # NOTE: naive zero-fill is WRONG for `_raw_abs_chunks` because
+            # those are absolute joint targets: abs=0 produces a huge
+            # negative rel delta (joint→0 attractor), worse than stale.
+            if resets_this_cycle:
+                robot = self.menv.scene["robot"]
+                finger_mean = robot.data.joint_pos[:, self.finger_ids].mean(dim=-1)
+                # Server/rel-space: arm rel=0, gripper = ±1 binary command.
+                for eid in resets_this_cycle:
+                    new_actions[eid].zero_()
+                    new_actions[eid, :, -1] = (
+                        1.0 if bool((finger_mean[eid] > 0.03).item()) else -1.0
+                    )
+                # Local/abs-space: arm abs = current joint pos, gripper abs
+                # chosen so `_convert_abs_action_from`'s >0.5 threshold picks
+                # the right open/close binary command (1.0=open, 0.0=close).
+                if self.backend == "local" and self._raw_abs_chunks is not None:
+                    current_q = (
+                        robot.data.joint_pos[:, self.arm_ids].cpu().numpy()
+                    )
+                    for eid in resets_this_cycle:
+                        self._raw_abs_chunks[eid, :, :7] = current_q[eid, :]
+                        self._raw_abs_chunks[eid, :, 7] = (
+                            1.0 if bool((finger_mean[eid] > 0.03).item()) else 0.0
+                        )
             prev_actions = new_actions
             if self.backend == "local":
                 self._prev_abs_chunks = self._raw_abs_chunks.copy()
@@ -1354,8 +1629,8 @@ class Evaluator:
         except KeyboardInterrupt:
             print("\n[INFO] Interrupted by user.")
         finally:
-            if self._video:
-                self._video.close()
+            for writer in self._video_writers.values():
+                writer.close()
             self._report()
             if self.client is not None:
                 self.client.close()
@@ -1380,7 +1655,11 @@ class Evaluator:
                 "task": self.task,
                 "backend": self.backend,
                 "inference_mode": self.inference_mode,
-                "latency_ms": self.latency_ms,
+                "infer_period_ms": self.infer_period_ms,
+                "infer_freq_hz": (
+                    round(1000.0 / self.infer_period_ms, 4)
+                    if self.infer_period_ms > 0 else None
+                ),
                 "use_real_latency": self.use_real_latency,
                 "action_horizon": self.action_horizon,
                 "action_scale": self.action_scale,

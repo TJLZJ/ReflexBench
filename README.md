@@ -118,7 +118,7 @@ python scripts/data_collection/collect_vla_data.py \
   --checkpoint <path-to-checkpoint>/agent_XXXXX.pt \
   --control joint_pos \
   --balanced_bins 8 \
-  --balanced_y_range='-0.4,0.4' \
+  --balanced_y_range='0.0,0.4' \
   --num_episodes 240 \
   --num_envs 20 \
   --headless \
@@ -265,15 +265,15 @@ All ACT evaluation is done through the unified `scripts/evaluation/eval.py` with
 
 #### Single Run
 
-**Synchronous inference** (freeze-arm during latency):
+**Synchronous inference** (freeze-arm during the inference period):
 
 ```bash
 python scripts/evaluation/eval.py --headless \
-  --task PickPlace-Conveyor-Franka-Play-v0 \
+  --task PickPlace-Conveyor-Franka-DataCollection-v0 \
   --backend local \
   --model_path <path-to-act-checkpoint>/pretrained_model \
-  --task_profile pick_place_conveyor \
-  --inference_mode sync --latency 40 \
+  --ctrl_freq 100 --infer_freq 25 \
+  --inference_mode sync \
   --execution_horizon 8 \
   --num_episodes 200 --seed 42 \
   --output results_sync.json
@@ -283,27 +283,97 @@ python scripts/evaluation/eval.py --headless \
 
 ```bash
 python scripts/evaluation/eval.py --headless \
-  --task PickPlace-Conveyor-Franka-Play-v0 \
+  --task PickPlace-Conveyor-Franka-DataCollection-v0 \
   --backend local \
   --model_path <path-to-act-checkpoint>/pretrained_model \
-  --task_profile pick_place_conveyor \
-  --inference_mode async --latency 40 \
+  --ctrl_freq 100 --infer_freq 25 \
+  --inference_mode async \
   --execution_horizon 8 \
   --num_episodes 200 --seed 42 \
   --output results_async.json
 ```
 
+> **Two frequencies, one mental model**: `--ctrl_freq` is how often the robot
+> *consumes* an action; `--infer_freq` is how often the policy *produces* a
+> new chunk. They are independent. A typical deployment has `ctrl_freq >
+> infer_freq` (e.g. 100 Hz control + 25 Hz inference + `execution_horizon 8`
+> → one 8-action chunk covers 80 ms while inference takes 40 ms, keeping the
+> pipeline full). If you do not pass `--ctrl_freq`, the task config default
+> is used.
+
+> **Note**: Evaluation uses the `DataCollection-v0` variant (not `Play-v0`) so that the
+> scene, cameras and reset events exactly match the data-collection pipeline, including
+> the `mark_wrist_cam_usd_dirty` Fabric-sync workaround. This eliminates any
+> train/eval domain shift from camera configuration. The `Play-v0` variant is retained
+> for RL training & play (no cameras, 50 parallel envs).
+
 Key arguments:
 
 - **`--backend`**: `local` (load ACT model directly) or `server` (HTTP policy server)
 - **`--model_path`**: Path to trained ACT checkpoint (required for `local` backend)
-- **`--task_profile`**: Task-specific config (`pick_place_conveyor`, `ball_catching`, `whack_a_mole`, `orange_interception`). Sets success criteria, action scale, camera configs, and WhackAMole overrides.
-- **`--inference_mode`**: `sync` (freeze-arm during latency) or `async` (pipelined)
-- **`--latency`**: Simulated inference latency in ms
+- **`--task`**: Registered Gym name (e.g. `PickPlace-Conveyor-Franka-DataCollection-v0`). The matching task profile (success criteria, action scale, phase names, WhackAMole popup overrides) is resolved automatically. Cameras are carried by the `DataCollection-v0` env cfg itself.
+- **`--inference_mode`**: `sync` (freeze-arm during inference period) or `async` (pipelined)
+- **`--ctrl_freq`**: Control frequency in Hz (how often an action is consumed). Default: task config
+- **`--infer_freq`**: Inference frequency in Hz (how often a new chunk is produced, e.g. `25` → one chunk every 40 ms). Default: 20 Hz
+- **`--use_real_latency`**: Use measured wall-clock inference time per cycle instead of the fixed `--infer_freq` value
 - **`--execution_horizon`**: Number of actions to execute per inference (overrides model chunk_size)
 - **`--temporal_ensemble_coeff`**: Temporal ensemble weight for ACT (0 = disabled)
 - **`--seed`**: Random seed for reproducibility
 - **`--debug_whack`**: Print WhackAMole press-detection diagnostics each step
+- **`--video_dir <dir>`**: Enable per-episode MP4 recording for **all** envs and cameras. Outputs go to `<video_dir>/<task>_<timestamp>/episode_XXXX_{success|fail}_<cam>.mp4`. Omit to disable recording
+- **`--video_cam <names>`**: Comma-separated scene camera names to record (default: auto-detect all cameras with RGB output, typically `fixed_cam,wrist_cam`)
+- **`--video_fps <int>`**: Video FPS (default: 30). Independent of `--ctrl_freq`; frames are buffered on every physics substep
+
+#### Other Tasks
+
+The examples above use `pick_place_conveyor`. For the other three reactive tasks,
+swap `--task` as shown below; all other flags carry over.
+
+**Ball catching** (intercept a launched ball with a bucket):
+
+```bash
+python scripts/evaluation/eval.py --headless \
+  --task BallCatching-Franka-DataCollection-v0 \
+  --backend local \
+  --model_path <path-to-act-checkpoint>/pretrained_model \
+  --ctrl_freq 100 --infer_freq 25 \
+  --inference_mode async \
+  --execution_horizon 8 \
+  --num_episodes 200 --seed 42 \
+  --output results_ball_catching.json
+```
+
+**Orange interception** (intercept an orange rolling down a ramp with a cup):
+
+```bash
+python scripts/evaluation/eval.py --headless \
+  --task OrangeInterception-Franka-DataCollection-v0 \
+  --backend local \
+  --model_path <path-to-act-checkpoint>/pretrained_model \
+  --ctrl_freq 100 --infer_freq 25 \
+  --inference_mode async \
+  --execution_horizon 8 \
+  --num_episodes 200 --seed 42 \
+  --output results_orange_interception.json
+```
+
+**Whack-a-mole** (reactively strike popping moles within time windows):
+
+```bash
+python scripts/evaluation/eval.py --headless \
+  --task WhackAMole-Franka-DataCollection-v0 \
+  --backend local \
+  --model_path <path-to-act-checkpoint>/pretrained_model \
+  --ctrl_freq 100 --infer_freq 25 \
+  --inference_mode async \
+  --execution_horizon 8 \
+  --num_episodes 100 --seed 42 \
+  --output results_whack_a_mole.json
+```
+
+> WhackAMole's longer episode length (20 s) and popup timing (2 s duration, 0.3 s gap)
+> are auto-applied from the task profile during eval, so you don't need to pass them on
+> the CLI. Add `--debug_whack` if you want per-step press-detection diagnostics.
 
 #### Frequency Sweep
 
@@ -315,26 +385,26 @@ Sweep **control frequency**:
 python scripts/evaluation/sweep_eval.py \
   --sweep ctrl_freq \
   --ctrl_freqs 2.5 5 12.5 25 50 \
-  --task PickPlace-Conveyor-Franka-Play-v0 \
+  --task PickPlace-Conveyor-Franka-DataCollection-v0 \
   --backend local --model_path <path-to-act-checkpoint>/pretrained_model \
-  --task_profile pick_place_conveyor \
-  --inference_mode sync --latency 40 \
+  --inference_mode sync --infer_freq 25 \
   --num_episodes 200 --seed 42 --headless
 ```
 
-Sweep **inference frequency** (converted to latency_ms = 1000/freq):
+Sweep **inference frequency** (Hz values are forwarded as `--infer_freq`):
 
 ```bash
 python scripts/evaluation/sweep_eval.py \
   --sweep infer_freq \
   --infer_freqs 1 2 5 10 25 \
-  --fixed_ctrl_freq 25 \
-  --task PickPlace-Conveyor-Franka-Play-v0 \
+  --fixed_ctrl_freq 100 \
+  --task PickPlace-Conveyor-Franka-DataCollection-v0 \
   --backend local --model_path <path-to-act-checkpoint>/pretrained_model \
-  --task_profile pick_place_conveyor \
   --inference_mode async \
   --num_episodes 200 --seed 42 --headless
 ```
+
+`sweep_eval.py` forwards all unrecognised flags to `eval.py` as-is.
 
 Results are saved per-run and as `sweep_summary.json` in `--output_dir` (default: `sweep_results/<timestamp>/`).
 
@@ -343,6 +413,12 @@ Results are saved per-run and as `sweep_summary.json` in `--output_dir` (default
 The original standalone evaluation scripts are still available under `scripts/act_training/`:
 - `eval_act_async.py` — Async inference with built-in frequency sweep
 - `eval_act_sync_chunk.py` — Sync inference with built-in frequency sweep
+
+Both scripts have been migrated to use `DataCollection-v0` as well, so their camera
+and reset-event configuration matches `eval.py` and the data-collection pipeline.
+They expose a boolean-style video interface: add **`--video`** to enable recording,
+optionally **`--video_dir <dir>`** to override the output directory (default under
+`scripts/act_training/outputs/<task>/videos/`).
 
 ### RL Training
 
@@ -380,10 +456,11 @@ python your_policy_server.py   # e.g. listen on http://localhost:8000
 
 # 2. Run evaluation
 python scripts/evaluation/eval.py \
-  --task PickPlace-Conveyor-Franka-v0 \
+  --task PickPlace-Conveyor-Franka-DataCollection-v0 \
   --backend server \
   --server_url http://localhost:8000 \
-  --inference_mode async --latency 100 \
+  --ctrl_freq 100 --infer_freq 10 \
+  --inference_mode async \
   --obs_mode vla --control ik_abs \
   --task_description "pick up the object and place it in the box" \
   --num_episodes 50 --output results.json
@@ -391,11 +468,11 @@ python scripts/evaluation/eval.py \
 
 - **`--backend server`**: Use remote HTTP policy server
 - **`--server_url`**: Policy server URL (required for `server` backend)
-- **`--latency`**: Inference latency in ms (or `--use_real_latency` to measure)
-- **`--ctrl_freq`**: Override robot control frequency (Hz)
-- **`--inference_mode`**: `sync` (freeze-arm during latency) or `async` (pipelined)
+- **`--ctrl_freq`**: Control frequency in Hz (how often an action is consumed)
+- **`--infer_freq`**: Inference frequency in Hz (e.g. `10` = one chunk every 100 ms). Default: 20 Hz. Pass `--use_real_latency` to use measured wall-clock time instead
+- **`--inference_mode`**: `sync` (freeze-arm during inference period) or `async` (pipelined)
 - **`--obs_mode`**: `state` (joint/eef) or `vla` (proprioception + images)
-- **`--video`**: Record per-environment evaluation videos
+- **`--video_dir <dir>`** / **`--video_cam <names>`** / **`--video_fps <int>`**: Per-episode MP4 recording for all envs (same interface as local backend)
 
 ---
 

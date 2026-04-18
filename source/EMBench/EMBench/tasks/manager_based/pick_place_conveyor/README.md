@@ -26,7 +26,7 @@ The task uses a phased state machine (`task_phase` in `mdp/events.py`):
 | 4 | Done | Object detected inside box |
 
 **Success (episode termination):**
-Defined by **object in box** (env-local coords: x ∈ [−0.15, 0.15], y ∈ [−0.6, −0.3], z ∈ [0.02, 0.05]). `task_completed` uses `object_in_box()` — the same thresholds in events.py, rewards.py, and terminations.py.
+Defined by **object in box** (env-local coords: x ∈ [−0.2, 0.2], y ∈ [−0.6, −0.3], z ∈ [0.0, 0.08]). `task_completed` uses `object_in_box()` — the same thresholds in events.py, rewards.py, and terminations.py.
 
 **Data collection with planning policy:**  
 `planning_policy.py` (cuRobo MotionGen) plans trajectories per phase. The env’s IK override is disabled (`enable_ik_override = False`); the planning policy controls arm and gripper. When the transport trajectory (phase 2) finishes, the policy opens the gripper to release without waiting for phase 3.
@@ -60,10 +60,10 @@ python scripts/evaluation/eval.py \
   --task PickPlace-Conveyor-Franka-DataCollection-v0 \
   --server_url http://localhost:8000 \
   --control joint_pos \
-  --inference_mode async --latency 100 \
+  --inference_mode async --infer_freq 10 \
   --num_episodes 50 --output results.json
 ```
 
 - **`--control`**: Must match the policy (use `--state_format auto` so state follows control).
-- **`--latency`**: Inference latency in ms; converted to physics sub-steps (see main README Time model).
+- **`--infer_freq`**: Inference frequency in Hz (e.g. 10 = one chunk every 100 ms); internally converted to physics sub-steps (see main README Time model).
 - **`--ctrl_freq`**: Override robot control frequency (Hz).

@@ -23,9 +23,9 @@ from isaaclab.utils import configclass
 from . import mdp
 
 TABLE_SIZE = (0.36, 0.32, 0.20)
-TABLE_CENTER_POS = (0.45, 0.0, TABLE_SIZE[2] * 0.5)
+TABLE_CENTER_POS = (0.55, 0.0, TABLE_SIZE[2] * 0.5)
 BOARD_SIZE = (0.30, 0.28, 0.02)
-BOARD_CENTER_POS = (0.45, 0.0, TABLE_SIZE[2] + BOARD_SIZE[2] * 0.5)
+BOARD_CENTER_POS = (0.55, 0.0, TABLE_SIZE[2] + BOARD_SIZE[2] * 0.5)
 
 
 @configclass

@@ -1,7 +1,10 @@
 """Task-specific profiles for evaluation.
 
 Each profile contains:
-- gym_id: Registered Gym environment name
+- gym_id: Registered Gym environment name (uses DataCollection-v0 so that
+  evaluation shares exactly the same scene, cameras and reset events as the
+  data-collection pipeline, including the ``mark_wrist_cam_usd_dirty`` Fabric
+  workaround; see ``md_file/problem/wrist_cam_inconsistency_report.md``)
 - action_scale: Scaling factor for arm joint-relative actions
 - success_type: How to determine episode success
 - phase_names: Human-readable names for task phases (diagnostics)
@@ -13,21 +16,11 @@ Helper functions:
 - check_success(): Evaluate success for a given task profile
 - apply_whack_a_mole_eval_overrides(): Override popup timing for eval
 - install_phase_tracker(): Patch _reset_idx to capture phase at termination
-- get_camera_cfgs(): Deep-copy camera configs from DataCollectionEnvCfg
 """
 
 from __future__ import annotations
 
-import copy
-import os
-import sys
-
 import torch
-
-# Ensure project root is importable (for task_env_cfg_utils)
-_PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
-if _PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, _PROJECT_ROOT)
 
 
 # ════════════════════════════════════════════════════════════
@@ -36,8 +29,7 @@ if _PROJECT_ROOT not in sys.path:
 
 TASK_PROFILES: dict[str, dict] = {
     "pick_place_conveyor": {
-        "gym_id": "PickPlace-Conveyor-Franka-Play-v0",
-        "data_collection_gym_id": "PickPlace-Conveyor-Franka-DataCollection-v0",
+        "gym_id": "PickPlace-Conveyor-Franka-DataCollection-v0",
         "action_scale": 0.1,
         "has_ik_override": True,
         "short_circuit_success": True,
@@ -45,13 +37,12 @@ TASK_PROFILES: dict[str, dict] = {
         "phase_names": {
             0: "接近", 1: "提升", 2: "运送", 3: "释放", 4: "回位", 5: "完成",
         },
-        "box_x_range": (-0.15, 0.15),
+        "box_x_range": (-0.2, 0.2),
         "box_y_range": (-0.6, -0.3),
-        "box_z_range": (0.02, 0.05),
+        "box_z_range": (0.0, 0.08),
     },
     "ball_catching": {
-        "gym_id": "BallCatching-Franka-Play-v0",
-        "data_collection_gym_id": "BallCatching-Franka-DataCollection-v0",
+        "gym_id": "BallCatching-Franka-DataCollection-v0",
         "action_scale": 0.1,
         "has_ik_override": False,
         "short_circuit_success": True,
@@ -61,8 +52,7 @@ TASK_PROFILES: dict[str, dict] = {
         },
     },
     "orange_interception": {
-        "gym_id": "OrangeInterception-Franka-Play-v0",
-        "data_collection_gym_id": "OrangeInterception-Franka-DataCollection-v0",
+        "gym_id": "OrangeInterception-Franka-DataCollection-v0",
         "action_scale": 0.1,
         "has_ik_override": False,
         "short_circuit_success": True,
@@ -72,8 +62,7 @@ TASK_PROFILES: dict[str, dict] = {
         },
     },
     "whack_a_mole": {
-        "gym_id": "WhackAMole-Franka-Play-v0",
-        "data_collection_gym_id": "WhackAMole-Franka-DataCollection-v0",
+        "gym_id": "WhackAMole-Franka-DataCollection-v0",
         "action_scale": 0.2,
         "has_ik_override": False,
         "short_circuit_success": False,
@@ -178,20 +167,6 @@ def install_phase_tracker(manager_env) -> bool:
     manager_env._reset_idx = _patched_reset_idx
     print("  Phase tracker installed")
     return True
-
-
-# ════════════════════════════════════════════════════════════
-#  Camera Config from DataCollectionEnvCfg
-# ════════════════════════════════════════════════════════════
-
-def get_camera_cfgs(gym_id: str):
-    """Return (fixed_cam_cfg, wrist_cam_cfg) deep-copied from the
-    DataCollectionEnvCfg corresponding to *gym_id*."""
-    from task_env_cfg_utils import (
-        get_data_collection_camera_cfgs,
-    )
-
-    return get_data_collection_camera_cfgs(gym_id)
 
 
 # ════════════════════════════════════════════════════════════

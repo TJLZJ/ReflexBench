@@ -2,29 +2,30 @@
 """Batch evaluation across control / inference frequencies.
 
 This script repeatedly invokes ``eval.py`` with different ``--ctrl_freq``
-values, collects per-run JSON results, and produces a summary table.
+or ``--infer_freq`` values, collects per-run JSON results, and produces
+a summary table.
 
 Usage examples::
 
-    # Sweep control frequencies (fixed latency = 40ms)
+    # Sweep control frequencies (fixed inference frequency = 25 Hz)
     python sweep_eval.py \
         --sweep ctrl_freq \
         --ctrl_freqs 2.5 5 12.5 25 50 \
-        --task PickPlace-Conveyor-Franka-Play-v0 \
+        --task PickPlace-Conveyor-Franka-DataCollection-v0 \
         --backend local --model_path /path/to/act_model \
         --task_profile pick_place_conveyor \
-        --inference_mode sync --latency 40 \
+        --inference_mode sync --infer_freq 25 \
         --num_episodes 200 --num_envs 1
 
     # Sweep inference frequencies (fixed ctrl_freq)
     python sweep_eval.py \
         --sweep infer_freq \
         --infer_freqs 1 2 5 10 25 \
-        --fixed_ctrl_freq 25 \
-        --task PickPlace-Conveyor-Franka-Play-v0 \
+        --fixed_ctrl_freq 100 \
+        --task PickPlace-Conveyor-Franka-DataCollection-v0 \
         --backend local --model_path /path/to/act_model \
         --task_profile pick_place_conveyor \
-        --inference_mode async --latency 40 \
+        --inference_mode async \
         --num_episodes 200 --num_envs 1
 """
 
@@ -42,15 +43,21 @@ def build_eval_cmd(
     eval_script: str,
     base_args: list[str],
     ctrl_freq: float | None,
-    latency_ms: float | None,
+    infer_freq: float | None,
     output_path: str,
 ) -> list[str]:
-    """Build the command line for a single eval.py invocation."""
+    """Build the command line for a single eval.py invocation.
+
+    Parameters
+    ----------
+    ctrl_freq : optional control frequency in Hz to pass via ``--ctrl_freq``.
+    infer_freq : optional inference frequency in Hz to pass via ``--infer_freq``.
+    """
     cmd = [sys.executable, eval_script] + list(base_args)
     if ctrl_freq is not None:
         cmd += ["--ctrl_freq", str(ctrl_freq)]
-    if latency_ms is not None:
-        cmd += ["--latency", str(latency_ms)]
+    if infer_freq is not None:
+        cmd += ["--infer_freq", str(infer_freq)]
     cmd += ["--output", output_path]
     return cmd
 
@@ -79,8 +86,8 @@ def main():
         type=float,
         nargs="+",
         default=None,
-        help="List of inference frequencies to sweep (for --sweep infer_freq). "
-        "Converted to latency_ms = 1000/freq.",
+        help="List of inference frequencies in Hz to sweep (for --sweep infer_freq). "
+        "Forwarded to eval.py as --infer_freq <Hz>.",
     )
     parser.add_argument(
         "--fixed_ctrl_freq",
@@ -109,16 +116,16 @@ def main():
         if not args.ctrl_freqs:
             parser.error("--ctrl_freqs is required when --sweep ctrl_freq")
         for freq in args.ctrl_freqs:
-            configs.append({"ctrl_freq": freq, "latency_ms": None, "label": f"ctrl_{freq}Hz"})
+            configs.append({"ctrl_freq": freq, "infer_freq": None, "label": f"ctrl_{freq}Hz"})
     elif args.sweep == "infer_freq":
         if not args.infer_freqs:
             parser.error("--infer_freqs is required when --sweep infer_freq")
         for freq in args.infer_freqs:
-            lat = 1000.0 / freq
+            period_ms = 1000.0 / freq
             configs.append({
                 "ctrl_freq": args.fixed_ctrl_freq,
-                "latency_ms": lat,
-                "label": f"infer_{freq}Hz_lat{lat:.0f}ms",
+                "infer_freq": freq,
+                "label": f"infer_{freq}Hz_period{period_ms:.0f}ms",
             })
 
     # Output directory
@@ -141,7 +148,7 @@ def main():
         cmd = build_eval_cmd(
             eval_script, remaining,
             ctrl_freq=cfg["ctrl_freq"],
-            latency_ms=cfg["latency_ms"],
+            infer_freq=cfg["infer_freq"],
             output_path=out_json,
         )
         print(f"[SWEEP] [{i + 1}/{len(configs)}] {label}")

@@ -42,6 +42,11 @@ import numpy as np
 from lerobot.datasets.lerobot_dataset import LeRobotDataset
 from tqdm import tqdm
 
+from task_prompts import (
+    LEGACY_DEFAULT_PROMPT,
+    resolve_prompt_from_task,
+)
+
 
 logger = logging.getLogger(__name__)
 
@@ -137,7 +142,7 @@ def _read_meta(f: h5py.File) -> dict:
         "orientation_rep": attrs.get("orientation_rep", "quat"),
         "control_mode": attrs.get("control_mode", "joint_pos"),
         "fps": float(fps_val),
-        "prompt": attrs.get("prompt", "manipulate the object"),
+        "prompt": attrs.get("prompt", LEGACY_DEFAULT_PROMPT),
         "task": attrs.get("task", "unknown"),
         "n_arm_joints": int(attrs.get("n_arm_joints", 7)),
     }
@@ -237,6 +242,17 @@ def convert(
 
     with h5py.File(hdf5_path, "r") as f:
         meta = _read_meta(f)
+        # Legacy HDF5 files (or runs that didn't pass --prompt) carry the
+        # placeholder prompt.  Upgrade it to a task-specific string so that
+        # every LeRobot episode gets a meaningful instruction.
+        if not meta["prompt"] or meta["prompt"] == LEGACY_DEFAULT_PROMPT:
+            resolved = resolve_prompt_from_task(meta["task"], default=LEGACY_DEFAULT_PROMPT)
+            if resolved != meta["prompt"]:
+                print(
+                    f"[INFO] Upgrading legacy prompt for task '{meta['task']}': "
+                    f"'{meta['prompt']}' -> '{resolved}'"
+                )
+            meta["prompt"] = resolved
         output_dir = _resolve_output_dir(
             meta["task"],
             output_dir,

@@ -25,11 +25,11 @@ MOLE_NAMES = ["mole_0", "mole_1", "mole_2", "mole_3", "mole_4"]
 
 # Mole XY positions relative to env origin (梅花形/quincunx layout)
 MOLE_XY_POSITIONS = [
-    (0.45, 0.00),   # Center
-    (0.45, 0.10),   # Front  (+y)
-    (0.45, -0.10),  # Back   (-y)
-    (0.35, 0.00),   # Left   (-x, closer to robot)
-    (0.55, 0.00),   # Right  (+x, farther from robot)
+    (0.55, 0.00),   # Center
+    (0.55, 0.10),   # Front  (+y)
+    (0.55, -0.10),  # Back   (-y)
+    (0.45, 0.00),   # Left   (-x, closer to robot)
+    (0.65, 0.00),   # Right  (+x, farther from robot)
 ]
 
 TABLE_HEIGHT = 0.20
@@ -47,7 +47,6 @@ PRESS_DWELL_STEPS = 2        # 2 control steps ≈ 80 ms at 25 Hz
 GRIPPER_CLOSED_WIDTH_THRESHOLD = 0.03
 MOLE_IDLE_COLOR = (0.95, 0.85, 0.20)
 MOLE_ACTIVE_COLOR = (0.95, 0.18, 0.18)
-MOLE_MATERIAL_ROOT = "/World/Looks/WhackAMole"
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
@@ -61,37 +60,55 @@ def _resolve_env_ids(env: ManagerBasedEnv, env_ids: torch.Tensor | None) -> torc
 
 
 def _ensure_mole_materials(env: ManagerBasedEnv) -> None:
-    if hasattr(env, "_wam_mole_material_paths"):
+    """Cache each mole's spawn-time shader diffuseColor input per (env, mole).
+
+    We intentionally do NOT create new materials or swap material bindings.
+    Instead we write directly to the shader inputs that already drive the
+    cylinder's appearance, so the RTX renderer does not treat a state change
+    as a material re-binding (which otherwise triggers a visible temporal
+    fade from yellow to red under the path tracer).
+    """
+    if hasattr(env, "_wam_mole_shader_inputs"):
         return
 
     try:
         import omni.usd
-        from pxr import Gf, Sdf, UsdShade
+        from pxr import Usd, UsdGeom, UsdShade
     except Exception:
-        env._wam_mole_material_paths = None
+        env._wam_mole_shader_inputs = None
         return
 
     stage = omni.usd.get_context().get_stage()
-    material_specs = {
-        "idle": (f"{MOLE_MATERIAL_ROOT}/Idle", MOLE_IDLE_COLOR),
-        "active": (f"{MOLE_MATERIAL_ROOT}/Active", MOLE_ACTIVE_COLOR),
-    }
+    inputs_map: dict[tuple[int, int], list] = {}
 
-    for material_path, color in material_specs.values():
-        material = UsdShade.Material.Define(stage, material_path)
-        shader = UsdShade.Shader.Define(stage, f"{material_path}/Shader")
-        shader.CreateIdAttr("UsdPreviewSurface")
-        color_vec = Gf.Vec3f(*color)
-        shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(color_vec)
-        shader.CreateInput("baseColor", Sdf.ValueTypeNames.Color3f).Set(color_vec)
-        shader.CreateInput("specularColor", Sdf.ValueTypeNames.Color3f).Set(color_vec)
-        shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(0.4)
-        material.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
+    for env_id in range(env.num_envs):
+        for mole_id in range(NUM_MOLES):
+            prim = stage.GetPrimAtPath(f"/World/envs/env_{env_id}/Mole{mole_id}")
+            if not prim.IsValid():
+                continue
+            shader_inputs: list = []
+            for child in Usd.PrimRange(prim):
+                if not child.IsA(UsdGeom.Gprim):
+                    continue
+                binding_api = UsdShade.MaterialBindingAPI(child)
+                material, _ = binding_api.ComputeBoundMaterial()
+                if not material:
+                    continue
+                surface_output = material.GetSurfaceOutput()
+                if not surface_output:
+                    continue
+                connection = surface_output.GetConnectedSource()
+                if not connection:
+                    continue
+                shader = UsdShade.Shader(connection[0])
+                for name in ("diffuseColor", "baseColor"):
+                    inp = shader.GetInput(name)
+                    if inp:
+                        shader_inputs.append(inp)
+            if shader_inputs:
+                inputs_map[(env_id, mole_id)] = shader_inputs
 
-    env._wam_mole_material_paths = {
-        False: material_specs["idle"][0],
-        True: material_specs["active"][0],
-    }
+    env._wam_mole_shader_inputs = inputs_map if inputs_map else None
 
 
 def _set_mole_visual_state(
@@ -104,33 +121,25 @@ def _set_mole_visual_state(
         return
 
     _ensure_mole_materials(env)
-    if getattr(env, "_wam_mole_material_paths", None) is None:
+    inputs_map = getattr(env, "_wam_mole_shader_inputs", None)
+    if not inputs_map:
         return
 
     try:
-        import omni.usd
-        from pxr import Usd, UsdGeom, UsdShade
+        from pxr import Gf
     except Exception:
         return
 
-    stage = omni.usd.get_context().get_stage()
-    material_path = env._wam_mole_material_paths[is_active]
-    material = UsdShade.Material.Get(stage, material_path)
-    if not material:
-        return
+    color = Gf.Vec3f(*(MOLE_ACTIVE_COLOR if is_active else MOLE_IDLE_COLOR))
 
     env_ids_list = env_ids.to(dtype=torch.int64).cpu().tolist()
     mole_ids_list = mole_ids.to(dtype=torch.int64).cpu().tolist()
     for env_id, mole_id in zip(env_ids_list, mole_ids_list, strict=False):
-        prim = stage.GetPrimAtPath(f"/World/envs/env_{env_id}/Mole{mole_id}")
-        if not prim.IsValid():
+        inputs = inputs_map.get((env_id, mole_id))
+        if not inputs:
             continue
-        for child in Usd.PrimRange(prim):
-            if not child.IsA(UsdGeom.Gprim):
-                continue
-            if not child.HasAPI(UsdShade.MaterialBindingAPI):
-                UsdShade.MaterialBindingAPI.Apply(child)
-            UsdShade.MaterialBindingAPI(child).Bind(material)
+        for inp in inputs:
+            inp.Set(color)
 
 
 def _set_all_moles_inactive(env: ManagerBasedEnv, env_ids: torch.Tensor) -> None:
@@ -179,6 +188,20 @@ def _ensure_whack_a_mole_buffers(env: ManagerBasedEnv) -> None:
 
     # Mole reference positions in env-local frame (set once during reset)
     env.mole_positions_local = torch.zeros(N, NUM_MOLES, 3, dtype=torch.float32, device=D)
+
+    # Per-window diagnostic stats (reset at window activation)
+    env._wam_win_min_xy = torch.full((N,), float("inf"), dtype=torch.float32, device=D)
+    env._wam_win_min_z = torch.full((N,), float("inf"), dtype=torch.float32, device=D)
+    env._wam_win_max_z = torch.full((N,), float("-inf"), dtype=torch.float32, device=D)
+    env._wam_win_in_xy_ticks = torch.zeros(N, dtype=torch.int32, device=D)
+    env._wam_win_in_z_ticks = torch.zeros(N, dtype=torch.int32, device=D)
+    env._wam_win_both_ticks = torch.zeros(N, dtype=torch.int32, device=D)
+    env._wam_win_total_ticks = torch.zeros(N, dtype=torch.int32, device=D)
+    env._wam_win_max_dwell = torch.zeros(N, dtype=torch.int32, device=D)
+
+    # Track EE and mole positions at closest XY approach for diagnostics
+    env._wam_win_ee_at_closest = torch.zeros(N, 3, dtype=torch.float32, device=D)
+    env._wam_win_mole_xy_ref = torch.zeros(N, 2, dtype=torch.float32, device=D)
 
     env._wam_initialised = True
 
@@ -350,6 +373,18 @@ def check_popup_schedule(
         env.window_hit_registered[act_ids] = False
         env.total_popups[act_ids] += 1
 
+        # Reset per-window diagnostic stats
+        env._wam_win_min_xy[act_ids] = float("inf")
+        env._wam_win_min_z[act_ids] = float("inf")
+        env._wam_win_max_z[act_ids] = float("-inf")
+        env._wam_win_in_xy_ticks[act_ids] = 0
+        env._wam_win_in_z_ticks[act_ids] = 0
+        env._wam_win_both_ticks[act_ids] = 0
+        env._wam_win_total_ticks[act_ids] = 0
+        env._wam_win_max_dwell[act_ids] = 0
+        env._wam_win_ee_at_closest[act_ids] = 0.0
+        env._wam_win_mole_xy_ref[act_ids] = 0.0
+
         # Pop up the target mole
         env.mole_heights[act_ids, act_moles] = MOLE_UP_Z
         _set_mole_visual_state(env, act_ids, act_moles, is_active=True)
@@ -372,26 +407,38 @@ def _detect_press(env: ManagerBasedEnv, env_ids: torch.Tensor) -> None:
     if len(env_ids) == 0:
         return
 
-    robot: Articulation = env.scene["robot"]
     ee_frame: FrameTransformer = env.scene["ee_frame"]
     ee_pos_w = ee_frame.data.target_pos_w[env_ids, 0, :]
     ee_pos_local = ee_pos_w - env.scene.env_origins[env_ids]
-
-    finger_joint_ids = robot.find_joints(["panda_finger.*"])[0]
-    finger_pos = robot.data.joint_pos[env_ids][:, finger_joint_ids]
-    finger_width = finger_pos.sum(dim=1)
-    gripper_closed = finger_width < GRIPPER_CLOSED_WIDTH_THRESHOLD
 
     # Active mole XY in local frame
     active_mid = env.active_mole_id[env_ids].long()
     batch_idx = torch.arange(len(env_ids), device=env.device)
     mole_xy = env.mole_positions_local[env_ids][batch_idx, active_mid, :2]  # (N, 2)
 
-    # Distance checks
+    # Distance checks (geometric only; gripper-closed is no longer required)
     xy_dist = torch.norm(ee_pos_local[:, :2] - mole_xy, dim=1)
+    ee_z = ee_pos_local[:, 2]
     in_xy = xy_dist < PRESS_XY_THRESHOLD
-    in_z = (ee_pos_local[:, 2] < PRESS_Z_MAX) & (ee_pos_local[:, 2] > PRESS_Z_MIN)
-    is_pressing = in_xy & in_z & gripper_closed
+    in_z = (ee_z < PRESS_Z_MAX) & (ee_z > PRESS_Z_MIN)
+    is_pressing = in_xy & in_z
+
+    # Update per-window diagnostic stats
+    closer = xy_dist < env._wam_win_min_xy[env_ids]
+    if closer.any():
+        c_ids = env_ids[closer]
+        env._wam_win_ee_at_closest[c_ids] = ee_pos_local[closer]
+        env._wam_win_mole_xy_ref[c_ids] = mole_xy[closer]
+    env._wam_win_min_xy[env_ids] = torch.minimum(env._wam_win_min_xy[env_ids], xy_dist)
+    env._wam_win_min_z[env_ids] = torch.minimum(env._wam_win_min_z[env_ids], ee_z)
+    env._wam_win_max_z[env_ids] = torch.maximum(env._wam_win_max_z[env_ids], ee_z)
+    env._wam_win_total_ticks[env_ids] += 1
+    if in_xy.any():
+        env._wam_win_in_xy_ticks[env_ids[in_xy]] += 1
+    if in_z.any():
+        env._wam_win_in_z_ticks[env_ids[in_z]] += 1
+    if is_pressing.any():
+        env._wam_win_both_ticks[env_ids[is_pressing]] += 1
 
     # Dwell counter
     if is_pressing.any():
@@ -402,6 +449,11 @@ def _detect_press(env: ManagerBasedEnv, env_ids: torch.Tensor) -> None:
         no_hit_yet = ~env.window_hit_registered[np_ids]
         if no_hit_yet.any():
             env.press_dwell_counter[np_ids[no_hit_yet]] = 0
+
+    # Track peak dwell so we can diagnose near-misses after reset
+    env._wam_win_max_dwell[env_ids] = torch.maximum(
+        env._wam_win_max_dwell[env_ids], env.press_dwell_counter[env_ids]
+    )
 
     # Valid hit: dwell threshold met and not already registered
     hit_mask = (
@@ -421,6 +473,47 @@ def _detect_press(env: ManagerBasedEnv, env_ids: torch.Tensor) -> None:
 
 def _handle_window_expiry(env: ManagerBasedEnv, env_ids: torch.Tensor) -> None:
     """Score the expired window, retract mole, advance to next window."""
+    # Diagnostic dump for windows that expired without a registered hit
+    not_hit = ~env.window_hit_registered[env_ids]
+    if not_hit.any():
+        nh_ids = env_ids[not_hit]
+        for eid in nh_ids.tolist():
+            win = int(env.current_window_idx[eid].item())
+            mid = int(env.active_mole_id[eid].item())
+            min_xy = float(env._wam_win_min_xy[eid].item())
+            min_z = float(env._wam_win_min_z[eid].item())
+            max_z = float(env._wam_win_max_z[eid].item())
+            in_xy_t = int(env._wam_win_in_xy_ticks[eid].item())
+            in_z_t = int(env._wam_win_in_z_ticks[eid].item())
+            both_t = int(env._wam_win_both_ticks[eid].item())
+            total_t = int(env._wam_win_total_ticks[eid].item())
+            max_dw = int(env._wam_win_max_dwell[eid].item())
+
+            reasons = []
+            if min_xy >= PRESS_XY_THRESHOLD:
+                reasons.append(f"xy_never_in (min={min_xy:.4f} >= {PRESS_XY_THRESHOLD})")
+            if max_z < PRESS_Z_MIN or min_z > PRESS_Z_MAX or in_z_t == 0:
+                reasons.append(
+                    f"z_never_in (range=[{min_z:.4f},{max_z:.4f}] vs [{PRESS_Z_MIN:.3f},{PRESS_Z_MAX:.3f}])"
+                )
+            if in_xy_t > 0 and in_z_t > 0 and both_t == 0:
+                reasons.append("xy_and_z_never_simultaneous")
+            if both_t > 0 and max_dw < PRESS_DWELL_STEPS:
+                reasons.append(f"dwell_short (max={max_dw} < {PRESS_DWELL_STEPS})")
+            if not reasons:
+                reasons.append("unknown")
+
+            ee_c = env._wam_win_ee_at_closest[eid].tolist()
+            mole_ref = env._wam_win_mole_xy_ref[eid].tolist()
+            print(
+                f"[WAM-MISS] env={eid} win={win} mole={mid} ticks={total_t} "
+                f"in_xy={in_xy_t} in_z={in_z_t} both={both_t} max_dwell={max_dw} "
+                f"min_xy={min_xy:.4f} z=[{min_z:.4f},{max_z:.4f}] "
+                f"ee_local=({ee_c[0]:.4f},{ee_c[1]:.4f},{ee_c[2]:.4f}) "
+                f"mole_xy=({mole_ref[0]:.4f},{mole_ref[1]:.4f}) | " + "; ".join(reasons),
+                flush=True,
+            )
+
     # Retract the active mole
     active_mid = env.active_mole_id[env_ids].long()
     valid_moles = active_mid >= 0

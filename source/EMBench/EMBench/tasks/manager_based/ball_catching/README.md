@@ -49,9 +49,9 @@ python scripts/evaluation/eval.py \
   --task BallCatching-Franka-DataCollection-v0 \
   --server_url http://localhost:8000 \
   --control joint_pos \
-  --inference_mode async --latency 100 \
+  --inference_mode async --infer_freq 10 \
   --num_episodes 50 --output results.json
 ```
 
 - **`--control`**: Must match the policy.
-- **`--latency`**: Inference latency in ms; converted to physics sub-steps.
+- **`--infer_freq`**: Inference frequency in Hz (e.g. 10 = one chunk every 100 ms); internally converted to physics sub-steps.

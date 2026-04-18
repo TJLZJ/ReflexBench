@@ -134,6 +134,7 @@ from isaaclab_tasks.utils import get_checkpoint_path
 from isaaclab_tasks.utils.hydra import hydra_task_config
 
 import EMBench.tasks  # noqa: F401
+from EMBench.reset_utils import seed_everything
 
 # config shortcuts
 if args_cli.agent is None:
@@ -247,6 +248,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, expe
     runner.agent.set_running_mode("eval")
 
     # reset environment
+    seed_everything(experiment_cfg["seed"])
     obs, _ = env.reset()
     timestep = 0
     # simulate environment
