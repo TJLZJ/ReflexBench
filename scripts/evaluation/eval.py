@@ -649,6 +649,7 @@ class Evaluator:
         self._preprocessor = None
         self._postprocessor = None
         self._local_device = None
+        # joint_pos + (local ACT | server): absolute 7+1 targets, converted per-step
         self._raw_abs_chunks: np.ndarray | None = None   # current inference abs actions
         self._prev_abs_chunks: np.ndarray | None = None  # previous cycle (for async)
 
@@ -1351,9 +1352,34 @@ class Evaluator:
         result = self.client.predict(payload)
         wall_ms = (time.monotonic() - t0) * 1000.0
 
-        actions = torch.tensor(
-            result["actions"], device=self.menv.device, dtype=torch.float32
-        )
+        actions_np = np.asarray(result["actions"], dtype=np.float32)
+        if actions_np.ndim == 2:
+            actions_np = actions_np[:, np.newaxis, :]
+
+        # joint_pos: same as local — server returns absolute joint targets + gripper;
+        # env.step uses rel deltas from _convert_abs_action* (no up-front action_scale).
+        if self.control_mode == "joint_pos":
+            if actions_np.shape[0] != self.num_envs:
+                raise ValueError(
+                    f"Server actions batch N={actions_np.shape[0]} != num_envs={self.num_envs}"
+                )
+            if actions_np.shape[-1] < 8:
+                raise ValueError(
+                    f"joint_pos expects action_dim>=8 (7 joints + gripper), got {actions_np.shape[-1]}"
+                )
+            h_use = min(actions_np.shape[1], self.action_horizon)
+            actions_np = np.ascontiguousarray(actions_np[:, :h_use, :8], dtype=np.float32)
+            self._raw_abs_chunks = actions_np.copy()
+            period_ms = wall_ms if self.use_real_latency else self.infer_period_ms
+            max_h = actions_np.shape[1]
+            placeholder = torch.zeros(
+                (self.num_envs, max_h, 8), device=self.menv.device, dtype=torch.float32
+            )
+            return placeholder, period_ms
+
+        # IK modes: keep env-relative semantics + optional scale (server contract unchanged)
+        self._raw_abs_chunks = None
+        actions = torch.tensor(actions_np, device=self.menv.device, dtype=torch.float32)
         if self.action_scale != 1.0 and actions.shape[-1] > 1:
             actions = actions.clone()
             actions[..., :-1] *= self.action_scale
@@ -1439,8 +1465,8 @@ class Evaluator:
             H = acts.shape[1]
             for h in range(H):
                 self._track_phase()
-                # Local backend: convert abs→rel using actual joint pos
-                if self.backend == "local":
+                # Absolute joint chunk (local ACT or server joint_pos): abs→rel at real q
+                if self._raw_abs_chunks is not None:
                     action = self._convert_abs_action(h)
                 else:
                     action = acts[:, h, :]
@@ -1457,15 +1483,10 @@ class Evaluator:
                     if h < H - 1:
                         for eid in resets:
                             acts[eid, h + 1 :, :] = 0.0
-                            # Clear local-backend abs cache too: _convert_abs_action
-                            # reads self._raw_abs_chunks directly, not `acts`, so
-                            # zeroing only `acts` still leaves stale abs targets
-                            # that would drag the just-reset arm toward the old
-                            # episode's chunk. Match by clearing both.
-                            if (
-                                self.backend == "local"
-                                and self._raw_abs_chunks is not None
-                            ):
+                            # Clear abs cache too: _convert_abs_action reads
+                            # self._raw_abs_chunks directly, not `acts`, so zeroing
+                            # only `acts` still leaves stale abs targets.
+                            if self._raw_abs_chunks is not None:
                                 self._raw_abs_chunks[eid, h + 1 :, :] = 0.0
                 if self._done_enough():
                     return
@@ -1521,7 +1542,7 @@ class Evaluator:
                 self._track_phase()
                 if prev_actions is not None and aidx < prev_actions.shape[1]:
                     # Local backend: convert abs→rel on-the-fly
-                    if self.backend == "local" and self._prev_abs_chunks is not None:
+                    if self._prev_abs_chunks is not None:
                         action = self._convert_abs_action_from(self._prev_abs_chunks, aidx)
                     else:
                         action = prev_actions[:, aidx, :]
@@ -1546,17 +1567,14 @@ class Evaluator:
                             prev_actions[eid, aidx:, :] = 0.0
                             # Mirror in the local-backend abs cache that
                             # `_convert_abs_action_from` actually consumes.
-                            if (
-                                self.backend == "local"
-                                and self._prev_abs_chunks is not None
-                            ):
+                            if self._prev_abs_chunks is not None:
                                 self._prev_abs_chunks[eid, aidx:, :] = 0.0
                 if self._done_enough():
                     return
 
             if remainder > 0:
                 if prev_actions is not None and aidx < prev_actions.shape[1]:
-                    if self.backend == "local" and self._prev_abs_chunks is not None:
+                    if self._prev_abs_chunks is not None:
                         action = self._convert_abs_action_from(self._prev_abs_chunks, aidx)
                     else:
                         action = prev_actions[:, aidx, :]
@@ -1593,16 +1611,16 @@ class Evaluator:
             if resets_this_cycle:
                 robot = self.menv.scene["robot"]
                 finger_mean = robot.data.joint_pos[:, self.finger_ids].mean(dim=-1)
-                # Server/rel-space: arm rel=0, gripper = ±1 binary command.
+                # Placeholder tensor (zeros): arm rel=0, gripper = ±1 binary command.
                 for eid in resets_this_cycle:
                     new_actions[eid].zero_()
                     new_actions[eid, :, -1] = (
                         1.0 if bool((finger_mean[eid] > 0.03).item()) else -1.0
                     )
-                # Local/abs-space: arm abs = current joint pos, gripper abs
+                # Absolute joint chunk: arm abs = current joint pos, gripper abs
                 # chosen so `_convert_abs_action_from`'s >0.5 threshold picks
                 # the right open/close binary command (1.0=open, 0.0=close).
-                if self.backend == "local" and self._raw_abs_chunks is not None:
+                if self._raw_abs_chunks is not None:
                     current_q = (
                         robot.data.joint_pos[:, self.arm_ids].cpu().numpy()
                     )
@@ -1612,8 +1630,10 @@ class Evaluator:
                             1.0 if bool((finger_mean[eid] > 0.03).item()) else 0.0
                         )
             prev_actions = new_actions
-            if self.backend == "local":
+            if self._raw_abs_chunks is not None:
                 self._prev_abs_chunks = self._raw_abs_chunks.copy()
+            else:
+                self._prev_abs_chunks = None
 
     # ═══════════════════════════════════════════════════════ #
     #                    Entry point                          #

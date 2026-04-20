@@ -163,11 +163,11 @@ Episode 重置通知。服务器可据此清理 history buffer 等内部状态�
 
 | Control Mode | action_dim | 说明 |
 |-------------|-----------|------|
-| `joint_pos` | 8 | 7 关节位置 + 1 夹爪（默认） |
+| `joint_pos` | 8 | 7 **绝对**关节位置 + 1 夹爪（与 `eval.py --backend local` 的 ACT 输出一致；eval 在 `env.step` 前按当前关节转为相对增量） |
 | `ik_abs` | 7 | 6 绝对末端位姿(xyz+rpy/quat) + 1 夹爪 |
 | `ik_rel` | 7 | 6 相对末端位姿增量 (dx,dy,dz + roll,pitch,yaw 欧拉角) + 1 夹爪 |
 
-夹爪：**-1.0 闭合，+1.0 张开**。动作范围 **[-1, 1]**。
+`joint_pos`：夹爪通道由 eval 按 `>0.5` 映射为张开/闭合命令（与 ACT 数据收集一致时多为 0/1）。`ik_*`：夹爪为 **-1.0 闭合，+1.0 张开**，动作范围 **[-1, 1]**。
 
 `eval.py` 的 `--control` 参数会覆盖环境的 arm_action 配置，切换到对应的控制模式。
 Policy server 返回的 `actions` 维度和语义必须与所选 `control_mode` 一致。
