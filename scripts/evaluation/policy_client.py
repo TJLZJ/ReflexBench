@@ -91,8 +91,10 @@ class PolicyClient:
             observation: Serialisable dict (see POLICY_SERVER.md for schema).
 
         Returns:
-            ``{"actions": np.ndarray (N, H, D), "wall_latency_s": float,
-               "server_latency_s": float}``
+            ``{"actions": list | np.ndarray, "wall_latency_s": float,
+               "server_latency_s": float}``.  ``actions`` is intentionally
+            left in the server's JSON shape so eval.py can handle ragged
+            per-env chunks instead of failing during eager ndarray conversion.
         """
         t0 = time.monotonic()
         resp = self.session.post(
@@ -104,7 +106,7 @@ class PolicyClient:
         resp.raise_for_status()
         data = resp.json()
         return {
-            "actions": np.array(data["actions"], dtype=np.float32),
+            "actions": data["actions"],
             "wall_latency_s": wall,
             "server_latency_s": data.get("latency_s", 0.0),
         }

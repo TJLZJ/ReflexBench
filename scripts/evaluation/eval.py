@@ -54,6 +54,9 @@ Simulated Asynchronous Inference (``--inference_mode async``)
     4. Repeat from 1.
     Actions are always one-cycle stale, reproducing real-world
     pipelined deployment.
+    With ``--async_time_align_actions``, the just-returned chunk is promoted
+    with a start index derived from elapsed inference time, so stale actions
+    at the beginning of the chunk are skipped when it is later executed.
 
 Both modes use ``--infer_freq <Hz>`` as the fixed inference frequency.
 Pass ``--use_real_latency`` to replace the fixed value with the measured
@@ -155,7 +158,9 @@ g_inf.add_argument(
     "--execution_horizon",
     type=int,
     default=None,
-    help="Number of actions to execute per inference (local backend). Default: model's chunk_size",
+    help="Max actions to execute per inference. "
+    "Local: default=model chunk_size. Server: default=/info action_horizon. "
+    "If the server returns fewer steps than this cap, only the returned steps are executed.",
 )
 g_inf.add_argument(
     "--inference_mode",
@@ -176,6 +181,13 @@ g_inf.add_argument(
     action="store_true",
     help="Measure actual wall-clock inference time (ms) per cycle and use "
     "that as the inference period, overriding --infer_freq.",
+)
+g_inf.add_argument(
+    "--async_time_align_actions",
+    action="store_true",
+    help="Async mode only: when a newly inferred action chunk becomes executable, "
+    "start from the action index closest to the elapsed inference time instead "
+    "of always starting from index 0.",
 )
 
 g_ctrl = parser.add_argument_group("Control & representation")
@@ -591,6 +603,7 @@ class Evaluator:
         # the CLI post-parse block above.
         self.infer_period_ms: float = args.infer_period_ms
         self.use_real_latency: bool = args.use_real_latency
+        self.async_time_align_actions: bool = args.async_time_align_actions
 
         # Control & representation (aligned with collect: action/state/rotation follow controller)
         self.control_mode: str = args.control
@@ -652,6 +665,10 @@ class Evaluator:
         # joint_pos + (local ACT | server): absolute 7+1 targets, converted per-step
         self._raw_abs_chunks: np.ndarray | None = None   # current inference abs actions
         self._prev_abs_chunks: np.ndarray | None = None  # previous cycle (for async)
+        self._action_chunk_lengths: np.ndarray | None = None  # current per-env valid H
+        self._prev_action_chunk_lengths: np.ndarray | None = None  # previous per-env valid H
+        self._last_action_align_ms: float = 0.0
+        self._warned_async_action_offset_exhausted: bool = False
 
         # Per-env episode tracking
         self._ep_return: list[float] = []
@@ -766,7 +783,17 @@ class Evaluator:
         if self.backend == "server":
             self.client = PolicyClient(self.server_url)
             info = self.client.get_info()
-            self.action_horizon = info.get("action_horizon", 1)
+            info_h = int(info.get("action_horizon", 1))
+            if self.execution_horizon_arg is not None:
+                self.action_horizon = self.execution_horizon_arg
+            else:
+                self.action_horizon = info_h
+            if self.execution_horizon_arg is not None and self.execution_horizon_arg != info_h:
+                print(
+                    f"[INFO] --execution_horizon={self.action_horizon} caps execution; "
+                    f"server /info reports action_horizon={info_h}. "
+                    "Each /predict response is truncated to min(returned_H, cap)."
+                )
         elif self.backend == "local":
             policy, preprocessor, postprocessor, device = load_act_model(
                 self.model_path, self.temporal_ensemble_coeff
@@ -787,6 +814,14 @@ class Evaluator:
                     f"[WARN] action_horizon ({self.action_horizon}) < control steps "
                     f"per inference period ({lat_ctrl}). Some steps will reuse the last action."
                 )
+            if self.async_time_align_actions:
+                start_idx = self._elapsed_to_action_start_idx(self.infer_period_ms)
+                if start_idx >= self.action_horizon:
+                    print(
+                        f"[WARN] --async_time_align_actions start index ({start_idx}) "
+                        f">= action_horizon ({self.action_horizon}); async execution "
+                        "will fall back to freeze actions for that chunk."
+                    )
 
         # VLA sensors (always needed for local backend; conditional for server)
         robot = self.menv.scene["robot"]
@@ -910,6 +945,8 @@ class Evaluator:
         if self.task_profile:
             print(f"  Task profile    : {self.task_profile.get('success_type', '?')}")
         print(f"  Inference mode  : {self.inference_mode}")
+        if self.inference_mode == "async":
+            print(f"  Async time align: {self.async_time_align_actions}")
         if self.use_real_latency:
             print(f"  Infer period    : measured from real inference time (ms)")
         else:
@@ -1301,7 +1338,9 @@ class Evaluator:
 
         # Store raw absolute chunks (will be converted per-step)
         self._raw_abs_chunks = actions_np
+        self._action_chunk_lengths = None
         period_ms = wall_ms if self.use_real_latency else self.infer_period_ms
+        self._last_action_align_ms = wall_ms
 
         # Return a (N, H, 8) tensor — placeholder filled per-step via _convert_abs_action
         result = torch.zeros(
@@ -1330,6 +1369,109 @@ class Evaluator:
             env_acts.append(env_act)
         return torch.tensor(np.array(env_acts), device=self.menv.device, dtype=torch.float32)
 
+    def _normalize_server_actions(self, raw_actions) -> tuple[np.ndarray, np.ndarray]:
+        """Convert server actions to padded (N, H, D) plus per-env valid lengths."""
+
+        def _expected_action_dim() -> int:
+            if self.control_mode == "joint_pos":
+                return 8
+            return int(self.env.action_space.shape[-1])
+
+        def _coerce_env_chunk(chunk) -> np.ndarray:
+            arr = np.asarray(chunk, dtype=np.float32)
+            if arr.ndim == 1:
+                if arr.size == 0:
+                    return np.zeros((0, _expected_action_dim()), dtype=np.float32)
+                arr = arr[np.newaxis, :]
+            if arr.ndim != 2:
+                raise ValueError(
+                    f"Each env action chunk must have shape (H, D), got {arr.shape}"
+                )
+            return np.ascontiguousarray(arr[: self.action_horizon], dtype=np.float32)
+
+        try:
+            actions_np = np.asarray(raw_actions, dtype=np.float32)
+        except ValueError:
+            actions_np = None
+
+        if actions_np is not None:
+            if actions_np.ndim == 2:
+                if actions_np.shape[0] == self.num_envs:
+                    actions_np = actions_np[:, np.newaxis, :]
+                elif self.num_envs == 1:
+                    actions_np = actions_np[np.newaxis, :, :]
+                else:
+                    raise ValueError(
+                        f"Server actions shape {actions_np.shape} is ambiguous for "
+                        f"num_envs={self.num_envs}; expected (N,H,D), ragged list, or (N,D)."
+                    )
+            if actions_np.ndim != 3:
+                raise ValueError(
+                    f"Server actions must have shape (N,H,D), got {actions_np.shape}"
+                )
+            if actions_np.shape[0] != self.num_envs:
+                raise ValueError(
+                    f"Server actions batch N={actions_np.shape[0]} != num_envs={self.num_envs}"
+                )
+            h_use = min(actions_np.shape[1], self.action_horizon)
+            actions_np = np.ascontiguousarray(actions_np[:, :h_use, :], dtype=np.float32)
+            lengths = np.full((self.num_envs,), h_use, dtype=np.int64)
+            return actions_np, lengths
+
+        if not isinstance(raw_actions, (list, tuple)) or len(raw_actions) != self.num_envs:
+            raise ValueError(
+                f"Ragged server actions must be a list of length num_envs={self.num_envs}"
+            )
+
+        chunks = [_coerce_env_chunk(chunk) for chunk in raw_actions]
+        dims = [chunk.shape[-1] for chunk in chunks if chunk.shape[0] > 0]
+        action_dim = dims[0] if dims else _expected_action_dim()
+        for eid, chunk in enumerate(chunks):
+            if chunk.shape[-1] != action_dim:
+                raise ValueError(
+                    f"Server actions for env {eid} have action_dim={chunk.shape[-1]}, "
+                    f"expected {action_dim}"
+                )
+
+        lengths = np.array([chunk.shape[0] for chunk in chunks], dtype=np.int64)
+        max_h = int(lengths.max()) if lengths.size else 0
+        actions_np = np.zeros((self.num_envs, max_h, action_dim), dtype=np.float32)
+        for eid, chunk in enumerate(chunks):
+            if chunk.shape[0] > 0:
+                actions_np[eid, : chunk.shape[0], :] = chunk
+        return actions_np, lengths
+
+    def _select_chunk_action(
+        self,
+        actions: torch.Tensor,
+        h: int,
+        abs_chunks: np.ndarray | None = None,
+        lengths: np.ndarray | None = None,
+    ) -> torch.Tensor:
+        """Select step h, freezing only envs whose returned chunk is exhausted."""
+        if h >= actions.shape[1]:
+            return self._build_freeze_action()
+
+        if lengths is None:
+            valid = np.ones((self.num_envs,), dtype=bool)
+        else:
+            valid = h < lengths
+        if not bool(np.any(valid)):
+            return self._build_freeze_action()
+
+        if abs_chunks is not None:
+            selected = self._convert_abs_action_from(abs_chunks, h)
+        else:
+            selected = actions[:, h, :]
+
+        if bool(np.all(valid)):
+            return selected
+
+        action = self._build_freeze_action()
+        valid_ids = torch.tensor(np.nonzero(valid)[0], device=self.menv.device, dtype=torch.long)
+        action[valid_ids] = selected[valid_ids]
+        return action
+
     def _infer(self, obs) -> tuple[torch.Tensor, float]:
         """Unified inference: routes to server or local backend.
 
@@ -1350,11 +1492,16 @@ class Evaluator:
 
         t0 = time.monotonic()
         result = self.client.predict(payload)
-        wall_ms = (time.monotonic() - t0) * 1000.0
+        fallback_wall_ms = (time.monotonic() - t0) * 1000.0
+        wall_ms = float(result.get("wall_latency_s", fallback_wall_ms / 1000.0)) * 1000.0
+        server_ms = float(result.get("server_latency_s", 0.0)) * 1000.0
+        # For chunk time alignment, prefer the policy server's model latency.
+        # It reflects when the action sequence was produced, while `period_ms`
+        # may include client transport/serialization overhead used for sim delay.
+        self._last_action_align_ms = server_ms if server_ms > 0 else wall_ms
 
-        actions_np = np.asarray(result["actions"], dtype=np.float32)
-        if actions_np.ndim == 2:
-            actions_np = actions_np[:, np.newaxis, :]
+        actions_np, action_lengths = self._normalize_server_actions(result["actions"])
+        self._action_chunk_lengths = action_lengths
 
         # joint_pos: same as local — server returns absolute joint targets + gripper;
         # env.step uses rel deltas from _convert_abs_action* (no up-front action_scale).
@@ -1367,8 +1514,7 @@ class Evaluator:
                 raise ValueError(
                     f"joint_pos expects action_dim>=8 (7 joints + gripper), got {actions_np.shape[-1]}"
                 )
-            h_use = min(actions_np.shape[1], self.action_horizon)
-            actions_np = np.ascontiguousarray(actions_np[:, :h_use, :8], dtype=np.float32)
+            actions_np = np.ascontiguousarray(actions_np[:, :, :8], dtype=np.float32)
             self._raw_abs_chunks = actions_np.copy()
             period_ms = wall_ms if self.use_real_latency else self.infer_period_ms
             max_h = actions_np.shape[1]
@@ -1379,6 +1525,7 @@ class Evaluator:
 
         # IK modes: keep env-relative semantics + optional scale (server contract unchanged)
         self._raw_abs_chunks = None
+        actions_np = np.ascontiguousarray(actions_np, dtype=np.float32)
         actions = torch.tensor(actions_np, device=self.menv.device, dtype=torch.float32)
         if self.action_scale != 1.0 and actions.shape[-1] > 1:
             actions = actions.clone()
@@ -1394,6 +1541,15 @@ class Evaluator:
     def _period_to_sim_steps(self, period_ms: float) -> int:
         """Convert an inference period in ms to number of physics sub-steps."""
         return max(0, round(period_ms / (self.sim_dt * 1000.0)))
+
+    def _elapsed_to_action_start_idx(self, period_ms: float) -> int:
+        """Map elapsed inference time to the nearest action index in a chunk."""
+        if not self.async_time_align_actions:
+            return 0
+        env_dt_ms = self.env_dt * 1000.0
+        if env_dt_ms <= 0:
+            return 0
+        return max(0, math.floor(period_ms / env_dt_ms + 0.5))
 
     def _build_freeze_action(self) -> torch.Tensor:
         """Build a freeze-arm action: target = current joint pos, keep gripper.
@@ -1465,11 +1621,9 @@ class Evaluator:
             H = acts.shape[1]
             for h in range(H):
                 self._track_phase()
-                # Absolute joint chunk (local ACT or server joint_pos): abs→rel at real q
-                if self._raw_abs_chunks is not None:
-                    action = self._convert_abs_action(h)
-                else:
-                    action = acts[:, h, :]
+                action = self._select_chunk_action(
+                    acts, h, self._raw_abs_chunks, self._action_chunk_lengths
+                )
                 # Track actions for smoothness metrics
                 for eid in range(self.num_envs):
                     self._ep_actions[eid].append(action[eid].cpu().numpy())
@@ -1482,6 +1636,10 @@ class Evaluator:
                         obs = self._refresh_obs_after_reset()
                     if h < H - 1:
                         for eid in resets:
+                            if self._action_chunk_lengths is not None:
+                                self._action_chunk_lengths[eid] = min(
+                                    int(self._action_chunk_lengths[eid]), h + 1
+                                )
                             acts[eid, h + 1 :, :] = 0.0
                             # Clear abs cache too: _convert_abs_action reads
                             # self._raw_abs_chunks directly, not `acts`, so zeroing
@@ -1514,6 +1672,7 @@ class Evaluator:
         has_advance = hasattr(self.menv, "advance_sim")
 
         prev_actions: torch.Tensor | None = None
+        prev_action_start_idx = 0
 
         while not self._done_enough():
             # ① Pause sim — capture observation and infer
@@ -1529,7 +1688,7 @@ class Evaluator:
             if full_ctrl == 0:
                 full_ctrl = 1
                 remainder = 0
-            aidx = 0
+            aidx = prev_action_start_idx if prev_actions is not None else 0
             # Track envs that reset anywhere in this cycle so we can scrub
             # `new_actions` / `_raw_abs_chunks` before promoting them to
             # `prev_actions` / `_prev_abs_chunks`. Otherwise the freshly
@@ -1541,11 +1700,12 @@ class Evaluator:
             for _ in range(full_ctrl):
                 self._track_phase()
                 if prev_actions is not None and aidx < prev_actions.shape[1]:
-                    # Local backend: convert abs→rel on-the-fly
-                    if self._prev_abs_chunks is not None:
-                        action = self._convert_abs_action_from(self._prev_abs_chunks, aidx)
-                    else:
-                        action = prev_actions[:, aidx, :]
+                    action = self._select_chunk_action(
+                        prev_actions,
+                        aidx,
+                        self._prev_abs_chunks,
+                        self._prev_action_chunk_lengths,
+                    )
                     aidx += 1
                 else:
                     action = self._build_freeze_action()
@@ -1564,6 +1724,10 @@ class Evaluator:
                     resets_this_cycle.update(resets)
                     if prev_actions is not None and aidx < prev_actions.shape[1]:
                         for eid in resets:
+                            if self._prev_action_chunk_lengths is not None:
+                                self._prev_action_chunk_lengths[eid] = min(
+                                    int(self._prev_action_chunk_lengths[eid]), aidx
+                                )
                             prev_actions[eid, aidx:, :] = 0.0
                             # Mirror in the local-backend abs cache that
                             # `_convert_abs_action_from` actually consumes.
@@ -1574,10 +1738,12 @@ class Evaluator:
 
             if remainder > 0:
                 if prev_actions is not None and aidx < prev_actions.shape[1]:
-                    if self._prev_abs_chunks is not None:
-                        action = self._convert_abs_action_from(self._prev_abs_chunks, aidx)
-                    else:
-                        action = prev_actions[:, aidx, :]
+                    action = self._select_chunk_action(
+                        prev_actions,
+                        aidx,
+                        self._prev_abs_chunks,
+                        self._prev_action_chunk_lengths,
+                    )
                 else:
                     action = self._build_freeze_action()
                 if has_advance:
@@ -1617,6 +1783,8 @@ class Evaluator:
                     new_actions[eid, :, -1] = (
                         1.0 if bool((finger_mean[eid] > 0.03).item()) else -1.0
                     )
+                    if self._action_chunk_lengths is not None:
+                        self._action_chunk_lengths[eid] = new_actions.shape[1]
                 # Absolute joint chunk: arm abs = current joint pos, gripper abs
                 # chosen so `_convert_abs_action_from`'s >0.5 threshold picks
                 # the right open/close binary command (1.0=open, 0.0=close).
@@ -1629,11 +1797,30 @@ class Evaluator:
                         self._raw_abs_chunks[eid, :, 7] = (
                             1.0 if bool((finger_mean[eid] > 0.03).item()) else 0.0
                         )
+            align_ms = self._last_action_align_ms if self.async_time_align_actions else 0.0
+            next_action_start_idx = self._elapsed_to_action_start_idx(align_ms)
+            if (
+                self.async_time_align_actions
+                and next_action_start_idx >= new_actions.shape[1]
+                and not self._warned_async_action_offset_exhausted
+            ):
+                print(
+                    f"[WARN] Async time-aligned start index ({next_action_start_idx}) "
+                    f">= chunk length ({new_actions.shape[1]}) "
+                    f"(align_ms={align_ms:.1f}, control_dt={self.env_dt * 1000.0:.1f} ms). "
+                    "This chunk has no remaining actions and will execute freeze actions."
+                )
+                self._warned_async_action_offset_exhausted = True
             prev_actions = new_actions
+            prev_action_start_idx = next_action_start_idx
             if self._raw_abs_chunks is not None:
                 self._prev_abs_chunks = self._raw_abs_chunks.copy()
             else:
                 self._prev_abs_chunks = None
+            if self._action_chunk_lengths is not None:
+                self._prev_action_chunk_lengths = self._action_chunk_lengths.copy()
+            else:
+                self._prev_action_chunk_lengths = None
 
     # ═══════════════════════════════════════════════════════ #
     #                    Entry point                          #
@@ -1681,6 +1868,7 @@ class Evaluator:
                     if self.infer_period_ms > 0 else None
                 ),
                 "use_real_latency": self.use_real_latency,
+                "async_time_align_actions": self.async_time_align_actions,
                 "action_horizon": self.action_horizon,
                 "action_scale": self.action_scale,
                 "obs_mode": self.obs_mode,
