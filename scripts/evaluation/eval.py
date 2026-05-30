@@ -228,6 +228,14 @@ g_obs.add_argument(
     help="state = flat vector; vla = images + proprioception. Default: vla",
 )
 g_obs.add_argument("--task_description", type=str, default="manipulate the object")
+g_obs.add_argument(
+    "--image_history",
+    type=int,
+    default=1,
+    help="Number of recent camera frames sent to the policy per inference "
+    "(oldest→newest). E.g. 2 sends the current frame and the previous one. "
+    "Default: 1 (current frame only). Server payload uses nested lists when >1.",
+)
 g_obs.add_argument("--cam_names", type=str, default="", help="Comma-separated; empty = auto-detect")
 g_obs.add_argument("--ee_frame", type=str, default="ee_frame")
 g_obs.add_argument("--arm_joints", type=str, default="panda_joint.*")
@@ -273,6 +281,8 @@ args_cli = parser.parse_args()
 # Validate --infer_freq and derive the internal inference period (ms).
 if args_cli.infer_freq <= 0:
     parser.error("--infer_freq must be positive")
+if args_cli.image_history <= 0:
+    parser.error("--image_history must be positive")
 args_cli.infer_period_ms = 1000.0 / args_cli.infer_freq
 
 # Validate backend requirements
@@ -627,6 +637,7 @@ class Evaluator:
         self.arm_pattern: str = args.arm_joints
         self.finger_pattern: str = args.finger_joints
         self.needs_eef: bool = self.state_fmt in ("eef_pose", "both")
+        self.image_history: int = args.image_history
 
         # Sim override
         self.ctrl_freq_override: float | None = args.ctrl_freq
@@ -669,6 +680,9 @@ class Evaluator:
         self._prev_action_chunk_lengths: np.ndarray | None = None  # previous per-env valid H
         self._last_action_align_ms: float = 0.0
         self._warned_async_action_offset_exhausted: bool = False
+        # Per-env past camera frames for multi-frame policy inputs (cam → list per env)
+        self._image_histories: dict[str, list[list[np.ndarray]]] = {}
+        self._warned_local_image_history: bool = False
 
         # Per-env episode tracking
         self._ep_return: list[float] = []
@@ -829,6 +843,9 @@ class Evaluator:
         self.finger_ids = list(robot.find_joints([self.finger_pattern])[0])
         if self.obs_mode == "vla" or self.backend == "local":
             self.cam_names = self._detect_cameras()
+            self._image_histories = {
+                cam: [[] for _ in range(self.num_envs)] for cam in self.cam_names
+            }
 
         # Per-env tracking
         self._ep_return = [0.0] * self.num_envs
@@ -961,6 +978,8 @@ class Evaluator:
         print(f"  State format    : {self.state_fmt} (orient={self.orient_rep})")
         print(f"  Action scale    : {self.action_scale}")
         print(f"  Obs mode        : {self.obs_mode}")
+        if self.obs_mode == "vla" or self.backend == "local":
+            print(f"  Image history   : {self.image_history}")
         print(f"  Num envs        : {self.num_envs}")
         print(f"  Num episodes    : {self.num_episodes}")
         print(f"  Seed            : {self.seed}")
@@ -1063,7 +1082,79 @@ class Evaluator:
         if self.backend == "local" and self._policy is not None:
             self._policy.reset()
 
-    def _build_obs(self, obs) -> dict:
+    def _capture_camera_images(self) -> dict[str, list[np.ndarray]]:
+        """Capture current RGB frames for all envs and configured cameras."""
+        images: dict[str, list[np.ndarray]] = {}
+        for cam in self.cam_names:
+            raw = self.menv.scene[cam].data.output["rgb"]
+            images[cam] = [
+                raw[i, ..., :3].cpu().numpy().astype(np.uint8)
+                for i in range(self.num_envs)
+            ]
+        return images
+
+    def _build_image_sequences(
+        self, current: dict[str, list[np.ndarray]]
+    ) -> dict[str, list[list[np.ndarray]]]:
+        """Build per-env image sequences of length ``image_history`` (oldest first)."""
+        sequences: dict[str, list[list[np.ndarray]]] = {}
+        for cam in self.cam_names:
+            env_seqs: list[list[np.ndarray]] = []
+            past_by_env = self._image_histories.get(
+                cam, [[] for _ in range(self.num_envs)]
+            )
+            for eid in range(self.num_envs):
+                past = past_by_env[eid]
+                cur = current[cam][eid]
+                # For image_history > 1, the buffer is updated whenever sim time
+                # advances, so it already represents real-time frames up to now.
+                seq = list(past) if self.image_history > 1 else [cur]
+                if not seq:
+                    seq = [cur]
+                while len(seq) < self.image_history:
+                    seq.insert(0, seq[0])
+                env_seqs.append(seq[-self.image_history :])
+            sequences[cam] = env_seqs
+        return sequences
+
+    def _commit_image_history(self, current: dict[str, list[np.ndarray]]) -> None:
+        """Append frames captured after real sim-time advances."""
+        if self.image_history <= 1:
+            return
+        for cam in self.cam_names:
+            if cam not in self._image_histories:
+                self._image_histories[cam] = [[] for _ in range(self.num_envs)]
+            for eid in range(self.num_envs):
+                hist = self._image_histories[cam][eid]
+                hist.append(current[cam][eid].copy())
+                if len(hist) > self.image_history:
+                    self._image_histories[cam][eid] = hist[-self.image_history:]
+
+    def _seed_image_history(self, env_ids: list[int] | None = None) -> None:
+        """Initialize history for new episodes with the current camera frame."""
+        if self.image_history <= 1 or not self.cam_names:
+            return
+        current = self._capture_camera_images()
+        ids = range(self.num_envs) if env_ids is None else env_ids
+        for cam in self.cam_names:
+            if cam not in self._image_histories:
+                self._image_histories[cam] = [[] for _ in range(self.num_envs)]
+            for eid in ids:
+                self._image_histories[cam][eid] = [current[cam][eid].copy()]
+
+    def _clear_image_history(self, env_ids: list[int]) -> None:
+        """Drop stored camera history for envs that just reset."""
+        if self.image_history <= 1 or not self._image_histories:
+            return
+        for cam in self._image_histories:
+            for eid in env_ids:
+                self._image_histories[cam][eid] = []
+
+    def _build_obs(
+        self,
+        obs,
+        current_frames: dict[str, list[np.ndarray]] | None = None,
+    ) -> dict:
         """Package env observation for the policy server."""
         payload: dict = {
             "num_envs": self.num_envs,
@@ -1116,12 +1207,22 @@ class Evaluator:
         payload["state_format"] = self.state_fmt
         payload["orientation_rep"] = self.orient_rep
 
-        images: dict[str, list[str]] = {}
+        if current_frames is None:
+            current_frames = self._capture_camera_images()
+        sequences = self._build_image_sequences(current_frames)
+        images: dict[str, list] = {}
         for cam in self.cam_names:
-            raw = self.menv.scene[cam].data.output["rgb"]
-            imgs = [raw[i, ..., :3].cpu().numpy().astype(np.uint8) for i in range(self.num_envs)]
-            images[cam] = encode_images_base64(imgs)
+            if self.image_history <= 1:
+                images[cam] = encode_images_base64(
+                    [seq[-1] for seq in sequences[cam]]
+                )
+            else:
+                images[cam] = [
+                    encode_images_base64(seq) for seq in sequences[cam]
+                ]
         payload["images"] = images
+        if self.image_history > 1:
+            payload["image_history"] = self.image_history
         payload["task_description"] = self.task_description
 
         return payload
@@ -1140,13 +1241,21 @@ class Evaluator:
     # ─────────── Video capture ─────────── #
 
     def _capture_frame(self) -> None:
-        """Enqueue per-env video frames for all recording cameras."""
+        """Record camera frames after sim time advances and enqueue videos."""
+        current_frames = None
+        if self.image_history > 1 and self.cam_names:
+            current_frames = self._capture_camera_images()
+            self._commit_image_history(current_frames)
+
         if not self._video_writers:
             return
         for cam_name, writer in self._video_writers.items():
-            rgb = self.menv.scene[cam_name].data.output["rgb"]
             for eid in range(self.num_envs):
-                frame = rgb[eid, ..., :3].cpu().numpy().astype(np.uint8)
+                if current_frames is not None and cam_name in current_frames:
+                    frame = current_frames[cam_name][eid]
+                else:
+                    rgb = self.menv.scene[cam_name].data.output["rgb"]
+                    frame = rgb[eid, ..., :3].cpu().numpy().astype(np.uint8)
                 writer.put_frame(eid, frame)
 
     def _process_dones(
@@ -1261,6 +1370,7 @@ class Evaluator:
         if reset_ids:
             if self.client is not None:
                 self.client.notify_reset(reset_ids)
+            self._clear_image_history(reset_ids)
             # Local backend: episode-boundary policy state reset. Note that
             # ACT's temporal ensembler buffer is GLOBAL (not per-env), so any
             # episode boundary on any env invalidates the buffer for all
@@ -1277,19 +1387,25 @@ class Evaluator:
 
     # ─────────── Common inference call ─────────── #
 
-    def _build_local_obs(self, env_id: int = 0) -> dict:
+    def _build_local_obs(
+        self,
+        env_id: int = 0,
+        current_frames: dict[str, list[np.ndarray]] | None = None,
+    ) -> dict:
         """Build observation dict for local ACT model (single env)."""
+        if self.image_history > 1 and not self._warned_local_image_history:
+            print(
+                "[WARN] --image_history > 1 is supported for server backend only; "
+                "local ACT backend uses the latest frame."
+            )
+            self._warned_local_image_history = True
+
         robot = self.menv.scene["robot"]
-        fixed_rgb = (
-            self.menv.scene["fixed_cam"]
-            .data.output["rgb"][env_id][..., :3]
-            .cpu().numpy().astype(np.uint8)
-        )
-        wrist_rgb = (
-            self.menv.scene["wrist_cam"]
-            .data.output["rgb"][env_id][..., :3]
-            .cpu().numpy().astype(np.uint8)
-        )
+        if current_frames is None:
+            current_frames = self._capture_camera_images()
+        sequences = self._build_image_sequences(current_frames)
+        fixed_rgb = sequences["fixed_cam"][env_id][-1]
+        wrist_rgb = sequences["wrist_cam"][env_id][-1]
         joint_pos = robot.data.joint_pos[env_id, self.arm_ids].cpu().numpy()
         finger_pos = robot.data.joint_pos[env_id, self.finger_ids].mean().item()
         gripper_state = np.array([1.0 if finger_pos > 0.03 else 0.0], dtype=np.float32)
@@ -1318,8 +1434,9 @@ class Evaluator:
         """
         all_chunks = []
         t0 = time.monotonic()
+        current_frames = self._capture_camera_images()
         for eid in range(self.num_envs):
-            obs_dict = self._build_local_obs(eid)
+            obs_dict = self._build_local_obs(eid, current_frames=current_frames)
             obs = self._preprocessor(obs_dict)
             with torch.no_grad():
                 raw_chunk = self._policy.predict_action_chunk(obs)
@@ -1488,7 +1605,10 @@ class Evaluator:
             return self._local_infer()
 
         # Server backend
-        payload = self._build_obs(obs)
+        current_frames = None
+        if self.obs_mode == "vla":
+            current_frames = self._capture_camera_images()
+        payload = self._build_obs(obs, current_frames=current_frames)
 
         t0 = time.monotonic()
         result = self.client.predict(payload)
@@ -1582,6 +1702,7 @@ class Evaluator:
             for eid in range(self.num_envs):
                 for writer in self._video_writers.values():
                     writer.start_episode(eid)
+        self._seed_image_history()
         dec = self.decimation
         has_advance = hasattr(self.menv, "advance_sim")
 
@@ -1600,7 +1721,12 @@ class Evaluator:
                 self._track_phase()
                 obs, rew, term, trunc, _info = self.env.step(freeze)
                 self._capture_frame()
-                self._process_dones(rew, term, trunc)
+                resets = self._process_dones(rew, term, trunc)
+                if resets:
+                    if self.task_profile:
+                        self._apply_post_reset_task_overrides()
+                        obs = self._refresh_obs_after_reset()
+                    self._seed_image_history(resets)
                 if self._done_enough():
                     return
 
@@ -1613,7 +1739,12 @@ class Evaluator:
                     self._track_phase()
                     obs, rew, term, trunc, _info = self.env.step(freeze)
                     self._capture_frame()
-                    self._process_dones(rew, term, trunc)
+                    resets = self._process_dones(rew, term, trunc)
+                    if resets:
+                        if self.task_profile:
+                            self._apply_post_reset_task_overrides()
+                            obs = self._refresh_obs_after_reset()
+                        self._seed_image_history(resets)
                     if self._done_enough():
                         return
 
@@ -1634,6 +1765,7 @@ class Evaluator:
                     if self.task_profile:
                         self._apply_post_reset_task_overrides()
                         obs = self._refresh_obs_after_reset()
+                    self._seed_image_history(resets)
                     if h < H - 1:
                         for eid in resets:
                             if self._action_chunk_lengths is not None:
@@ -1668,6 +1800,7 @@ class Evaluator:
             for eid in range(self.num_envs):
                 for writer in self._video_writers.values():
                     writer.start_episode(eid)
+        self._seed_image_history()
         dec = self.decimation
         has_advance = hasattr(self.menv, "advance_sim")
 
@@ -1721,6 +1854,7 @@ class Evaluator:
                     if self.task_profile:
                         self._apply_post_reset_task_overrides()
                         obs = self._refresh_obs_after_reset()
+                    self._seed_image_history(resets)
                     resets_this_cycle.update(resets)
                     if prev_actions is not None and aidx < prev_actions.shape[1]:
                         for eid in resets:
@@ -1759,6 +1893,7 @@ class Evaluator:
                         if self.task_profile:
                             self._apply_post_reset_task_overrides()
                             obs = self._refresh_obs_after_reset()
+                        self._seed_image_history(resets)
                         resets_this_cycle.update(resets)
                     if self._done_enough():
                         return
@@ -1872,6 +2007,7 @@ class Evaluator:
                 "action_horizon": self.action_horizon,
                 "action_scale": self.action_scale,
                 "obs_mode": self.obs_mode,
+                "image_history": self.image_history,
                 "num_envs": self.num_envs,
                 "num_episodes": self.num_episodes,
                 "seed": self.seed,
