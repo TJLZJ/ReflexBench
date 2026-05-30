@@ -236,6 +236,14 @@ g_obs.add_argument(
     "(oldest→newest). E.g. 2 sends the current frame and the previous one. "
     "Default: 1 (current frame only). Server payload uses nested lists when >1.",
 )
+g_obs.add_argument(
+    "--image_history_stride",
+    type=int,
+    default=1,
+    help="Real-time frame interval for --image_history. "
+    "1 = consecutive frames (t-1,t), 2 = skip one frame (t-2,t). "
+    "History is sampled from frames recorded as sim/control time advances, not from inference calls.",
+)
 g_obs.add_argument("--cam_names", type=str, default="", help="Comma-separated; empty = auto-detect")
 g_obs.add_argument("--ee_frame", type=str, default="ee_frame")
 g_obs.add_argument("--arm_joints", type=str, default="panda_joint.*")
@@ -283,6 +291,8 @@ if args_cli.infer_freq <= 0:
     parser.error("--infer_freq must be positive")
 if args_cli.image_history <= 0:
     parser.error("--image_history must be positive")
+if args_cli.image_history_stride <= 0:
+    parser.error("--image_history_stride must be positive")
 args_cli.infer_period_ms = 1000.0 / args_cli.infer_freq
 
 # Validate backend requirements
@@ -638,6 +648,7 @@ class Evaluator:
         self.finger_pattern: str = args.finger_joints
         self.needs_eef: bool = self.state_fmt in ("eef_pose", "both")
         self.image_history: int = args.image_history
+        self.image_history_stride: int = args.image_history_stride
 
         # Sim override
         self.ctrl_freq_override: float | None = args.ctrl_freq
@@ -980,6 +991,7 @@ class Evaluator:
         print(f"  Obs mode        : {self.obs_mode}")
         if self.obs_mode == "vla" or self.backend == "local":
             print(f"  Image history   : {self.image_history}")
+            print(f"  Image hist stride: {self.image_history_stride}")
         print(f"  Num envs        : {self.num_envs}")
         print(f"  Num episodes    : {self.num_episodes}")
         print(f"  Seed            : {self.seed}")
@@ -1111,9 +1123,13 @@ class Evaluator:
                 seq = list(past) if self.image_history > 1 else [cur]
                 if not seq:
                     seq = [cur]
-                while len(seq) < self.image_history:
-                    seq.insert(0, seq[0])
-                env_seqs.append(seq[-self.image_history :])
+                selected = [
+                    seq[-1 - i * self.image_history_stride]
+                    if len(seq) > i * self.image_history_stride
+                    else seq[0]
+                    for i in range(self.image_history - 1, -1, -1)
+                ]
+                env_seqs.append(selected)
             sequences[cam] = env_seqs
         return sequences
 
@@ -1121,14 +1137,15 @@ class Evaluator:
         """Append frames captured after real sim-time advances."""
         if self.image_history <= 1:
             return
+        max_frames = (self.image_history - 1) * self.image_history_stride + 1
         for cam in self.cam_names:
             if cam not in self._image_histories:
                 self._image_histories[cam] = [[] for _ in range(self.num_envs)]
             for eid in range(self.num_envs):
                 hist = self._image_histories[cam][eid]
                 hist.append(current[cam][eid].copy())
-                if len(hist) > self.image_history:
-                    self._image_histories[cam][eid] = hist[-self.image_history:]
+                if len(hist) > max_frames:
+                    self._image_histories[cam][eid] = hist[-max_frames:]
 
     def _seed_image_history(self, env_ids: list[int] | None = None) -> None:
         """Initialize history for new episodes with the current camera frame."""
@@ -1223,6 +1240,7 @@ class Evaluator:
         payload["images"] = images
         if self.image_history > 1:
             payload["image_history"] = self.image_history
+            payload["image_history_stride"] = self.image_history_stride
         payload["task_description"] = self.task_description
 
         return payload
@@ -2008,6 +2026,7 @@ class Evaluator:
                 "action_scale": self.action_scale,
                 "obs_mode": self.obs_mode,
                 "image_history": self.image_history,
+                "image_history_stride": self.image_history_stride,
                 "num_envs": self.num_envs,
                 "num_episodes": self.num_episodes,
                 "seed": self.seed,
