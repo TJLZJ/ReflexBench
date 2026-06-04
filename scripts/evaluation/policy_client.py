@@ -105,6 +105,11 @@ class PolicyClient:
         wall = time.monotonic() - t0
         resp.raise_for_status()
         data = resp.json()
+        if "error" in data:
+            raise RuntimeError(f"Policy server returned error: {data['error']}")
+        if "actions" not in data:
+            keys = ", ".join(sorted(data.keys()))
+            raise RuntimeError(f"Policy server response missing 'actions' (keys: {keys})")
         return {
             "actions": data["actions"],
             "wall_latency_s": wall,

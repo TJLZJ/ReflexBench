@@ -43,6 +43,18 @@ def resolve_state_format(args: argparse.Namespace) -> str:
     return "joint" if args.control == "joint_pos" else "eef_pose"
 
 
+def resolve_image_history(args: argparse.Namespace, info: dict[str, Any] | None = None) -> int:
+    """Use the server's temporal-frame requirement unless explicitly overridden."""
+    if args.image_history > 0:
+        return args.image_history
+    if info:
+        for key in ("num_temporal_frames", "image_history"):
+            value = info.get(key)
+            if value is not None:
+                return max(1, int(value))
+    return 1
+
+
 def percentile(values: list[float], pct: float) -> float:
     """Return the nearest-rank percentile for a non-empty list."""
     if not values:
@@ -66,11 +78,35 @@ def build_state_payload(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def build_vla_payload(args: argparse.Namespace) -> dict[str, Any]:
+def build_vla_payload(args: argparse.Namespace, info: dict[str, Any] | None = None) -> dict[str, Any]:
     state_fmt = resolve_state_format(args)
+    image_history = resolve_image_history(args, info)
     image = np.zeros((args.image_height, args.image_width, 3), dtype=np.uint8)
-    encoded = encode_images_base64([image] * args.num_envs, quality=args.jpeg_quality)
+    if image_history <= 1:
+        encoded_images: list[Any] = encode_images_base64(
+            [image] * args.num_envs, quality=args.jpeg_quality
+        )
+    else:
+        encoded_frame = encode_images_base64([image], quality=args.jpeg_quality)[0]
+        encoded_images = [
+            [encoded_frame for _ in range(image_history)] for _ in range(args.num_envs)
+        ]
     cam_names = [c.strip() for c in args.cam_names.split(",") if c.strip()]
+
+    payload: dict[str, Any] = {
+        "type": "vla",
+        "num_envs": args.num_envs,
+        "control_mode": args.control,
+        "action_format": args.action_format,
+        "state_format": state_fmt,
+        "orientation_rep": args.orientation_rep,
+        "images": {cam: list(encoded_images) for cam in cam_names},
+        "task_description": args.task_description,
+        "step_ids": [0] * args.num_envs,
+    }
+    if image_history > 1:
+        payload["image_history"] = image_history
+        payload["image_history_stride"] = args.image_history_stride
 
     proprio: dict[str, Any] = {
         "gripper_state": np.ones((args.num_envs, 1), dtype=np.float32).tolist(),
@@ -87,21 +123,11 @@ def build_vla_payload(args: argparse.Namespace) -> dict[str, Any]:
             eef_orient[:, 0] = 1.0
         proprio["eef_orient"] = eef_orient.tolist()
 
-    return {
-        "type": "vla",
-        "num_envs": args.num_envs,
-        "control_mode": args.control,
-        "action_format": args.action_format,
-        "state_format": state_fmt,
-        "orientation_rep": args.orientation_rep,
-        "proprioception": proprio,
-        "images": {cam: list(encoded) for cam in cam_names},
-        "task_description": args.task_description,
-        "step_ids": [0] * args.num_envs,
-    }
+    payload["proprioception"] = proprio
+    return payload
 
 
-def load_payload(args: argparse.Namespace) -> dict[str, Any]:
+def load_payload(args: argparse.Namespace, info: dict[str, Any] | None = None) -> dict[str, Any]:
     if args.payload_json:
         with open(args.payload_json, "r", encoding="utf-8") as f:
             payload = json.load(f)
@@ -111,7 +137,7 @@ def load_payload(args: argparse.Namespace) -> dict[str, Any]:
 
     if args.obs_mode == "state":
         return build_state_payload(args)
-    return build_vla_payload(args)
+    return build_vla_payload(args, info)
 
 
 def set_step_ids(payload: dict[str, Any], step_id: int) -> None:
@@ -176,6 +202,13 @@ def parse_args() -> argparse.Namespace:
     obs.add_argument("--image_width", type=int, default=320)
     obs.add_argument("--image_height", type=int, default=240)
     obs.add_argument("--jpeg_quality", type=int, default=90)
+    obs.add_argument(
+        "--image_history",
+        type=int,
+        default=0,
+        help="Number of temporal frames per camera; 0 auto-detects from /info.",
+    )
+    obs.add_argument("--image_history_stride", type=int, default=1)
     obs.add_argument("--task_description", type=str, default="manipulate the object")
 
     rep = parser.add_argument_group("Representation")
@@ -197,20 +230,25 @@ def parse_args() -> argparse.Namespace:
         parser.error("--warmup must be non-negative")
     if args.num_envs <= 0:
         parser.error("--num_envs must be positive")
+    if args.image_history < 0:
+        parser.error("--image_history must be >= 0")
+    if args.image_history_stride <= 0:
+        parser.error("--image_history_stride must be positive")
     return args
 
 
 def main() -> None:
     args = parse_args()
-    payload = load_payload(args)
     client = PolicyClient(args.server_url, timeout=args.timeout)
 
     try:
         info = client.get_info()
+        payload = load_payload(args, info)
         print(f"[INFO] Server: {args.server_url}")
         print(f"[INFO] Model info: {json.dumps(info, ensure_ascii=False)}")
         if not args.payload_json and args.obs_mode == "vla":
             print(f"[INFO] Synthetic VLA proprio state_format (resolved): {resolve_state_format(args)!r}")
+            print(f"[INFO] Synthetic VLA image_history (resolved): {resolve_image_history(args, info)}")
 
         total_calls = args.warmup + args.iterations
         wall_ms: list[float] = []
