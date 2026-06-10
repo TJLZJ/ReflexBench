@@ -26,6 +26,10 @@ class WhackAMoleEnv(ManagerBasedRLEnv):
             if not hasattr(self, "_terminal_task_phase"):
                 self._terminal_task_phase = torch.full_like(self.task_phase, -1)
             self._terminal_task_phase[env_ids] = self.task_phase[env_ids]
+        if hasattr(self, "valid_hits"):
+            if not hasattr(self, "_terminal_valid_hits"):
+                self._terminal_valid_hits = torch.full_like(self.valid_hits, -1)
+            self._terminal_valid_hits[env_ids] = self.valid_hits[env_ids]
         super()._reset_idx(env_ids)
 
     def enable_substep_recording(self, cam_name: str) -> None:
@@ -77,7 +81,9 @@ class WhackAMoleEnv(ManagerBasedRLEnv):
         self.reset_time_outs = self.termination_manager.time_outs
         self.reward_buf = self.reward_manager.compute(dt=self.step_dt)
 
-        if hasattr(self, "task_phase"):
+        if hasattr(self, "valid_hits"):
+            self._last_step_task_completed = self.valid_hits > 0
+        elif hasattr(self, "task_phase"):
             self._last_step_task_completed = self.task_phase == 4
         else:
             self._last_step_task_completed = torch.zeros(

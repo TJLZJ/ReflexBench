@@ -70,7 +70,7 @@ TASK_PROFILES: dict[str, dict] = {
         "popup_duration_s": 2.0,
         "popup_gap_s": 0.3,
         "popup_initial_delay_s": 0.0,
-        "eval_episode_length_s": 20.0,
+        "eval_episode_length_s": 3.0,
         "phase_names": {
             0: "等待弹出", 1: "移动", 2: "击打", 3: "返回", 4: "完成",
         },

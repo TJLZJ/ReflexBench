@@ -196,8 +196,15 @@ def finalize_completed_episode(collector: VLADataCollector, eid: int, hf: h5py.F
     """
     Handle the end of an episode: success determination, balanced binning, and saving.
     """
-    # 1. Determine success: terminal_phase == 4 means object in box for PickPlace tasks
-    success = (terminal_phase == 4)
+    # 1. Determine success. WhackAMole's phase 4 only means the popup window ended;
+    # success requires at least one registered hit.
+    if "whackamole" in collector.task.lower() or "whack_a_mole" in collector.task.lower():
+        terminal_hits = -1
+        if hasattr(collector.menv, "_terminal_valid_hits"):
+            terminal_hits = int(collector.menv._terminal_valid_hits[eid].item())
+        success = terminal_hits > 0
+    else:
+        success = (terminal_phase == 4)
 
     # 2. Balanced binning logic
     save_this = True

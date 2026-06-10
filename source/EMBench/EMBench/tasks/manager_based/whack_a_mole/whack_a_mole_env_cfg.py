@@ -179,12 +179,12 @@ class WhackAMoleEnvCfg(ManagerBasedRLEnvCfg):
     events: EventCfg = EventCfg()
     curriculum: CurriculumCfg = CurriculumCfg()
 
-    episode_length_s = 12.0
+    episode_length_s = 3.0
 
     def __post_init__(self) -> None:
         self.sim.dt = 1.0 / self.sim_freq
         self.decimation = max(1, round(self.sim_freq / self.robot_control_freq))
-        self.episode_length_s = 12.0
+        self.episode_length_s = 3.0
 
         self.sim.render_interval = self.decimation
 

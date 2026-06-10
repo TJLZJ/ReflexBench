@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 # ── Constants ────────────────────────────────────────────────────────────────
 
 NUM_MOLES = 5
-NUM_WINDOWS = 8
+NUM_WINDOWS = 1
 MOLE_NAMES = ["mole_0", "mole_1", "mole_2", "mole_3", "mole_4"]
 
 # Mole XY positions relative to env origin (梅花形/quincunx layout)
@@ -43,6 +43,7 @@ PRESS_XY_THRESHOLD = 0.035   # EE within 3.5 cm of mole centre (XY)
 PRESS_Z_MAX = BOARD_SURFACE_Z + 0.045
 PRESS_Z_MIN = BOARD_SURFACE_Z - 0.010
 PRESS_DWELL_STEPS = 2        # 2 control steps ≈ 80 ms at 25 Hz
+POST_HIT_COMPLETE_STEPS = 3  # keep a few frames after a valid hit before ending
 
 GRIPPER_CLOSED_WIDTH_THRESHOLD = 0.03
 MOLE_IDLE_COLOR = (0.95, 0.85, 0.20)
@@ -182,6 +183,7 @@ def _ensure_whack_a_mole_buffers(env: ManagerBasedEnv) -> None:
     # Press detection
     env.press_dwell_counter = torch.zeros(N, dtype=torch.int32, device=D)
     env.window_hit_registered = torch.zeros(N, dtype=torch.bool, device=D)
+    env.post_hit_complete_counter = torch.zeros(N, dtype=torch.int32, device=D)
 
     # Mole visual state (z-height per mole)
     env.mole_heights = torch.full((N, NUM_MOLES), MOLE_DOWN_Z, dtype=torch.float32, device=D)
@@ -230,6 +232,7 @@ def reset_task_phase(
     env.success_rate[env_ids] = 0.0
     env.press_dwell_counter[env_ids] = 0
     env.window_hit_registered[env_ids] = False
+    env.post_hit_complete_counter[env_ids] = 0
     env.mole_heights[env_ids] = MOLE_DOWN_Z
 
     # ── store fixed mole XY reference positions ──
@@ -243,8 +246,8 @@ def reset_task_phase(
         0, NUM_MOLES, (N, NUM_WINDOWS), device=D, dtype=torch.int32,
     )
 
-    # Window durations: fixed 1.0 s
-    durations = torch.full((N, NUM_WINDOWS), 1.0, device=D)
+    # Window durations: fixed 2.0 s
+    durations = torch.full((N, NUM_WINDOWS), 2.0, device=D)
     env.popup_durations[env_ids] = durations
 
     # Gaps between consecutive windows: fixed 0.3 s
@@ -392,7 +395,14 @@ def check_popup_schedule(
     # ── Press detection for active windows ───────────────────────────────
     is_active = env.window_active[still_running]
     if is_active.any():
-        _detect_press(env, still_running[is_active])
+        active_envs = still_running[is_active]
+        _advance_post_hit_completion(env, active_envs)
+
+        detect_envs = active_envs[
+            env.window_active[active_envs] & (~env.window_hit_registered[active_envs])
+        ]
+        if len(detect_envs) > 0:
+            _detect_press(env, detect_envs)
 
     # ── Window expiration ────────────────────────────────────────────────
     should_expire = env.window_active[still_running] & (timer >= end_t)
@@ -401,6 +411,40 @@ def check_popup_schedule(
 
 
 # ── Internal helpers ─────────────────────────────────────────────────────────
+
+def _advance_post_hit_completion(env: ManagerBasedEnv, env_ids: torch.Tensor) -> None:
+    """Finish a single-button episode a few control steps after a valid hit."""
+    if len(env_ids) == 0 or not hasattr(env, "post_hit_complete_counter"):
+        return
+
+    pending = env.window_hit_registered[env_ids] & (env.post_hit_complete_counter[env_ids] > 0)
+    if not pending.any():
+        return
+
+    pending_ids = env_ids[pending]
+    env.post_hit_complete_counter[pending_ids] -= 1
+    complete = env.post_hit_complete_counter[pending_ids] <= 0
+    if not complete.any():
+        return
+
+    done_ids = pending_ids[complete]
+    active_mid = env.active_mole_id[done_ids].long()
+    valid_moles = active_mid >= 0
+    if valid_moles.any():
+        vm_ids = done_ids[valid_moles]
+        vm_moles = active_mid[valid_moles]
+        env.mole_heights[vm_ids, vm_moles] = MOLE_DOWN_Z
+        _set_mole_visual_state(env, vm_ids, vm_moles, is_active=False)
+
+    env.task_phase[done_ids] = 4
+    env.window_active[done_ids] = False
+    env.active_mole_id[done_ids] = -1
+    env.current_window_idx[done_ids] = NUM_WINDOWS
+    env.press_dwell_counter[done_ids] = 0
+    env.success_rate[done_ids] = (
+        env.valid_hits[done_ids].float() / env.total_popups[done_ids].float().clamp(min=1)
+    )
+
 
 def _detect_press(env: ManagerBasedEnv, env_ids: torch.Tensor) -> None:
     """Geometric press detection: check if EE is over the active mole and held."""
@@ -465,6 +509,7 @@ def _detect_press(env: ManagerBasedEnv, env_ids: torch.Tensor) -> None:
         hit_ids = env_ids[hit_mask]
         env.valid_hits[hit_ids] += 1
         env.window_hit_registered[hit_ids] = True
+        env.post_hit_complete_counter[hit_ids] = POST_HIT_COMPLETE_STEPS
         # Retract the mole immediately on hit
         hit_moles = env.active_mole_id[hit_ids].long()
         env.mole_heights[hit_ids, hit_moles] = MOLE_DOWN_Z
@@ -529,3 +574,4 @@ def _handle_window_expiry(env: ManagerBasedEnv, env_ids: torch.Tensor) -> None:
     env.current_window_idx[env_ids] += 1
     env.press_dwell_counter[env_ids] = 0
     env.window_hit_registered[env_ids] = False
+    env.post_hit_complete_counter[env_ids] = 0

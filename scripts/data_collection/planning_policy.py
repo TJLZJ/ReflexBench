@@ -1215,7 +1215,7 @@ class WhackAMolePlanningPolicy(CuRoboPlanningPolicy):
         if not self.env.window_active[eid]:
             return 0
         win_idx = int(self.env.current_window_idx[eid].item())
-        if win_idx >= 8:
+        if win_idx >= self.env.popup_start_times.shape[1]:
             return 0
         start_t = self.env.popup_start_times[eid, win_idx].item()
         dur = self.env.popup_durations[eid, win_idx].item()
