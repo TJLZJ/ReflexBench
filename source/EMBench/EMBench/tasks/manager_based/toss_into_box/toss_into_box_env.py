@@ -3,16 +3,11 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Toss-into-box task environment.
+"""Toss-into-box task environment (ball pre-grasped in gripper).
 
-Phase 0: Approach object on table
-Phase 1: Grasp and lift
-Phase 2: Pre-swing alignment (move to release preparation pose)
-Phase 3: Swing / release (open gripper to toss)
-Phase 4: Done (object in box, success)
-
-This environment is scripted-policy-first: no RL reward shaping is required
-for v1.  The planning policy drives all five phases.
+Phase 0: Hold / pre-release (ball in gripper, robot swinging)
+Phase 1: Released (gripper opened or ball drifted from EE)
+Phase 2: Done (object in box, success)
 """
 
 from __future__ import annotations
@@ -28,14 +23,13 @@ from isaaclab.envs import ManagerBasedRLEnv
 class TossIntoBoxEnv(ManagerBasedRLEnv):
     """Toss-into-box environment.
 
-    Key behaviour differences from the base class:
+    Adds two features on top of the base ManagerBasedRLEnv:
 
-    1. **Sub-step camera frames** are buffered so that external consumers
-       (e.g. eval.py video recording) can access all frames rendered
-       during a single ``step()`` call, not just the last one.
-    2. Interval events default to **once per control step** (matching the
-       base class).  Set ``interval_events_per_substep = True`` to run
-       them every physics sub-step instead.
+    1. **Sub-step camera frames** are buffered so external consumers (e.g.
+       data-collection / video recording) can access every rendered frame in
+       a control step, not just the last one.
+    2. **advance_sim()** lets callers push the simulation forward by an
+       arbitrary number of physics sub-steps (useful for latency studies).
     """
 
     def __init__(self, cfg, render_mode=None, **kwargs):
@@ -45,15 +39,10 @@ class TossIntoBoxEnv(ManagerBasedRLEnv):
         self.interval_events_per_substep: bool = False
 
     # ------------------------------------------------------------------ #
-    #  Reset override: capture terminal task_phase before reset           #
+    #  Reset override: capture terminal task_phase before reset clears it #
     # ------------------------------------------------------------------ #
 
     def _reset_idx(self, env_ids: Sequence[int]) -> None:
-        """Capture the true task_phase at termination before reset clears it.
-
-        Data collection scripts read ``_terminal_task_phase`` to determine
-        whether an episode was successful.
-        """
         if hasattr(self, "task_phase"):
             if not hasattr(self, "_terminal_task_phase"):
                 self._terminal_task_phase = torch.full_like(self.task_phase, -1)
@@ -75,10 +64,8 @@ class TossIntoBoxEnv(ManagerBasedRLEnv):
     def step(
         self, action: torch.Tensor
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, dict]:
-        # Expose final action for data collection recording
         self._last_action_for_recording = action.clone()
 
-        # ---- process action (once per control step) ----
         self.action_manager.process_action(action.to(self.device))
         self.recorder_manager.record_pre_step()
 
@@ -88,7 +75,6 @@ class TossIntoBoxEnv(ManagerBasedRLEnv):
 
         self._substep_frames.clear()
 
-        # ---- physics loop (decimation sub-steps) ----
         for _ in range(self.cfg.decimation):
             self._sim_step_counter += 1
             self.action_manager.apply_action()
@@ -105,17 +91,14 @@ class TossIntoBoxEnv(ManagerBasedRLEnv):
 
             self.scene.update(dt=self.physics_dt)
 
-            # Buffer camera frame at simulation render rate
             if did_render and record_video:
                 cam = self.scene[self._substep_video_cam]
                 rgb = cam.data.output["rgb"][..., :3].cpu().numpy().astype(np.uint8)
                 self._substep_frames.append(rgb)
 
-            # Optional: run interval events every sub-step (for latency eval)
             if has_interval_events and self.interval_events_per_substep:
                 self.event_manager.apply(mode="interval", dt=self.physics_dt)
 
-        # ---- post-step bookkeeping (mirrors base class order) ----
         self.episode_length_buf += 1
         self.common_step_counter += 1
 
@@ -141,7 +124,6 @@ class TossIntoBoxEnv(ManagerBasedRLEnv):
 
         self.command_manager.compute(dt=self.step_dt)
 
-        # ---- interval events: after reset, before obs (matching base class) ----
         if has_interval_events and not self.interval_events_per_substep:
             self.event_manager.apply(mode="interval", dt=self.step_dt)
 
@@ -154,12 +136,7 @@ class TossIntoBoxEnv(ManagerBasedRLEnv):
     # ------------------------------------------------------------------ #
 
     def advance_sim(self, n_sim_steps: int, action: torch.Tensor) -> None:
-        """Advance physics by exactly *n_sim_steps* sub-steps.
-
-        Used when the caller needs to push the simulation forward by a
-        duration that does not align with a full control step (e.g. a
-        latency period shorter than ``1 / robot_control_freq``).
-        """
+        """Advance physics by exactly *n_sim_steps* sub-steps."""
         if n_sim_steps <= 0:
             return
 

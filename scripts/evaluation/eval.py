@@ -356,8 +356,8 @@ from task_profiles import (  # noqa: E402
 
 # Resolve --task <-> --task_profile (bidirectional auto-derivation).
 # Users may pass either; the other is filled in automatically. If both are given,
-# they are kept as-is (supports variant overrides such as --task ...-IK-Abs-v0
-# together with a DataCollection-v0-bound profile).
+# exact registered task/profile mismatches are rejected while variant overrides
+# such as --task ...-IK-Abs-v0 with a DataCollection-v0-bound profile remain valid.
 _GYM_ID_TO_PROFILE = {cfg["gym_id"]: key for key, cfg in TASK_PROFILES.items()}
 
 if args_cli.task is None and args_cli.task_profile is None:
@@ -383,6 +383,18 @@ elif args_cli.task_profile is None:
             f"running without task_profile (success checks, phase names and "
             f"task-specific overrides will be skipped). Pass --task_profile "
             f"explicitly to enable them."
+        )
+else:
+    if args_cli.task_profile not in TASK_PROFILES:
+        parser.error(
+            f"Unknown --task_profile '{args_cli.task_profile}'. "
+            f"Available: {list(TASK_PROFILES.keys())}"
+        )
+    exact_profile = _GYM_ID_TO_PROFILE.get(args_cli.task)
+    if exact_profile is not None and exact_profile != args_cli.task_profile:
+        parser.error(
+            f"--task {args_cli.task} maps to --task_profile '{exact_profile}', "
+            f"but got '{args_cli.task_profile}'."
         )
 
 # Control mode → action format (same as collect_vla_data.py for eval/collect consistency)

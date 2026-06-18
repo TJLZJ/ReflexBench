@@ -41,7 +41,7 @@ _ORANGE_INTERCEPTION = (
 )
 _ROTATING_DISC_INSERTION = "insert the peg into the hole on the rotating disc"
 _PAN_FLIPPING = "flip the object in the pan"
-_TOSS_INTO_BOX = "toss the object into the box"
+_TOSS_INTO_BOX = "toss the ball into the bin"
 
 TASK_PROMPTS: dict[str, str] = {
     # slug as produced by `_task_slug(gym_id)`:

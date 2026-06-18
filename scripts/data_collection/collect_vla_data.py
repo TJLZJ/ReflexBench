@@ -204,7 +204,7 @@ def finalize_completed_episode(collector: VLADataCollector, eid: int, hf: h5py.F
             terminal_hits = int(collector.menv._terminal_valid_hits[eid].item())
         success = terminal_hits > 0
     else:
-        success = (terminal_phase == 4)
+        success = terminal_phase == collector.success_terminal_phase
 
     # 2. Balanced binning logic
     save_this = True
@@ -349,6 +349,10 @@ class VLADataCollector:
         self.rot_sensitivity: float = args.rot_sensitivity
         # Balanced binning
         task_name = self.task.lower()
+        if "tossintobox" in task_name or "toss_into_box" in task_name:
+            self.success_terminal_phase = 2
+        else:
+            self.success_terminal_phase = 4
         use_balanced_binning = (
             ("pickplace" in task_name or "pick_place" in task_name)
             and "conveyor" in task_name
@@ -1037,7 +1041,7 @@ class VLADataCollector:
                     self.attempts += 1
                     self._episode_index = self.attempts
 
-                    # Success = terminal task_phase == 4 (object in box)
+                    # Success phase can be task-specific (TossIntoBox completes at phase 2).
                     terminal_phase = -1
                     if hasattr(self.menv, "_terminal_task_phase"):
                         terminal_phase = self.menv._terminal_task_phase[eid].item()

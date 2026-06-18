@@ -35,7 +35,7 @@ TASK_PROFILES: dict[str, dict] = {
         "short_circuit_success": True,
         "success_type": "object_in_box",
         "phase_names": {
-            0: "接近", 1: "提升", 2: "运送", 3: "释放", 4: "回位", 5: "完成",
+            0: "approach", 1: "lift", 2: "transport", 3: "release", 4: "return", 5: "done",
         },
         "box_x_range": (-0.2, 0.2),
         "box_y_range": (-0.6, -0.3),
@@ -48,7 +48,7 @@ TASK_PROFILES: dict[str, dict] = {
         "short_circuit_success": True,
         "success_type": "task_phase_4",
         "phase_names": {
-            0: "等待", 1: "发射", 2: "预测", 3: "就位", 4: "接住",
+            0: "wait", 1: "launch", 2: "predict", 3: "position", 4: "catch",
         },
     },
     "orange_interception": {
@@ -58,7 +58,7 @@ TASK_PROFILES: dict[str, dict] = {
         "short_circuit_success": True,
         "success_type": "task_phase_4",
         "phase_names": {
-            0: "等待", 1: "滚动", 2: "预测", 3: "就位", 4: "接住",
+            0: "wait", 1: "roll", 2: "predict", 3: "position", 4: "catch",
         },
     },
     "whack_a_mole": {
@@ -72,7 +72,17 @@ TASK_PROFILES: dict[str, dict] = {
         "popup_initial_delay_s": 0.0,
         "eval_episode_length_s": 3.0,
         "phase_names": {
-            0: "等待弹出", 1: "移动", 2: "击打", 3: "返回", 4: "完成",
+            0: "wait popup", 1: "move", 2: "strike", 3: "return", 4: "done",
+        },
+    },
+    "toss_into_box": {
+        "gym_id": "TossIntoBox-Franka-DataCollection-v0",
+        "action_scale": 0.1,
+        "has_ik_override": False,
+        "short_circuit_success": True,
+        "success_type": "task_phase_2",
+        "phase_names": {
+            0: "swing", 1: "release", 2: "in box",
         },
     },
 }
@@ -113,6 +123,11 @@ def check_success(manager_env, task_profile: dict, env_id: int = 0) -> bool:
         return (
             hasattr(manager_env, "task_phase")
             and manager_env.task_phase[env_id].item() == 4
+        )
+    elif st == "task_phase_2":
+        return (
+            hasattr(manager_env, "task_phase")
+            and manager_env.task_phase[env_id].item() == 2
         )
     elif st == "whack_a_mole":
         return (

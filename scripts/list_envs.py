@@ -63,6 +63,7 @@ def main():
                 "Template-" in name
                 or name.startswith("PickPlace-")
                 or name.startswith("MyLift-")
+                or name.startswith("TossIntoBox-")
                 or "Conveyor" in name
             ):
                 continue

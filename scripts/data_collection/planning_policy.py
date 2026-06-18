@@ -737,13 +737,41 @@ class CuRoboPlanningPolicy:
 class _TossEnvState(_EnvState):
     swing_traj_idx: int = -1
     swing_release_step: int = -1
+    swing_throw_step_stride: int = -1
 
 
 class TossIntoBoxPlanningPolicy(CuRoboPlanningPolicy):
+    """Target-conditioned swing policy for the pre-grasped TossIntoBox task."""
+
     SWING_ACCEL_STEPS = 15
     SWING_DECEL_STEPS = 10
     SWING_SHOULDER_OFFSETS = (-0.1, 0.0, 0.1)
-    SWING_RELEASE_STEP = 13
+    SWING_RELEASE_STEP = 14
+
+    SWING_WAYPOINT_NOISE_STD: float = 0.04
+    SWING_RELEASE_JITTER: int = 0
+    ACTION_NOISE_STD: float = 0.03
+
+    SWING_REPLAY_STEP_STRIDE: int = 3
+    SWING_THROW_STEP_STRIDE: int = 6
+    SWING_THROW_STEP_STRIDE_NEAR: int = 1
+    SWING_THROW_WINDOW_BEFORE_RELEASE: int = 6
+    SWING_THROW_WINDOW_AFTER_RELEASE: int = 4
+
+    NOMINAL_BOX_X: float = 0.8
+    NOMINAL_BOX_Y: float = 0.0
+    BOX_AIM_X_RANGE: float = 0.15
+    BOX_AIM_YAW_GAIN: float = 2.2
+    BOX_AIM_MAX_YAW: float = 0.55
+
+    FRANKA_JOINT_LOWER = torch.tensor(
+        [-2.89, -1.76, -2.89, -3.07, -2.89, -0.01, -2.89],
+        dtype=torch.float32,
+    )
+    FRANKA_JOINT_UPPER = torch.tensor(
+        [2.89, 1.76, 2.89, -0.08, 2.89, 3.70, 2.89],
+        dtype=torch.float32,
+    )
 
     def __init__(
         self,
@@ -769,35 +797,19 @@ class TossIntoBoxPlanningPolicy(CuRoboPlanningPolicy):
         alpha = torch.linspace(0.0, 1.0, steps, device=self.device, dtype=torch.float32).unsqueeze(1)
         return start.unsqueeze(0) + alpha * (end - start).unsqueeze(0)
 
-    def _subsample_swing_trajectory(
-        self, joints: torch.Tensor, release_step: int,
-    ) -> tuple[torch.Tensor, int]:
-        if self.speed_scale <= 1.0:
-            return joints, release_step
-        stride = max(1, int(self.speed_scale))
-        indices = list(range(0, len(joints), stride))
-        if indices[-1] != len(joints) - 1:
-            indices.append(len(joints) - 1)
-        joints = joints[indices]
-        release_step = min(
-            range(len(indices)),
-            key=lambda idx: abs(indices[idx] - release_step),
-        )
-        return joints, release_step
-
     def _build_swing_trajectory_library(self) -> list[_SwingTrajectory]:
         lift_pose = torch.tensor(
-            [0.0, -0.4, 0.0, -2.0, 0.0, 1.6, 0.785],
+            [0.0, -0.9, 0.0, -2.5, 0.0, 1.5, 0.785],
             device=self.device,
             dtype=torch.float32,
         )
         swing_pose = torch.tensor(
-            [0.0, 0.3, 0.0, -1.0, 0.0, 1.8, 0.785],
+            [0.0, 0.45, 0.0, -0.55, 0.0, 2.75, 0.785],
             device=self.device,
             dtype=torch.float32,
         )
         follow_pose = torch.tensor(
-            [0.0, 0.6, 0.0, -0.6, 0.0, 2.0, 0.785],
+            [0.0, 0.75, 0.0, -0.35, 0.0, 3.15, 0.785],
             device=self.device,
             dtype=torch.float32,
         )
@@ -815,33 +827,96 @@ class TossIntoBoxPlanningPolicy(CuRoboPlanningPolicy):
             decel = self._interpolate_joint_segment(wp2, wp3, self.SWING_DECEL_STEPS)[1:]
             joints = torch.cat([accel, decel], dim=0)
             release_step = min(self.SWING_RELEASE_STEP, len(accel) - 1)
-            joints, release_step = self._subsample_swing_trajectory(joints, release_step)
             trajectories.append({"joints": joints, "release_step": release_step})
 
         return trajectories
 
-    def _plan_approach(self, eid: int) -> None:
-        st = self.states[eid]
-        obj_pos = self._obj_pos_base(eid)
-        obj_quat = self._obj_quat_base(eid)
-        grasp_quat = _grasp_quat_aligned(obj_quat, self.device)
-
-        grasp_pos = torch.tensor(
-            [obj_pos[0].item(), obj_pos[1].item(), self.GRASP_Z],
+    def _box_target_position(self, eid: int) -> torch.Tensor:
+        if hasattr(self.env, "box_target_position"):
+            return self.env.box_target_position[eid]
+        return torch.tensor(
+            [self.NOMINAL_BOX_X, self.NOMINAL_BOX_Y, 0.075],
             device=self.device,
+            dtype=torch.float32,
         )
-        traj = self._plan_to_pose(eid, grasp_pos, grasp_quat)
-        if traj is None:
-            st.plan_failed = True
-            return
-        st.joint_traj = traj
-        st.step_idx = 0
-        st.gripper_open = True
-        st.close_gripper_at = max(0, len(traj) - 3)
-        st.waiting_to_start = False
-        st.swing_traj_idx = -1
-        st.swing_release_step = -1
-        self._precompute_fk(st)
+
+    def _box_range_unit(self, eid: int) -> float:
+        target = self._box_target_position(eid)
+        dx = float(target[0].item() - self.NOMINAL_BOX_X)
+        return max(-1.0, min(1.0, dx / self.BOX_AIM_X_RANGE))
+
+    def _box_range_profile(self, eid: int) -> tuple[int, int, float, float, float]:
+        """Piecewise throw profile: release offset, stride, joint2/4/6 offsets."""
+        range_unit = self._box_range_unit(eid)
+        if range_unit <= -0.875:
+            return -6, 1, -0.47, -0.19, 0.26
+        if range_unit <= -0.625:
+            return -4, 2, -0.32, -0.13, 0.19
+        if range_unit <= -0.375:
+            return -2, 2, -0.12, -0.05, 0.09
+        if range_unit <= -0.125:
+            return 0, 3, 0.13, 0.05, -0.02
+        if range_unit < 0.125:
+            return 2, 4, 0.33, 0.11, -0.14
+        if range_unit < 0.375:
+            return 3, 4, 0.50, 0.17, -0.22
+        if range_unit < 0.625:
+            return 5, 5, 0.70, 0.25, -0.32
+        if range_unit < 0.875:
+            return 6, 5, 0.86, 0.31, -0.40
+        return 7, 6, 0.98, 0.37, -0.48
+
+    def _condition_swing_trajectory(
+        self, eid: int, swing_joints: torch.Tensor, base_release_step: int
+    ) -> tuple[torch.Tensor, int, int]:
+        release_offset, throw_stride, joint2_offset, joint4_offset, joint6_offset = (
+            self._box_range_profile(eid)
+        )
+        target = self._box_target_position(eid)
+        dx = float(target[0].item() - self.NOMINAL_BOX_X)
+        dy = float(target[1].item() - self.NOMINAL_BOX_Y)
+        target_x = max(0.4, self.NOMINAL_BOX_X + dx)
+        yaw_offset = math.atan2(dy, target_x) * self.BOX_AIM_YAW_GAIN
+        yaw_offset = max(-self.BOX_AIM_MAX_YAW, min(self.BOX_AIM_MAX_YAW, yaw_offset))
+
+        joint_offset = torch.zeros(7, device=self.device, dtype=swing_joints.dtype)
+        joint_offset[0] = yaw_offset
+        joint_offset[1] = joint2_offset
+        joint_offset[3] = joint4_offset
+        joint_offset[5] = joint6_offset
+
+        ramp = torch.linspace(
+            0.0,
+            1.0,
+            swing_joints.shape[0],
+            device=self.device,
+            dtype=swing_joints.dtype,
+        ).pow(0.5).unsqueeze(1)
+        conditioned = swing_joints + ramp * joint_offset.unsqueeze(0)
+        conditioned[0] = swing_joints[0]
+
+        if self.SWING_WAYPOINT_NOISE_STD > 0.0:
+            noise = torch.randn_like(conditioned) * self.SWING_WAYPOINT_NOISE_STD
+            noise[0].zero_()
+            conditioned = conditioned + noise
+
+        lower = self.FRANKA_JOINT_LOWER.to(device=self.device, dtype=conditioned.dtype)
+        upper = self.FRANKA_JOINT_UPPER.to(device=self.device, dtype=conditioned.dtype)
+        conditioned = torch.clamp(conditioned, min=lower, max=upper)
+
+        release_step = base_release_step + release_offset
+        if self.SWING_RELEASE_JITTER > 0:
+            jitter = int(
+                torch.randint(
+                    -self.SWING_RELEASE_JITTER,
+                    self.SWING_RELEASE_JITTER + 1,
+                    (1,),
+                    device=self.device,
+                ).item()
+            )
+            release_step += jitter
+        release_step = max(0, min(conditioned.shape[0] - 1, release_step))
+        return conditioned, release_step, max(1, int(throw_stride))
 
     def _plan_swing(self, eid: int) -> None:
         st = self.states[eid]
@@ -853,7 +928,9 @@ class TossIntoBoxPlanningPolicy(CuRoboPlanningPolicy):
             ).item(),
         )
         swing = self.swing_trajectories[best_idx]
-        swing_joints = swing["joints"].clone()
+        swing_joints, release_step, throw_stride = self._condition_swing_trajectory(
+            eid, swing["joints"].clone(), int(swing["release_step"])
+        )
         swing_start = swing_joints[0]
 
         transition_traj = self._plan_to_joints(eid, swing_start)
@@ -868,8 +945,23 @@ class TossIntoBoxPlanningPolicy(CuRoboPlanningPolicy):
         st.step_idx = 0
         st.gripper_open = False
         st.swing_traj_idx = best_idx
-        st.swing_release_step = int(swing["release_step"]) + release_offset
+        st.swing_release_step = release_step + release_offset
+        st.swing_throw_step_stride = throw_stride
         self._precompute_fk(st)
+
+    def _swing_step_stride(self, st: _TossEnvState, idx: int) -> int:
+        if st.swing_release_step < 0:
+            return self.SWING_REPLAY_STEP_STRIDE
+        throw_start = st.swing_release_step - self.SWING_THROW_WINDOW_BEFORE_RELEASE
+        throw_end = st.swing_release_step + self.SWING_THROW_WINDOW_AFTER_RELEASE
+        if throw_start <= idx <= throw_end:
+            throw_stride = (
+                st.swing_throw_step_stride
+                if st.swing_throw_step_stride > 0
+                else self.SWING_THROW_STEP_STRIDE
+            )
+            return max(1, throw_stride)
+        return self.SWING_REPLAY_STEP_STRIDE
 
     def compute_action(self) -> torch.Tensor:
         arm_dim = self._action_dim - 1
@@ -881,54 +973,42 @@ class TossIntoBoxPlanningPolicy(CuRoboPlanningPolicy):
             phase_active = self.active_phases is None or phase in self.active_phases
 
             if phase != st.last_phase:
-                st.joint_traj = None
-                st.cart_traj_pos = None
-                st.cart_traj_quat = None
-                st.step_idx = 0
-                st.plan_failed = False
-                st.close_gripper_at = -1
-                st.settle_counter = -1
-                st.release_wait_counter = -1
-                st.waiting_to_start = False
-                st.swing_traj_idx = -1
-                st.swing_release_step = -1
+                keep_follow_through = st.last_phase == 0 and phase == 1
+                if not keep_follow_through:
+                    st.joint_traj = None
+                    st.cart_traj_pos = None
+                    st.cart_traj_quat = None
+                    st.step_idx = 0
+                    st.plan_failed = False
+                    st.close_gripper_at = -1
+                    st.settle_counter = -1
+                    st.release_wait_counter = -1
+                    st.waiting_to_start = False
+                    st.swing_traj_idx = -1
+                    st.swing_release_step = -1
+                    st.swing_throw_step_stride = -1
                 st.last_phase = phase
 
                 if not phase_active:
                     continue
 
                 if phase == 0:
-                    st.settle_counter = self.SETTLE_STEPS
-                    st.gripper_open = True
-                elif phase == 1:
-                    st.gripper_open = False
-                    self._plan_lift(eid)
-                elif phase == 2:
                     st.gripper_open = False
                     self._plan_swing(eid)
-                elif phase == 3:
+                elif phase == 1:
                     st.gripper_open = True
-                elif phase == 4:
-                    self._plan_return_home(eid)
+                elif phase == 2:
+                    st.gripper_open = True
 
             if not phase_active:
                 continue
 
-            if phase == 0 and st.settle_counter > 0:
-                st.settle_counter -= 1
-                actions[eid, :arm_dim] = self._hold_action(eid)
-                actions[eid, arm_dim] = 1.0
-                continue
-            if phase == 0 and st.settle_counter == 0:
-                st.settle_counter = -1
-                self._plan_approach(eid)
-
-            if phase == 3:
+            if phase == 2:
                 arm_action = self._hold_action(eid)
                 gripper = 1.0
             elif st.plan_failed or st.joint_traj is None:
                 arm_action = self._hold_action(eid)
-                gripper = 1.0 if st.gripper_open else -1.0
+                gripper = 1.0 if phase >= 1 or st.gripper_open else -1.0
             elif st.step_idx < len(st.joint_traj):
                 idx = st.step_idx
                 if self.control_mode == "joint_pos":
@@ -945,23 +1025,31 @@ class TossIntoBoxPlanningPolicy(CuRoboPlanningPolicy):
                             st.cart_traj_pos[idx], st.cart_traj_quat[idx], eid,
                         )
 
-                if phase == 0 and st.close_gripper_at >= 0 and idx >= st.close_gripper_at:
-                    gripper = -1.0
-                elif phase == 2 and st.swing_release_step >= 0 and idx >= st.swing_release_step:
+                if self.ACTION_NOISE_STD > 0.0:
+                    arm_action = arm_action + torch.randn_like(arm_action) * self.ACTION_NOISE_STD
+
+                stride = self._swing_step_stride(st, idx)
+                if (
+                    phase == 0
+                    and st.swing_release_step >= 0
+                    and idx < st.swing_release_step <= idx + stride
+                ):
+                    stride = st.swing_release_step - idx
+
+                if phase >= 1:
+                    st.gripper_open = True
+                    gripper = 1.0
+                elif st.swing_release_step >= 0 and idx >= st.swing_release_step:
                     st.gripper_open = True
                     gripper = 1.0
                 else:
-                    gripper = 1.0 if st.gripper_open else -1.0
-                st.step_idx += 2  # 一次两步加快执行速度
+                    st.gripper_open = False
+                    gripper = -1.0
+                st.step_idx += stride
             else:
                 arm_action = self._hold_action(eid)
-                if phase == 0:
-                    gripper = -1.0
-                elif phase == 2:
-                    st.gripper_open = True
-                    gripper = 1.0
-                else:
-                    gripper = 1.0 if st.gripper_open else -1.0
+                st.gripper_open = True
+                gripper = 1.0
 
             actions[eid, :arm_dim] = arm_action
             actions[eid, arm_dim] = gripper

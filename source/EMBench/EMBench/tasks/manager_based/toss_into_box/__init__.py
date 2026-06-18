@@ -3,21 +3,25 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Toss into box: grasp an object and toss it into a target box via dynamic release.
+"""Toss into box: throw a pre-grasped ball into a target box in front of the robot.
 
 Registered envs:
 - TossIntoBox-Franka-v0: joint position control
-- TossIntoBox-Franka-Play-v0: joint position (play)
+- TossIntoBox-Franka-Play-v0: joint position (play / eval)
 - TossIntoBox-Franka-IK-Abs-v0: IK absolute pose
 - TossIntoBox-Franka-IK-Rel-v0: IK relative pose
-- TossIntoBox-Franka-DataCollection-v0: with cameras
+- TossIntoBox-Franka-DataCollection-v0: with fixed + wrist cameras
 """
 
 import gymnasium as gym
 
 from .toss_into_box_env_cfg import TossIntoBoxEnvCfg
 
+__all__ = ["TossIntoBoxEnvCfg"]
+
+
 _AGENTS_PKG = f"{__name__}.config.franka.agents"
+
 
 gym.register(
     id="TossIntoBox-Franka-v0",

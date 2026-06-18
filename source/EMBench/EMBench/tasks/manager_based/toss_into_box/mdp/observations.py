@@ -3,6 +3,8 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+"""Observation terms for the toss-into-box task (ball pre-grasped in gripper)."""
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -52,20 +54,6 @@ def object_velocity_in_robot_root_frame(
     return object_vel_b
 
 
-def ee_position_in_robot_root_frame(
-    env: ManagerBasedRLEnv,
-    robot_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
-    ee_frame_cfg: SceneEntityCfg = SceneEntityCfg("ee_frame"),
-) -> torch.Tensor:
-    robot: RigidObject = env.scene[robot_cfg.name]
-    ee_frame: FrameTransformer = env.scene[ee_frame_cfg.name]
-    ee_pos_w = ee_frame.data.target_pos_w[:, 0, :]
-    ee_pos_b, _ = subtract_frame_transforms(
-        robot.data.root_pos_w, robot.data.root_quat_w, ee_pos_w
-    )
-    return ee_pos_b
-
-
 def object_orientation_in_robot_root_frame(
     env: ManagerBasedRLEnv,
     robot_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
@@ -82,10 +70,25 @@ def object_orientation_in_robot_root_frame(
     return object_quat_b
 
 
+def ee_position_in_robot_root_frame(
+    env: ManagerBasedRLEnv,
+    robot_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    ee_frame_cfg: SceneEntityCfg = SceneEntityCfg("ee_frame"),
+) -> torch.Tensor:
+    robot: RigidObject = env.scene[robot_cfg.name]
+    ee_frame: FrameTransformer = env.scene[ee_frame_cfg.name]
+    ee_pos_w = ee_frame.data.target_pos_w[:, 0, :]
+    ee_pos_b, _ = subtract_frame_transforms(
+        robot.data.root_pos_w, robot.data.root_quat_w, ee_pos_w
+    )
+    return ee_pos_b
+
+
 def gripper_width_obs(
     env: ManagerBasedRLEnv,
     robot_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> torch.Tensor:
+    """Normalised finger width in [0, 1] (1.0 == fully open at 0.04 m each)."""
     from isaaclab.assets import Articulation
 
     robot: Articulation = env.scene[robot_cfg.name]
@@ -97,9 +100,15 @@ def gripper_width_obs(
 
 
 def task_phase_obs(env: ManagerBasedRLEnv) -> torch.Tensor:
+    """Task phase normalised to [0, 1].
+
+    Phase 0: ball held / pre-release
+    Phase 1: ball released (in flight)
+    Phase 2: ball in box (success)
+    """
     if not hasattr(env, "task_phase"):
         return torch.zeros((env.num_envs, 1), device=env.device)
-    return env.task_phase.unsqueeze(1).float() / 4.0
+    return env.task_phase.unsqueeze(1).float() / 2.0
 
 
 def box_target_position_obs(env: ManagerBasedRLEnv) -> torch.Tensor:
