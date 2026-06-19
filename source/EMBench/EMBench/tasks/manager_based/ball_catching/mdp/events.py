@@ -130,6 +130,7 @@ def reset_ball_to_launcher(
     asset_cfg: SceneEntityCfg,
     launcher_pos: tuple[float, float, float] = (1.5, 0.0, 0.45),
     launcher_pos_noise: tuple[float, float, float] = (0.02, 0.02, 0.01),
+    launch_speed: float = 3.4,
 ) -> None:
     env_ids = _resolve_env_ids(env, env_ids)
     _ensure_ball_catching_buffers(env)
@@ -149,7 +150,7 @@ def reset_ball_to_launcher(
 
     env.launch_delay[env_ids] = 0.3 + 0.5 * torch.rand(len(env_ids), device=env.device)
     env.launch_timer[env_ids] = env.launch_delay[env_ids]
-    env.launch_speed[env_ids] = 3.4
+    env.launch_speed[env_ids] = launch_speed
     env.launch_pitch[env_ids] = torch.deg2rad(50.0 + 15.0 * torch.rand(len(env_ids), device=env.device)) # 原本 40+15，现在 35+25
     env.launch_yaw[env_ids] = torch.deg2rad(-15.0 + 30.0 * torch.rand(len(env_ids), device=env.device))  # 原本 -10+20，现在 -20+40
 

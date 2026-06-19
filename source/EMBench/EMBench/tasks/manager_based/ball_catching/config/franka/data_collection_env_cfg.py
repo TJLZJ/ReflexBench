@@ -41,6 +41,7 @@ class FrankaBallCatchingDataCollectionEnvCfg(FrankaBallCatchingEnvCfg):
         self.scene.num_envs = 5
         self.scene.env_spacing = 2.5
         self.observations.policy.enable_corruption = False
+        self.events.reset_ball_state.params["launch_speed"] = 3.0
 
         self.scene.fixed_cam = CameraCfg(
             prim_path="{ENV_REGEX_NS}/fixed_cam",
