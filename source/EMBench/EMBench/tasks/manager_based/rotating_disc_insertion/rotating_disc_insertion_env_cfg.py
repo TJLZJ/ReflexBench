@@ -110,9 +110,9 @@ class EventCfg:
         func=mdp.reset_joints_by_offset,
         mode="reset",
         params={
-            "position_range": (-0.05, 0.05),
+            "position_range": (-0.01, 0.01),
             "velocity_range": (0.0, 0.0),
-            "asset_cfg": SceneEntityCfg("robot"),
+            "asset_cfg": SceneEntityCfg("robot", joint_names=["panda_joint.*"]),
         },
     )
 
@@ -218,12 +218,12 @@ class RotatingDiscInsertionEnvCfg(ManagerBasedRLEnvCfg):
     events: EventCfg = EventCfg()
     curriculum: CurriculumCfg = CurriculumCfg()
 
-    episode_length_s = 5.0
+    episode_length_s = 3.0
 
     def __post_init__(self) -> None:
         self.sim.dt = 1.0 / self.sim_freq
         self.decimation = max(1, round(self.sim_freq / self.robot_control_freq))
-        self.episode_length_s = 5.0
+        self.episode_length_s = 3.0
 
         self.sim.render_interval = self.decimation
 

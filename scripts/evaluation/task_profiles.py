@@ -85,6 +85,16 @@ TASK_PROFILES: dict[str, dict] = {
             0: "swing", 1: "release", 2: "in box",
         },
     },
+    "rotating_disc_insertion": {
+        "gym_id": "RotatingDiscInsertion-Franka-DataCollection-v0",
+        "action_scale": 0.1,
+        "has_ik_override": False,
+        "short_circuit_success": True,
+        "success_type": "task_phase_4",
+        "phase_names": {
+            0: "pre-align", 1: "track", 2: "wait alignment", 3: "insert", 4: "done",
+        },
+    },
 }
 
 

@@ -30,11 +30,35 @@ def _resolve_env_ids(env: ManagerBasedEnv, env_ids: torch.Tensor | None) -> torc
 _DISC_DEFAULT_POS = (0.5, 0.0, 0.40)
 _DISC_HEIGHT = 0.01
 _HOLE_OFFSET_R = 0.07
-_HOLE_RADIUS = 0.05
+_HOLE_RADIUS = 0.022
+_PEG_RADIUS = 0.005
+_HOLE_CLEAR_RADIUS = _HOLE_RADIUS
 _PEG_LENGTH = 0.10
-_PEG_Z_OFFSET = -0.08
+_PEG_Z_OFFSET = -0.045
+_PEG_DISC_CLEARANCE = 0.002
 _INSERTION_DEPTH_THRESHOLD = 0.02
-_INSERTION_HOLD_STEPS = 5
+_INSERTION_HOLD_STEPS = 2
+
+
+def _predicted_hole_position(
+    env: ManagerBasedEnv,
+    env_ids: torch.Tensor,
+    lead_time: float = 0.0,
+) -> torch.Tensor:
+    theta = (
+        env.disc_angle[env_ids]
+        + env.hole_angle_offset[env_ids]
+        + env.disc_angular_velocity[env_ids] * lead_time
+    )
+    hole_pos = env.disc_center_local[env_ids].clone()
+    hole_pos[:, 0] = hole_pos[:, 0] + _HOLE_OFFSET_R * torch.cos(theta)
+    hole_pos[:, 1] = hole_pos[:, 1] + _HOLE_OFFSET_R * torch.sin(theta)
+    hole_pos[:, 2] = hole_pos[:, 2] + _DISC_HEIGHT * 0.5
+    return hole_pos
+
+
+def _update_current_hole_position(env: ManagerBasedEnv, env_ids: torch.Tensor) -> None:
+    env.current_hole_world_pos[env_ids] = _predicted_hole_position(env, env_ids)
 
 
 def _ensure_disc_insertion_buffers(env: ManagerBasedEnv) -> None:
@@ -77,8 +101,8 @@ def reset_disc_state(
     asset_cfg: SceneEntityCfg,
     disc_pos: tuple[float, float, float] = _DISC_DEFAULT_POS,
     angular_velocity_range: tuple[float, float] = (
-        math.radians(20.0),
-        math.radians(60.0),
+        math.radians(90.0),
+        math.radians(160.0),
     ),
 ) -> None:
     env_ids = _resolve_env_ids(env, env_ids)
@@ -102,6 +126,7 @@ def reset_disc_state(
     )
     env.disc_angle[env_ids] = 2.0 * math.pi * torch.rand(len(env_ids), device=env.device)
     env.hole_angle_offset[env_ids] = 0.0
+    _update_current_hole_position(env, env_ids)
 
 
 def reset_peg_to_gripper(
@@ -155,13 +180,7 @@ def update_disc_rotation(
     root_state[:, 7:] = 0.0
     disc.write_root_state_to_sim(root_state, env_ids=env_ids)
 
-    theta = env.disc_angle[env_ids] + env.hole_angle_offset[env_ids]
-    hole_x = env.disc_center_local[env_ids, 0] + _HOLE_OFFSET_R * torch.cos(theta)
-    hole_y = env.disc_center_local[env_ids, 1] + _HOLE_OFFSET_R * torch.sin(theta)
-    hole_z = env.disc_center_local[env_ids, 2] + _DISC_HEIGHT * 0.5
-    env.current_hole_world_pos[env_ids, 0] = hole_x
-    env.current_hole_world_pos[env_ids, 1] = hole_y
-    env.current_hole_world_pos[env_ids, 2] = hole_z
+    _update_current_hole_position(env, env_ids)
 
 
 def update_peg_position(
@@ -172,6 +191,7 @@ def update_peg_position(
     z_offset: float = _PEG_Z_OFFSET,
 ) -> None:
     env_ids = _resolve_env_ids(env, env_ids)
+    _ensure_disc_insertion_buffers(env)
 
     peg: RigidObject = env.scene[peg_cfg.name]
     ee_frame: FrameTransformer = env.scene[ee_frame_cfg.name]
@@ -183,6 +203,22 @@ def update_peg_position(
     root_state[:, 2] = ee_pos_w[:, 2] + z_offset
     root_state[:, 3:7] = torch.tensor([1.0, 0.0, 0.0, 0.0], device=env.device)
     root_state[:, 7:] = 0.0
+
+    desired_local = root_state[:, :3] - env.scene.env_origins[env_ids]
+    xy_dist = torch.norm(
+        desired_local[:, :2] - env.current_hole_world_pos[env_ids, :2],
+        dim=1,
+    )
+    disc_top_z = env.disc_center_local[env_ids, 2] + _DISC_HEIGHT * 0.5
+    min_center_z_local = disc_top_z + _PEG_DISC_CLEARANCE + _PEG_LENGTH * 0.5
+    min_center_z_world = env.scene.env_origins[env_ids, 2] + min_center_z_local
+    would_penetrate_disc = root_state[:, 2] < min_center_z_world
+    outside_clear_hole = xy_dist > _HOLE_CLEAR_RADIUS
+    face_contact = would_penetrate_disc & outside_clear_hole
+    if face_contact.any():
+        root_state[face_contact, 2] = min_center_z_world[face_contact]
+        env.face_collision_count[env_ids[face_contact]] += 1
+
     peg.write_root_state_to_sim(root_state, env_ids=env_ids)
 
 
@@ -209,9 +245,9 @@ def check_phase_transitions(
     env: ManagerBasedEnv,
     env_ids: torch.Tensor,
     ee_frame_cfg: SceneEntityCfg = SceneEntityCfg("ee_frame"),
-    hover_height_above_disc: float = 0.03,
-    lead_time_threshold: float = 0.25,
+    ready_height_above_disc: float = 0.24,
     xy_alignment_threshold: float = _HOLE_RADIUS,
+    phase_3_lead_time: float = 0.15,
 ) -> None:
     env_ids = _resolve_env_ids(env, env_ids)
     if not hasattr(env, "task_phase"):
@@ -227,6 +263,8 @@ def check_phase_transitions(
 
     hole_world = env.current_hole_world_pos[env_ids]
     xy_dist = torch.norm(ee_pos_local[:, :2] - hole_world[:, :2], dim=1)
+    predicted_hole = _predicted_hole_position(env, env_ids, phase_3_lead_time)
+    predicted_xy_dist = torch.norm(ee_pos_local[:, :2] - predicted_hole[:, :2], dim=1)
 
     disc_top_z = env.disc_center_local[env_ids, 2] + _DISC_HEIGHT * 0.5
     ee_height_above_disc = ee_pos_local[:, 2] - disc_top_z
@@ -237,14 +275,10 @@ def check_phase_transitions(
     if to_phase_1.any():
         env.task_phase[env_ids[to_phase_1]] = 1
 
-    to_phase_2 = (phase == 1) & (env.predicted_next_alignment_time[env_ids] > 0.0)
-    if to_phase_2.any():
-        env.task_phase[env_ids[to_phase_2]] = 2
-
     to_phase_3 = (
-        (phase == 2)
-        & (env.predicted_next_alignment_time[env_ids] < lead_time_threshold)
-        & (xy_dist < xy_alignment_threshold * 2.0)
+        (phase <= 1)
+        & (torch.minimum(xy_dist, predicted_xy_dist) < xy_alignment_threshold * 2.0)
+        & (ee_height_above_disc < ready_height_above_disc)
     )
     if to_phase_3.any():
         env.task_phase[env_ids[to_phase_3]] = 3
@@ -297,19 +331,17 @@ def check_insertion(
     env: ManagerBasedEnv,
     env_ids: torch.Tensor,
     ee_frame_cfg: SceneEntityCfg = SceneEntityCfg("ee_frame"),
-    hole_radius: float = _HOLE_RADIUS,
+    hole_radius: float = _HOLE_CLEAR_RADIUS,
     insertion_depth: float = _INSERTION_DEPTH_THRESHOLD,
 ) -> None:
     env_ids = _resolve_env_ids(env, env_ids)
     _ensure_disc_insertion_buffers(env)
 
-    ee_frame: FrameTransformer = env.scene[ee_frame_cfg.name]
-    ee_pos_w = ee_frame.data.target_pos_w[env_ids, 0, :]
-    ee_pos_local = ee_pos_w - env.scene.env_origins[env_ids]
-
-    peg_tip_z_offset = _PEG_Z_OFFSET - _PEG_LENGTH * 0.5
-    peg_tip = ee_pos_local.clone()
-    peg_tip[:, 2] = ee_pos_local[:, 2] + peg_tip_z_offset
+    peg: RigidObject = env.scene["peg"]
+    peg_pos_w = peg.data.root_pos_w[env_ids, :3]
+    peg_pos_local = peg_pos_w - env.scene.env_origins[env_ids]
+    peg_tip = peg_pos_local.clone()
+    peg_tip[:, 2] = peg_pos_local[:, 2] - _PEG_LENGTH * 0.5
 
     hole_world = env.current_hole_world_pos[env_ids]
     xy_dist = torch.norm(peg_tip[:, :2] - hole_world[:, :2], dim=1)

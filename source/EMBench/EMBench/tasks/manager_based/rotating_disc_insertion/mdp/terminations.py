@@ -16,9 +16,11 @@ if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
 
 
-_PEG_Z_OFFSET = -0.08
+_PEG_Z_OFFSET = -0.045
 _PEG_LENGTH = 0.10
-_HOLE_RADIUS = 0.05
+_HOLE_RADIUS = 0.022
+_PEG_RADIUS = 0.005
+_HOLE_CLEAR_RADIUS = _HOLE_RADIUS
 _DISC_HEIGHT = 0.01
 _INSERTION_DEPTH_THRESHOLD = 0.02
 
@@ -26,19 +28,17 @@ _INSERTION_DEPTH_THRESHOLD = 0.02
 def peg_in_hole(
     env: ManagerBasedRLEnv,
     ee_frame_cfg: SceneEntityCfg = SceneEntityCfg("ee_frame"),
-    hole_radius: float = _HOLE_RADIUS,
+    hole_radius: float = _HOLE_CLEAR_RADIUS,
     insertion_depth: float = _INSERTION_DEPTH_THRESHOLD,
 ) -> torch.Tensor:
     if not hasattr(env, "current_hole_world_pos") or not hasattr(env, "disc_center_local"):
         return torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
 
-    ee_frame: FrameTransformer = env.scene[ee_frame_cfg.name]
-    ee_pos_w = ee_frame.data.target_pos_w[:, 0, :]
-    ee_pos_local = ee_pos_w - env.scene.env_origins
-
-    peg_tip_z_offset = _PEG_Z_OFFSET - _PEG_LENGTH * 0.5
-    peg_tip = ee_pos_local.clone()
-    peg_tip[:, 2] = ee_pos_local[:, 2] + peg_tip_z_offset
+    peg = env.scene["peg"]
+    peg_pos_w = peg.data.root_pos_w[:, :3]
+    peg_pos_local = peg_pos_w - env.scene.env_origins
+    peg_tip = peg_pos_local.clone()
+    peg_tip[:, 2] = peg_pos_local[:, 2] - _PEG_LENGTH * 0.5
 
     hole_world = env.current_hole_world_pos
     xy_dist = torch.norm(peg_tip[:, :2] - hole_world[:, :2], dim=1)

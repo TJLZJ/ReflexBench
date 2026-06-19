@@ -43,7 +43,7 @@ def peg_tip_position_in_robot_root_frame(
     env: ManagerBasedRLEnv,
     robot_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
     ee_frame_cfg: SceneEntityCfg = SceneEntityCfg("ee_frame"),
-    peg_z_offset: float = -0.08,
+    peg_z_offset: float = -0.045,
     peg_length: float = 0.10,
 ) -> torch.Tensor:
     robot: RigidObject = env.scene[robot_cfg.name]

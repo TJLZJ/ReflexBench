@@ -1669,41 +1669,63 @@ class PanFlippingPlanningPolicy(CuRoboPlanningPolicy):
 @dataclass
 class _DiscInsertEnvState(_EnvState):
     hold_counter: int = 0
+    hover_target_xy: tuple[float, float] | None = None
 
 
 class RotatingDiscInsertionPlanningPolicy(CuRoboPlanningPolicy):
-    """Scripted hover-then-descend policy for rotating disc insertion.
+    """Closed-loop hover/insert policy for rotating disc insertion."""
 
-    Phases (managed by env events, not by this policy):
-      0 — pre-align: settle, then cuRobo plan to hover above hole orbit
-      1 — track disc: hold at hover, disc rotation being monitored
-      2 — wait for window: hold, alignment window approaching
-      3 — descend/insert: cuRobo plan short descent into the hole
-      4 — done: return home
-
-    The disc rotates at constant angular velocity. The policy hovers above
-    a fixed point on the hole orbit path and waits for the hole to arrive.
-    When the env transitions to phase 3 (alignment imminent), the policy
-    plans a short descent to insert the peg into the hole.
-    """
-
-    HOVER_QUAT = [0.0, 1.0, 0.0, 0.0]  # hand pointing down (w,x,y,z)
-    SETTLE_STEPS = 5
+    HOVER_QUAT = [0.0, 1.0, 0.0, 0.0]
+    SETTLE_STEPS = 3
     HOLD_STEPS_AFTER_INSERT = 15
+    HOVER_REPLAY_STEP_STRIDE = 3
+    DESCENT_REPLAY_STEP_STRIDE = 2
 
-    PEG_TIP_TO_EE = 0.13  # ee_z - peg_tip_z = |peg_z_offset| + peg_length/2
-    DISC_TOP_Z = 0.405  # disc center z (0.40) + disc_height/2 (0.005)
-    HOVER_CLEARANCE = 0.03
-    INSERT_DEPTH = 0.035
+    PEG_TIP_TO_EE = 0.095
+    DISC_TOP_Z = 0.405
+    HOVER_CLEARANCE = 0.10
+    PRE_INSERT_CLEARANCE = 0.05
+    INSERT_DEPTH = 0.040
 
-    HOVER_Z = DISC_TOP_Z + PEG_TIP_TO_EE + HOVER_CLEARANCE  # ~0.565
-    INSERT_Z = DISC_TOP_Z + PEG_TIP_TO_EE - INSERT_DEPTH  # ~0.500
+    HOVER_Z = DISC_TOP_Z + PEG_TIP_TO_EE + HOVER_CLEARANCE
+    PRE_INSERT_Z = DISC_TOP_Z + PEG_TIP_TO_EE + PRE_INSERT_CLEARANCE
+    INSERT_Z = DISC_TOP_Z + PEG_TIP_TO_EE - INSERT_DEPTH
 
     DISC_CENTER_X = 0.5
     DISC_CENTER_Y = 0.0
     HOLE_OFFSET_R = 0.07
-    HOVER_X = DISC_CENTER_X + HOLE_OFFSET_R  # 0.57 — on the orbit, angle=0
-    HOVER_Y = DISC_CENTER_Y  # 0.0
+    HOVER_X = DISC_CENTER_X + HOLE_OFFSET_R
+    HOVER_Y = DISC_CENTER_Y
+
+    HOVER_REPLAN_DISTANCE = 0.035
+    HOVER_TARGET_LEAD_TIME = 0.80
+    HOVER_ARRIVAL_EXTRA_LEAD_TIME = 0.12
+    HOVER_MIN_LEAD_TIME = 0.45
+    HOVER_MAX_LEAD_TIME = 1.80
+    HOVER_REPLAN_LEAD_DIFF = 0.10
+
+    DESCENT_TARGET_LEAD_TIME = 0.25
+    DESCENT_ARRIVAL_EXTRA_LEAD_TIME = 0.04
+    DESCENT_MIN_LEAD_TIME = 0.18
+    DESCENT_MAX_LEAD_TIME = 0.90
+    DESCENT_REPLAN_LEAD_DIFF = 0.06
+
+    EE_FRAME_OFFSET_TO_PANDA_HAND = [0.0, 0.0, 0.1034]
+
+    TRACK_XY_SPEED = 0.60
+    TRACK_EXTRA_LEAD_TIME = 0.08
+    TRACK_MIN_LEAD_TIME = 0.18
+    TRACK_MAX_LEAD_TIME = 0.95
+
+    INSERT_Z_SPEED = 0.30
+    INSERT_EXTRA_LEAD_TIME = 0.05
+    INSERT_MIN_LEAD_TIME = 0.08
+    INSERT_MAX_LEAD_TIME = 0.32
+
+    SERVO_MAX_JOINT_STEP = 0.24
+    DESCENT_MAX_JOINT_STEP = 0.12
+    DESCENT_ALIGN_RADIUS = 0.060
+    INSERT_ALIGN_RADIUS = 0.040
 
     def __init__(
         self,
@@ -1724,10 +1746,26 @@ class RotatingDiscInsertionPlanningPolicy(CuRoboPlanningPolicy):
             _DiscInsertEnvState() for _ in range(self.num_envs)
         ]
 
+    @staticmethod
+    def _clamp_lead_time(value: float, min_value: float, max_value: float) -> float:
+        return max(min_value, min(max_value, value))
+
     def _hole_pos_base(self, eid: int) -> torch.Tensor:
         """Current hole center in robot base frame."""
+        return self._predicted_hole_pos_base(eid, 0.0)
+
+    def _predicted_hole_pos_base(self, eid: int, lead_time: float) -> torch.Tensor:
+        """Predicted hole center in robot base frame after ``lead_time`` seconds."""
         robot = self.env.scene["robot"]
-        hole_local = self.env.current_hole_world_pos[eid]
+        theta = (
+            self.env.disc_angle[eid]
+            + self.env.hole_angle_offset[eid]
+            + self.env.disc_angular_velocity[eid] * lead_time
+        )
+        hole_local = self.env.disc_center_local[eid].clone()
+        hole_local[0] += self.HOLE_OFFSET_R * torch.cos(theta)
+        hole_local[1] += self.HOLE_OFFSET_R * torch.sin(theta)
+        hole_local[2] = self.DISC_TOP_Z
         hole_world = hole_local + self.env.scene.env_origins[eid]
         p_b, _ = subtract_frame_transforms(
             robot.data.root_pos_w[eid: eid + 1],
@@ -1736,52 +1774,118 @@ class RotatingDiscInsertionPlanningPolicy(CuRoboPlanningPolicy):
         )
         return p_b[0]
 
-    def _plan_hover(self, eid: int) -> None:
-        st = self.states[eid]
-        target_pos = torch.tensor(
-            [self.HOVER_X, self.HOVER_Y, self.HOVER_Z],
-            device=self.device, dtype=torch.float32,
+    def _ee_frame_target_to_panda_hand_target(
+        self, ee_frame_pos: torch.Tensor, ee_frame_quat: torch.Tensor
+    ) -> torch.Tensor:
+        ee_frame_offset = torch.tensor(
+            self.EE_FRAME_OFFSET_TO_PANDA_HAND,
+            device=self.device,
+            dtype=torch.float32,
         )
-        target_quat = torch.tensor(
-            self.HOVER_QUAT, device=self.device, dtype=torch.float32,
-        )
-        traj = self._plan_to_pose(eid, target_pos, target_quat)
-        if traj is None:
-            # print(f"  [DiscInsert] env {eid}: hover planning failed")
-            st.plan_failed = True
-            return
-        st.joint_traj = traj
-        st.step_idx = 0
-        st.gripper_open = False
-        self._precompute_fk(st)
-        # print(
-        #     f"  [DiscInsert] env {eid} phase 0: hover traj={len(traj)} steps, "
-        #     f"target=({self.HOVER_X:.3f}, {self.HOVER_Y:.3f}, {self.HOVER_Z:.3f})"
-        # )
+        return ee_frame_pos - _quat_apply(ee_frame_quat, ee_frame_offset)
 
-    def _plan_descent(self, eid: int) -> None:
-        st = self.states[eid]
+    def _solve_ik_single(
+        self, target_pos: torch.Tensor, target_quat: torch.Tensor, q_seed: torch.Tensor,
+    ) -> torch.Tensor | None:
+        goal = Pose(
+            target_pos.unsqueeze(0).to(dtype=torch.float32),
+            target_quat.unsqueeze(0).to(dtype=torch.float32),
+        )
+        ik_result = self.motion_gen.solve_ik(
+            goal,
+            retract_config=q_seed.unsqueeze(0).to(dtype=torch.float32),
+        )
+        if not ik_result.success.any():
+            return None
+        return ik_result.solution[ik_result.success][0].to(device=self.device)
+
+    def _tracking_lead_time(self, eid: int) -> float:
+        ee_pos, _ = self._ee_pose_base(eid)
         hole_pos = self._hole_pos_base(eid)
-        target_pos = torch.tensor(
-            [hole_pos[0].item(), hole_pos[1].item(), self.INSERT_Z],
-            device=self.device, dtype=torch.float32,
+        xy_dist = torch.norm(ee_pos[:2] - hole_pos[:2]).item()
+        return self._clamp_lead_time(
+            xy_dist / self.TRACK_XY_SPEED + self.TRACK_EXTRA_LEAD_TIME,
+            self.TRACK_MIN_LEAD_TIME,
+            self.TRACK_MAX_LEAD_TIME,
         )
-        target_quat = torch.tensor(
-            self.HOVER_QUAT, device=self.device, dtype=torch.float32,
+
+    def _descent_lead_time(self, eid: int) -> float:
+        ee_pos, _ = self._ee_pose_base(eid)
+        z_dist = max(0.0, float(ee_pos[2].item()) - self.INSERT_Z)
+        return self._clamp_lead_time(
+            z_dist / self.INSERT_Z_SPEED + self.INSERT_EXTRA_LEAD_TIME,
+            self.INSERT_MIN_LEAD_TIME,
+            self.INSERT_MAX_LEAD_TIME,
         )
-        traj = self._plan_to_pose(eid, target_pos, target_quat)
-        if traj is None:
-            # print(f"  [DiscInsert] env {eid}: descent planning failed")
-            st.plan_failed = True
-            return
-        st.joint_traj = traj
-        st.step_idx = 0
-        st.gripper_open = False
-        self._precompute_fk(st)
-        # print(
-        #     f"  [DiscInsert] env {eid} phase 3: descent traj={len(traj)} steps, "
-        #     f"hole=({hole_pos[0]:.3f}, {hole_pos[1]:.3f}), insert_z={self.INSERT_Z:.3f}"
-        # )
+
+    def _servo_to_ee_target(
+        self,
+        eid: int,
+        target_ee_pos: torch.Tensor,
+        target_quat: torch.Tensor,
+        max_joint_step: float,
+    ) -> torch.Tensor:
+        if self.control_mode == "ik_abs":
+            return self._format_action_ik_abs(target_ee_pos, target_quat, eid)
+        if self.control_mode == "ik_rel":
+            return self._format_action_ik_rel(target_ee_pos, target_quat, eid)
+
+        q_cur = self._current_joints(eid)
+        target_hand_pos = self._ee_frame_target_to_panda_hand_target(
+            target_ee_pos, target_quat
+        )
+        q_target = self._solve_ik_single(target_hand_pos, target_quat, q_cur)
+        if q_target is None:
+            return self._hold_action(eid)
+        q_step = q_cur + torch.clamp(
+            q_target - q_cur,
+            min=-max_joint_step,
+            max=max_joint_step,
+        )
+        return self._format_action_joint(q_step, eid)
+
+    def _servo_to_hole(
+        self,
+        eid: int,
+        target_z: float,
+        lead_time: float,
+        max_joint_step: float,
+    ) -> torch.Tensor:
+        hole_pos = self._predicted_hole_pos_base(eid, lead_time)
+        target_ee_pos = torch.tensor(
+            [hole_pos[0].item(), hole_pos[1].item(), target_z],
+            device=self.device,
+            dtype=torch.float32,
+        )
+        target_quat = torch.tensor(self.HOVER_QUAT, device=self.device, dtype=torch.float32)
+        return self._servo_to_ee_target(eid, target_ee_pos, target_quat, max_joint_step)
+
+    def _servo_insert(self, eid: int) -> torch.Tensor:
+        lead_time = self._descent_lead_time(eid)
+        hole_pos = self._predicted_hole_pos_base(eid, lead_time)
+        ee_pos, _ = self._ee_pose_base(eid)
+        xy_error = torch.norm(ee_pos[:2] - hole_pos[:2]).item()
+
+        if xy_error > self.DESCENT_ALIGN_RADIUS:
+            target_z = self.PRE_INSERT_Z
+        elif xy_error > self.INSERT_ALIGN_RADIUS:
+            alpha = (
+                (self.DESCENT_ALIGN_RADIUS - xy_error)
+                / (self.DESCENT_ALIGN_RADIUS - self.INSERT_ALIGN_RADIUS)
+            )
+            target_z = self.PRE_INSERT_Z + alpha * (self.INSERT_Z - self.PRE_INSERT_Z)
+        else:
+            target_z = self.INSERT_Z
+
+        target_ee_pos = torch.tensor(
+            [hole_pos[0].item(), hole_pos[1].item(), target_z],
+            device=self.device,
+            dtype=torch.float32,
+        )
+        target_quat = torch.tensor(self.HOVER_QUAT, device=self.device, dtype=torch.float32)
+        return self._servo_to_ee_target(
+            eid, target_ee_pos, target_quat, self.DESCENT_MAX_JOINT_STEP
+        )
 
     def _format_step(self, st: _DiscInsertEnvState, eid: int) -> torch.Tensor:
         idx = st.step_idx
@@ -1820,8 +1924,6 @@ class RotatingDiscInsertionPlanningPolicy(CuRoboPlanningPolicy):
 
                 if phase == 0:
                     st.settle_counter = self.SETTLE_STEPS
-                elif phase == 3:
-                    self._plan_descent(eid)
                 elif phase == 4:
                     self._plan_return_home(eid)
 
@@ -1836,26 +1938,31 @@ class RotatingDiscInsertionPlanningPolicy(CuRoboPlanningPolicy):
                     arm_action = self._hold_action(eid)
                 elif st.settle_counter == 0:
                     st.settle_counter = -1
-                    self._plan_hover(eid)
-                    arm_action = self._hold_action(eid)
-                elif st.joint_traj is not None and st.step_idx < len(st.joint_traj):
-                    arm_action = self._format_step(st, eid)
-                    st.step_idx += 1
+                    arm_action = self._servo_to_hole(
+                        eid,
+                        self.HOVER_Z,
+                        self._tracking_lead_time(eid),
+                        self.SERVO_MAX_JOINT_STEP,
+                    )
                 else:
-                    arm_action = self._hold_action(eid)
+                    arm_action = self._servo_to_hole(
+                        eid,
+                        self.HOVER_Z,
+                        self._tracking_lead_time(eid),
+                        self.SERVO_MAX_JOINT_STEP,
+                    )
 
             elif phase in (1, 2):
-                arm_action = self._hold_action(eid)
+                arm_action = self._servo_to_hole(
+                    eid,
+                    self.HOVER_Z,
+                    self._tracking_lead_time(eid),
+                    self.SERVO_MAX_JOINT_STEP,
+                )
 
             elif phase == 3:
-                if st.plan_failed or st.joint_traj is None:
-                    arm_action = self._hold_action(eid)
-                elif st.step_idx < len(st.joint_traj):
-                    arm_action = self._format_step(st, eid)
-                    st.step_idx += 1
-                else:
-                    arm_action = self._hold_action(eid)
-                    st.hold_counter += 1
+                arm_action = self._servo_insert(eid)
+                st.hold_counter += 1
 
             elif phase == 4:
                 gripper = 1.0

@@ -28,7 +28,10 @@ class RotatingDiscInsertionEnv(ManagerBasedRLEnv):
         super().__init__(cfg, render_mode, **kwargs)
         self._substep_video_cam: str | None = None
         self._substep_frames: list[np.ndarray] = []
-        self.interval_events_per_substep: bool = False
+        # The disc and peg are driven by interval events.  Updating them only
+        # once per control step makes the rotating target jump and gives the
+        # insertion checker stale geometry during the timed descent.
+        self.interval_events_per_substep: bool = True
 
     # ------------------------------------------------------------------
     # Reset bookkeeping

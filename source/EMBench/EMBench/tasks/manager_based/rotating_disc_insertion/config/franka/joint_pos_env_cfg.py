@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import isaaclab.sim as sim_utils
-from isaaclab.assets import RigidObjectCfg
+from isaaclab.assets import ArticulationCfg, RigidObjectCfg
 from isaaclab.sensors import FrameTransformerCfg
 from isaaclab.sensors.frame_transformer.frame_transformer_cfg import OffsetCfg
 from isaaclab.sim.schemas.schemas_cfg import CollisionPropertiesCfg, RigidBodyPropertiesCfg
@@ -19,12 +19,30 @@ from ... import mdp
 from ...rotating_disc_insertion_env_cfg import RotatingDiscInsertionEnvCfg
 
 
+# Keep the arm clear of the rotating disc at reset.  The default Franka home
+# pose reaches forward enough that the forearm/hand can touch the disc before
+# the planning policy has a chance to move.
+_DISC_INSERT_INIT_JOINT_POS: dict[str, float] = {
+    "panda_joint1": 0.0,
+    "panda_joint2": -0.95,
+    "panda_joint3": 0.0,
+    "panda_joint4": -2.35,
+    "panda_joint5": 0.0,
+    "panda_joint6": 1.45,
+    "panda_joint7": 0.785,
+    "panda_finger_joint.*": 0.0,
+}
+
+
 @configclass
 class FrankaRotatingDiscInsertionEnvCfg(RotatingDiscInsertionEnvCfg):
     def __post_init__(self) -> None:
         super().__post_init__()
 
-        self.scene.robot = FRANKA_PANDA_HIGH_PD_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+        self.scene.robot = FRANKA_PANDA_HIGH_PD_CFG.replace(
+            prim_path="{ENV_REGEX_NS}/Robot",
+            init_state=ArticulationCfg.InitialStateCfg(joint_pos=_DISC_INSERT_INIT_JOINT_POS),
+        )
         self.scene.robot.spawn.activate_contact_sensors = True
 
         self.actions.arm_action = mdp.RelativeJointPositionActionCfg(
@@ -74,13 +92,12 @@ class FrankaRotatingDiscInsertionEnvCfg(RotatingDiscInsertionEnvCfg):
             prim_path="{ENV_REGEX_NS}/HoleMarker",
             init_state=RigidObjectCfg.InitialStateCfg(pos=[0.57, 0.0, 0.406], rot=[1, 0, 0, 0]),
             spawn=sim_utils.CylinderCfg(
-                radius=0.05,
-                height=0.003,
+                radius=0.022,
+                height=0.002,
                 rigid_props=RigidBodyPropertiesCfg(
                     disable_gravity=True,
                 ),
                 mass_props=sim_utils.MassPropertiesCfg(mass=0.01),
-                collision_props=CollisionPropertiesCfg(),
                 visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.1, 0.9, 0.2)),
             ),
         )

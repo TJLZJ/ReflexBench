@@ -55,7 +55,7 @@ Most task families register the same Franka variants: `-v0`, `-Play-v0`, `-IK-Ab
 | [Orange interception](source/EMBench/EMBench/tasks/manager_based/orange_interception/README.md) | `OrangeInterception-Franka` | Catch an orange rolling down a ramp with the container. | `orange_interception` |
 | [Toss into box](source/EMBench/EMBench/tasks/manager_based/toss_into_box__adjustments_needed/README.md) | `TossIntoBox-Franka` | Grasp and toss an object into a target box. | not yet in `task_profiles.py` |
 | [Pan flipping](source/EMBench/EMBench/tasks/manager_based/pan_flipping_adjustments_needed/README.md) | `PanFlipping-Franka` | Flip an object with a pan. | not yet in `task_profiles.py` |
-| [Rotating disc insertion](source/EMBench/EMBench/tasks/manager_based/rotating_disc_insertion_adjustments_needed/README.md) | `RotatingDiscInsertion-Franka` | Insert a peg into a hole on a rotating disc. | not yet in `task_profiles.py` |
+| [Rotating disc insertion](source/EMBench/EMBench/tasks/manager_based/rotating_disc_insertion/README.md) | `RotatingDiscInsertion-Franka` | Insert a peg into a hole on a rotating disc. | `rotating_disc_insertion` |
 
 Use `python scripts/list_envs.py` to see the exact registered task names.
 

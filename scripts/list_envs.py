@@ -64,6 +64,7 @@ def main():
                 or name.startswith("PickPlace-")
                 or name.startswith("MyLift-")
                 or name.startswith("TossIntoBox-")
+                or name.startswith("RotatingDiscInsertion-")
                 or "Conveyor" in name
             ):
                 continue
