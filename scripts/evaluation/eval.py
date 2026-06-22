@@ -60,7 +60,8 @@ Simulated Asynchronous Inference (``--inference_mode async``)
 
 Both modes use ``--infer_freq <Hz>`` as the fixed inference frequency.
 Pass ``--use_real_latency`` to replace the fixed value with the measured
-wall-clock inference time per cycle.
+wall-clock inference time converted to sim time by the measured real-time
+factor (RTF).
 
 How to use
 ----------
@@ -180,7 +181,7 @@ g_inf.add_argument(
     "--use_real_latency",
     action="store_true",
     help="Measure actual wall-clock inference time (ms) per cycle and use "
-    "that as the inference period, overriding --infer_freq.",
+    "RTF-converted sim-time latency as the inference period, overriding --infer_freq.",
 )
 g_inf.add_argument(
     "--async_time_align_actions",
@@ -716,6 +717,13 @@ class Evaluator:
         self._last_action_align_ms: float = 0.0
         self._warned_async_action_offset_exhausted: bool = False
         self._warned_async_chunk_steps_not_longer: bool = False
+        self._rtf_wall_t0: float | None = None
+        self._rtf_wall_t_end: float | None = None
+        self._rtf_sim_elapsed_s: float = 0.0
+        self._rtf_last_value: float = 1.0
+        self._latency_wall_ms: list[float] = []
+        self._latency_sim_ms: list[float] = []
+        self._latency_rtf: list[float] = []
         # Per-env past camera frames for multi-frame policy inputs (cam → list per env)
         self._image_histories: dict[str, list[list[np.ndarray]]] = {}
         self._warned_local_image_history: bool = False
@@ -1010,9 +1018,9 @@ class Evaluator:
         if self.use_real_latency:
             if self.inference_mode == "async" and self.backend == "server":
                 print("  Async scheduler : realtime Future/pending chunks")
-                print("  Infer latency   : measured by background /predict")
+                print("  Infer latency   : wall /predict latency × measured RTF")
             else:
-                print(f"  Infer period    : measured from real inference time (ms)")
+                print("  Infer period    : wall inference time × measured RTF")
         else:
             infer_hz = 1000.0 / self.infer_period_ms if self.infer_period_ms > 0 else float('inf')
             print(
@@ -1510,8 +1518,8 @@ class Evaluator:
         # Store raw absolute chunks (will be converted per-step)
         self._raw_abs_chunks = actions_np
         self._action_chunk_lengths = None
-        period_ms = wall_ms if self.use_real_latency else self.infer_period_ms
-        self._last_action_align_ms = wall_ms
+        period_ms = self._real_latency_period_ms(wall_ms)
+        self._last_action_align_ms = self._convert_real_latency_to_sim_ms(wall_ms)
 
         # Return a (N, H, 8) tensor — placeholder filled per-step via _convert_abs_action
         result = torch.zeros(
@@ -1652,7 +1660,8 @@ class Evaluator:
         # For chunk time alignment, prefer the policy server's model latency.
         # It reflects when the action sequence was produced, while wall latency
         # may include client transport/serialization overhead.
-        self._last_action_align_ms = server_ms if server_ms > 0 else wall_ms
+        raw_align_ms = server_ms if server_ms > 0 else wall_ms
+        self._last_action_align_ms = self._convert_real_latency_to_sim_ms(raw_align_ms)
 
         actions_np, action_lengths = self._normalize_server_actions(result["actions"])
 
@@ -1708,7 +1717,7 @@ class Evaluator:
         actions, wall_ms, abs_chunks, action_lengths = self._decode_server_result(result)
         self._raw_abs_chunks = abs_chunks.copy() if abs_chunks is not None else None
         self._action_chunk_lengths = action_lengths.copy()
-        period_ms = wall_ms if self.use_real_latency else self.infer_period_ms
+        period_ms = self._real_latency_period_ms(wall_ms)
         return actions, period_ms
 
     # ═══════════════════════════════════════════════════════ #
@@ -1718,6 +1727,58 @@ class Evaluator:
     def _period_to_sim_steps(self, period_ms: float) -> int:
         """Convert an inference period in ms to number of physics sub-steps."""
         return max(0, round(period_ms / (self.sim_dt * 1000.0)))
+
+    def _start_rtf_timer(self) -> None:
+        """Start wall-clock timing used for real-time-factor accounting."""
+        self._rtf_wall_t0 = time.monotonic()
+        self._rtf_wall_t_end = None
+        self._rtf_sim_elapsed_s = 0.0
+        self._rtf_last_value = 1.0
+
+    def _record_sim_steps(self, sim_steps: int) -> None:
+        """Record simulation time advanced by this evaluator loop."""
+        if sim_steps <= 0:
+            return
+        self._rtf_sim_elapsed_s += float(sim_steps) * self.sim_dt
+        if self._rtf_wall_t0 is None:
+            return
+        wall_elapsed = time.monotonic() - self._rtf_wall_t0
+        if wall_elapsed > 1e-6:
+            self._rtf_last_value = self._rtf_sim_elapsed_s / wall_elapsed
+
+    def _record_control_step(self) -> None:
+        """Record one env.step(), which advances all envs by one control step."""
+        self._record_sim_steps(self.decimation)
+
+    def _current_rtf(self) -> float:
+        """Return the latest measured sim-time / wall-time ratio."""
+        if self._rtf_wall_t0 is None or self._rtf_sim_elapsed_s <= 0.0:
+            return 1.0
+        return max(self._rtf_last_value, 1e-6)
+
+    def _rtf_wall_elapsed_s(self) -> float:
+        """Wall-clock duration covered by RTF accounting."""
+        if self._rtf_wall_t0 is None:
+            return 0.0
+        t_end = self._rtf_wall_t_end if self._rtf_wall_t_end is not None else time.monotonic()
+        return max(0.0, t_end - self._rtf_wall_t0)
+
+    def _convert_real_latency_to_sim_ms(self, wall_ms: float) -> float:
+        """Map real wall-clock latency to the equivalent sim-time latency."""
+        if not self.use_real_latency:
+            return wall_ms
+        return wall_ms * self._current_rtf()
+
+    def _real_latency_period_ms(self, wall_ms: float) -> float:
+        """Return the inference period used by the scheduler."""
+        if not self.use_real_latency:
+            return self.infer_period_ms
+        rtf = self._current_rtf()
+        sim_ms = wall_ms * rtf
+        self._latency_wall_ms.append(wall_ms)
+        self._latency_sim_ms.append(sim_ms)
+        self._latency_rtf.append(rtf)
+        return sim_ms
 
     def _elapsed_to_action_start_idx(self, period_ms: float) -> int:
         """Map elapsed inference time to the nearest action index in a chunk."""
@@ -1777,6 +1838,7 @@ class Evaluator:
             for _ in range(full_ctrl):
                 self._track_phase()
                 obs, rew, term, trunc, _info = self.env.step(freeze)
+                self._record_control_step()
                 self._capture_frame()
                 resets = self._process_dones(rew, term, trunc)
                 if resets:
@@ -1790,11 +1852,13 @@ class Evaluator:
             if remainder > 0:
                 if has_advance:
                     self.menv.advance_sim(remainder, freeze)
+                    self._record_sim_steps(remainder)
                     obs = self._clone_obs(self.menv.obs_buf)
                     self._capture_frame()
                 else:
                     self._track_phase()
                     obs, rew, term, trunc, _info = self.env.step(freeze)
+                    self._record_control_step()
                     self._capture_frame()
                     resets = self._process_dones(rew, term, trunc)
                     if resets:
@@ -1816,6 +1880,7 @@ class Evaluator:
                 for eid in range(self.num_envs):
                     self._ep_actions[eid].append(action[eid].cpu().numpy())
                 obs, rew, term, trunc, _info = self.env.step(action)
+                self._record_control_step()
                 self._capture_frame()
                 resets = self._process_dones(rew, term, trunc)
                 if resets:
@@ -1946,9 +2011,10 @@ class Evaluator:
 
             if inflight is not None and inflight.done():
                 result = inflight.result()
-                new_actions, _wall_ms, new_abs_chunks, new_action_lengths = (
+                new_actions, wall_ms, new_abs_chunks, new_action_lengths = (
                     self._decode_server_result(result)
                 )
+                self._real_latency_period_ms(wall_ms)
                 _fill_freeze_for_resets(
                     new_actions,
                     new_abs_chunks,
@@ -1986,6 +2052,7 @@ class Evaluator:
                 self._ep_actions[eid].append(action[eid].cpu().numpy())
 
             obs, rew, term, trunc, _info = self.env.step(action)
+            self._record_control_step()
             self._capture_frame()
             resets = self._process_dones(rew, term, trunc)
             if resets:
@@ -2174,6 +2241,7 @@ class Evaluator:
                     self._ep_actions[eid].append(action[eid].cpu().numpy())
 
                 obs, rew, term, trunc, _info = self.env.step(action)
+                self._record_control_step()
                 self._capture_frame()
                 resets = self._process_dones(rew, term, trunc)
                 if resets:
@@ -2202,11 +2270,13 @@ class Evaluator:
                 action = _select_active_action(chunk_step_limit, consume=False)
                 if has_advance:
                     self.menv.advance_sim(remainder, action)
+                    self._record_sim_steps(remainder)
                     obs = self._clone_obs(self.menv.obs_buf)
                     self._capture_frame()
                 else:
                     self._track_phase()
                     obs, rew, term, trunc, _info = self.env.step(action)
+                    self._record_control_step()
                     self._capture_frame()
                     resets = self._process_dones(rew, term, trunc)
                     if resets:
@@ -2277,6 +2347,7 @@ class Evaluator:
     def run(self) -> None:
         self.setup()
         try:
+            self._start_rtf_timer()
             if self.inference_mode == "sync":
                 self._run_sync()
             else:
@@ -2284,6 +2355,7 @@ class Evaluator:
         except KeyboardInterrupt:
             print("\n[INFO] Interrupted by user.")
         finally:
+            self._rtf_wall_t_end = time.monotonic()
             for writer in self._video_writers.values():
                 writer.close()
             self._report()
@@ -2304,6 +2376,18 @@ class Evaluator:
         lengths = [r["length"] for r in self.results]
         avg_diff_vals = [r["avg_diff"] for r in self.results if "avg_diff" in r]
         avg_jerk_vals = [r["avg_jerk"] for r in self.results if "avg_jerk" in r]
+        wall_elapsed_s = self._rtf_wall_elapsed_s()
+        sim_elapsed_s = self._rtf_sim_elapsed_s
+        measured_rtf = sim_elapsed_s / wall_elapsed_s if wall_elapsed_s > 1e-6 else 0.0
+        latency_metrics = {
+            "samples": len(self._latency_wall_ms),
+            "mean_wall_ms": round(float(np.mean(self._latency_wall_ms)), 4)
+            if self._latency_wall_ms else 0.0,
+            "mean_sim_ms": round(float(np.mean(self._latency_sim_ms)), 4)
+            if self._latency_sim_ms else 0.0,
+            "mean_rtf_used": round(float(np.mean(self._latency_rtf)), 4)
+            if self._latency_rtf else 0.0,
+        }
 
         summary = {
             "config": {
@@ -2343,6 +2427,10 @@ class Evaluator:
                 "std_length": round(float(np.std(lengths)), 2),
                 "mean_avg_diff": round(float(np.mean(avg_diff_vals)), 4) if avg_diff_vals else 0,
                 "mean_avg_jerk": round(float(np.mean(avg_jerk_vals)), 4) if avg_jerk_vals else 0,
+                "sim_elapsed_s": round(sim_elapsed_s, 4),
+                "wall_elapsed_s": round(wall_elapsed_s, 4),
+                "real_time_factor": round(measured_rtf, 4),
+                "real_latency_conversion": latency_metrics,
             },
             "episodes": self.results,
         }
@@ -2361,6 +2449,17 @@ class Evaluator:
         print(f"  Success     : {successes}/{n} = {successes / n * 100:.1f}%")
         print(f"  Return      : {np.mean(returns):.2f} ± {np.std(returns):.2f}")
         print(f"  Length      : {np.mean(lengths):.1f} ± {np.std(lengths):.1f}")
+        print(
+            f"  RTF         : {measured_rtf:.3f} "
+            f"(sim={sim_elapsed_s:.2f}s, wall={wall_elapsed_s:.2f}s)"
+        )
+        if self.use_real_latency and self._latency_wall_ms:
+            print(
+                "  Latency     : "
+                f"wall={latency_metrics['mean_wall_ms']:.1f}ms -> "
+                f"sim={latency_metrics['mean_sim_ms']:.1f}ms "
+                f"(mean RTF={latency_metrics['mean_rtf_used']:.3f})"
+            )
         if avg_jerk_vals:
             print(f"  Smoothness  : diff={np.mean(avg_diff_vals):.4f}  jerk={np.mean(avg_jerk_vals):.4f}")
         if has_phase and phase_hist:
