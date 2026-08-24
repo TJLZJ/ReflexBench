@@ -3,7 +3,7 @@
 # All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""VLA Data Collection for Isaac Lab / EMBench tasks.
+"""VLA data collection for ReflexBench tasks.
 
 Actions recorded in the dataset are the **raw values sent to the controller**
 (after action_scale), NOT post-hoc state differences.  This guarantees that a
@@ -25,19 +25,20 @@ match the controller: ik_abs uses euler (roll, pitch, yaw) for rotation;
 ik_rel uses euler (roll, pitch, yaw) for the rotation delta.
 
 State (observations) is always in the **same format as the action**:
-- ``joint_pos`` → state = joint_positions + gripper
-- ``ik_abs`` / ``ik_rel`` → state = eef_pos + eef_orient (quat) + gripper
+- ``joint_pos`` -> state = joint_positions + gripper
+- ``ik_abs`` / ``ik_rel`` -> state = eef_pos + eef_orient (quat) + gripper
 
 Supports:
-- Any registered Isaac Lab / EMBench task (via --task)
+- Any registered ReflexBench task (via --task)
 - Configurable robot arm control frequency / dataset FPS (via --fps).
 - Optional camera image recording (auto-detected or specified)
-- Policy modes: trained checkpoint (skrl), random, zero, planning (cuRobo),
-  or teleoperation (SpaceMouse, IK relative control)
+- Policy modes: trained checkpoint (skrl), random, zero, task-specific planning
+  (cuRobo), or teleoperation (SpaceMouse, IK relative control). Conveyor Belt
+  Pick-and-Place requires a checkpoint and does not support planning.
 
 HDF5 output layout::
 
-    /attrs  → task, prompt, control_mode, action_format, state_format, fps, ...
+    /attrs  -> task, prompt, control_mode, action_format, state_format, fps, ...
     /data/demo_0/
         obs/
             gripper_state   (T, 1)          # always
@@ -52,18 +53,18 @@ Examples::
 
     # Trained IK-rel checkpoint, 10 FPS
     python collect_vla_data.py \\
-        --task PickPlace-Conveyor-Franka-DataCollection-v0 \\
+        --task ConveyorBeltPickAndPlace-Franka-DataCollection-v0 \\
         --policy checkpoint --checkpoint /path/to/model.pt \\
         --control ik_rel --fps 10
 
     # Random policy, joint pos control
     python collect_vla_data.py \\
-        --task PickPlace-Conveyor-Franka-v0 \\
+        --task ConveyorBeltPickAndPlace-Franka-v0 \\
         --policy random --num_episodes 50 --control joint_pos
 
     # SpaceMouse teleoperation (auto: num_envs=1, control=ik_rel)
     python collect_vla_data.py \\
-        --task PickPlace-Conveyor-Franka-DataCollection-v0 \\
+        --task ConveyorBeltPickAndPlace-Franka-DataCollection-v0 \\
         --policy teleoperation --num_episodes 20 \\
         --pos_sensitivity 0.4 --rot_sensitivity 0.8
 """
@@ -81,7 +82,7 @@ from isaaclab.app import AppLauncher
 # CLI
 # ---------------------------------------------------------------------------
 parser = argparse.ArgumentParser(
-    description="VLA Data Collection for Isaac Lab / EMBench tasks.",
+    description="VLA data collection for ReflexBench tasks.",
     formatter_class=argparse.RawDescriptionHelpFormatter,
 )
 
@@ -91,19 +92,20 @@ g_task.add_argument(
     "--policy", type=str, default="checkpoint",
     choices=["checkpoint", "random", "zero", "planning", "teleoperation"],
     help="Policy to drive data collection (default: checkpoint). "
-         "'planning' uses cuRobo trajectory planning for all phases. "
+         "'planning' uses a task-specific cuRobo policy where supported; "
+         "Conveyor Belt Pick-and-Place requires 'checkpoint'. "
          "'teleoperation' uses SpaceMouse for human teleoperation (forces num_envs=1, control=ik_rel).",
 )
 g_task.add_argument(
     "--planning_speed", type=float, default=1.0,
-    help="Planning policy: trajectory speed scale (default: 1.5). "
+    help="Planning policy: trajectory speed scale (default: 1.0). "
          ">1 = faster (fewer interpolated points), e.g. 2.0 for ~2x speed.",
 )
 g_task.add_argument("--checkpoint", type=str, default=None, help="Path to skrl .pt checkpoint")
 g_task.add_argument(
     "--control", type=str, default="joint_pos",
     choices=["joint_pos", "ik_abs", "ik_rel"],
-    help="RL policy control mode matching the trained checkpoint "
+    help="Policy control mode matching the environment and checkpoint "
          "(joint_pos: 7+1, ik_abs: 6+1 abs pose, ik_rel: 6+1 rel pose). Default: joint_pos",
 )
 
@@ -162,6 +164,12 @@ g_hw.add_argument("--disable_fabric", action="store_true", default=False)
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
+task_key = args_cli.task.lower().replace("-", "_")
+if args_cli.policy == "planning" and "conveyorbeltpickandplace" in task_key.replace("_", ""):
+    parser.error(
+        "Conveyor Belt Pick-and-Place does not support --policy planning; "
+        "use --policy checkpoint with --checkpoint instead."
+    )
 args_cli.enable_cameras = True
 
 app_launcher = AppLauncher(args_cli)
@@ -183,7 +191,7 @@ from isaaclab.utils.math import subtract_frame_transforms  # noqa: E402
 import isaaclab_tasks  # noqa: F401, E402
 from isaaclab_tasks.utils import parse_env_cfg  # noqa: E402
 
-import EMBench.tasks  # noqa: F401, E402
+import reflexbench.tasks  # noqa: F401, E402
 
 from task_prompts import resolve_prompt as _resolve_task_prompt  # noqa: E402
 
@@ -274,7 +282,7 @@ def _load_skrl_cfg(task_name: str) -> dict:
         return yaml.safe_load(f)
 
 
-# Control mode → action format mapping.
+# Control mode -> action format mapping.
 # The action format is fully determined by which controller the env uses;
 # recording anything else would break eval-time consistency.
 _CONTROL_TO_ACTION_FMT: dict[str, str] = {
@@ -316,7 +324,7 @@ def _resolve_output_path(task_name: str, requested_output: str | None, base_dir:
 
 
 class VLADataCollector:
-    """Generic VLA data collector for any Isaac Lab / EMBench task."""
+    """Generic VLA data collector for any ReflexBench task."""
 
     ARM_ACTION_SCALE = 0.1
     PHASE3_GRIPPER_DELAY = 3
@@ -349,7 +357,7 @@ class VLADataCollector:
         self.rot_sensitivity: float = args.rot_sensitivity
         # Balanced binning
         task_name = self.task.lower()
-        if "tossintobox" in task_name or "toss_into_box" in task_name:
+        if "ballthrowing" in task_name or "ball_throwing" in task_name:
             self.success_terminal_phase = 2
         else:
             self.success_terminal_phase = 4
@@ -370,13 +378,13 @@ class VLADataCollector:
         # Teleoperation forces single-env IK relative control
         if self.policy_mode == "teleoperation":
             if self.num_envs != 1:
-                # print(f"[INFO] Teleoperation: overriding num_envs {self.num_envs} → 1")
+                # print(f"[INFO] Teleoperation: overriding num_envs {self.num_envs} -> 1")
                 self.num_envs = 1
             if self.control_mode != "ik_rel":
-                # print(f"[INFO] Teleoperation: overriding control '{self.control_mode}' → 'ik_rel'")
+                # print(f"[INFO] Teleoperation: overriding control '{self.control_mode}' -> 'ik_rel'")
                 self.control_mode = "ik_rel"
 
-        # Action and state format are determined by the control mode — state
+        # Action and state format are determined by the control mode - state
         # matches action so that eval uses the same controller and observation space.
         self.action_fmt: str = _CONTROL_TO_ACTION_FMT[self.control_mode]
         self.state_fmt: str = "joint" if self.control_mode == "joint_pos" else "eef_pose"
@@ -426,8 +434,8 @@ class VLADataCollector:
                 env_cfg.robot_control_freq = self.target_fps
             actual_freq = 1.0 / (env_cfg.sim.dt * new_dec)
             # print(
-            #     f"[INFO] --fps {self.target_fps} → control freq: "
-            #     f"{old_freq:.1f} Hz → {actual_freq:.1f} Hz "
+            #     f"[INFO] --fps {self.target_fps} -> control freq: "
+            #     f"{old_freq:.1f} Hz -> {actual_freq:.1f} Hz "
             #     f"(decimation={new_dec}, sim_dt={env_cfg.sim.dt})"
             # )
 
@@ -441,11 +449,11 @@ class VLADataCollector:
         self.base_env = gym.make(self.task, cfg=env_cfg)
         self.menv: ManagerBasedRLEnv = self.base_env.unwrapped
 
-        # For pick_place_conveyor: success = object in box (not max_phase)
+        # For conveyor_belt_pick_and_place: success = object in box (not max_phase)
         self._success_object_in_box = None
         if "pickplace" in self.task.lower():
             try:
-                from EMBench.tasks.manager_based.pick_place_conveyor.mdp.terminations import (
+                from reflexbench.tasks.manager_based.conveyor_belt_pick_and_place.mdp.terminations import (
                     object_in_box,
                 )
                 self._success_object_in_box = object_in_box
@@ -677,7 +685,7 @@ class VLADataCollector:
 
         def _on_discard():
             self._teleop_discard = True
-            # print("[TELEOP] Right button pressed — episode will be discarded & env reset")
+            # print("[TELEOP] Right button pressed - episode will be discarded & env reset")
 
         self.teleop_interface = Se3SpaceMouse(
             Se3SpaceMouseCfg(
@@ -697,41 +705,36 @@ class VLADataCollector:
         self.menv.enable_ik_override = False
         ctrl_dt = self.sim_dt * self.decimation
         task_name = self.task.lower()
-        if "tossintobox" in task_name or "toss_into_box" in task_name:
-            from planning_policy import TossIntoBoxPlanningPolicy
+        if "ballthrowing" in task_name or "ball_throwing" in task_name:
+            from planning_policy import BallThrowingPlanningPolicy
 
-            policy_cls = TossIntoBoxPlanningPolicy
-            policy_name = "toss swing"
+            policy_cls = BallThrowingPlanningPolicy
+            policy_name = "ball-throwing swing"
         elif "ballcatch" in task_name or "ball_catching" in task_name:
             from planning_policy import BallCatchingPlanningPolicy
 
             policy_cls = BallCatchingPlanningPolicy
             policy_name = "ball catching intercept"
-        elif "panflip" in task_name or "pan_flipping" in task_name:
-            from planning_policy import PanFlippingPlanningPolicy
+        elif "rotatingpeginsertion" in task_name or "rotating_peg_insertion" in task_name:
+            from planning_policy import RotatingPegInsertionPlanningPolicy
 
-            policy_cls = PanFlippingPlanningPolicy
-            policy_name = "pan flipping toss library"
-        elif "rotatingdisc" in task_name or "rotating_disc" in task_name:
-            from planning_policy import RotatingDiscInsertionPlanningPolicy
+            policy_cls = RotatingPegInsertionPlanningPolicy
+            policy_name = "rotating peg insertion hover-descend"
+        elif "rollingballinterception" in task_name or "rolling_ball_interception" in task_name:
+            from planning_policy import RollingBallInterceptionPlanningPolicy
 
-            policy_cls = RotatingDiscInsertionPlanningPolicy
-            policy_name = "rotating disc insertion hover-descend"
-        elif "orangeinterception" in task_name or "orange_interception" in task_name:
-            from planning_policy import OrangeInterceptionPlanningPolicy
-
-            policy_cls = OrangeInterceptionPlanningPolicy
-            policy_name = "orange interception ramp-exit"
+            policy_cls = RollingBallInterceptionPlanningPolicy
+            policy_name = "rolling-ball interception"
         elif "whackamole" in task_name or "whack_a_mole" in task_name:
             from planning_policy import WhackAMolePlanningPolicy
 
             policy_cls = WhackAMolePlanningPolicy
             policy_name = "whack-a-mole reactive strike"
         else:
-            from planning_policy import CuRoboPlanningPolicy
-
-            policy_cls = CuRoboPlanningPolicy
-            policy_name = "cuRobo MotionGen"
+            raise ValueError(
+                f"Task '{self.task}' does not have a planning policy. "
+                "Use a supported planning task or select another --policy mode."
+            )
 
         self.planning_policy = policy_cls(
             self.menv,
@@ -972,7 +975,7 @@ class VLADataCollector:
         # print(f"  State format : {self.state_fmt} (same as action)")
         # print(f"  Action format: {self.action_fmt}  (dim={self.action_dim})")
         # print(f"  Action scale : {self.action_scale} (arm only, gripper unchanged)")
-        # print(f"  EEF orient   : quat (w,x,y,z) — matches controller")
+        # print(f"  EEF orient   : quat (w,x,y,z) - matches controller")
         # print(f"  Ctrl/FPS     : {self.actual_fps:.1f} Hz")
         # print(f"  Cameras      : {self.cam_names or 'none'}")
         # print(f"  Save failed  : {self.save_failed}")
@@ -1014,7 +1017,7 @@ class VLADataCollector:
                 action = self._apply_phase3_gripper_override(action)
 
                 # Record the final action sent to the env.
-                # joint_pos: target = current_joint + arm_scale × final env action
+                # joint_pos: target = current_joint + arm_scale * final env action
                 # ik modes: record the final env action as-is.
                 robot = self.menv.scene["robot"]
                 for eid in range(self.num_envs):
@@ -1041,7 +1044,7 @@ class VLADataCollector:
                     self.attempts += 1
                     self._episode_index = self.attempts
 
-                    # Success phase can be task-specific (TossIntoBox completes at phase 2).
+                    # Success phase can be task-specific (BallThrowing completes at phase 2).
                     terminal_phase = -1
                     if hasattr(self.menv, "_terminal_task_phase"):
                         terminal_phase = self.menv._terminal_task_phase[eid].item()
@@ -1063,7 +1066,7 @@ class VLADataCollector:
             self.base_env.close()
             rate = self.saved / max(1, self.attempts) * 100
             # print(f"\n{'=' * 60}")
-            # print(f"  Saved {self.saved} episodes → {self.output_path}")
+            # print(f"  Saved {self.saved} episodes -> {self.output_path}")
             # print(f"  Attempts: {self.attempts}  Success rate: {rate:.1f}%")
             # print(f"{'=' * 60}\n")
 

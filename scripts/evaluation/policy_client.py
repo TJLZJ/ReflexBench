@@ -43,9 +43,9 @@ class PolicyClient:
     """HTTP client that talks to a policy server over REST.
 
     Endpoints consumed:
-        GET  /info    → model metadata (action_dim, action_horizon, …)
-        POST /predict → batched inference
-        POST /reset   → episode-reset notification (optional, best-effort)
+        GET  /info    -> model metadata (action_dim, action_horizon, …)
+        POST /predict -> batched inference
+        POST /reset   -> episode-reset notification (optional, best-effort)
     """
 
     def __init__(self, server_url: str, timeout: float = 120.0):

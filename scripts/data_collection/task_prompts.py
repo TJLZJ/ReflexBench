@@ -7,7 +7,7 @@
 Keyed by the task slug produced by :func:`_task_slug` in both
 ``collect_vla_data.py`` and ``convert_to_lerobot.py``.  Accessed via
 :func:`resolve_prompt_from_task`, which normalizes any Gym id (e.g.
-``PickPlace-Conveyor-Franka-DataCollection-v0``) into the same slug.
+``ConveyorBeltPickAndPlace-Franka-DataCollection-v0``) into the same slug.
 
 Keep the wording short, action-driven, and English-only; VLA tokenizers
 handle these best.  If a slug is missing, we fall back to
@@ -26,40 +26,34 @@ LEGACY_DEFAULT_PROMPT: str = "manipulate the object"
 # Keys match the slug produced by ``_task_slug`` in ``collect_vla_data.py``
 # and ``convert_to_lerobot.py`` (suffixes + robot tokens stripped, then joined
 # by underscore).  We also register the "spelled-out" variant (e.g.
-# ``pick_place_conveyor``) as a synonym for humans who call the resolver
+# ``conveyor_belt_pick_and_place``) as a synonym for humans who call the resolver
 # directly with task profile names.
-_PICK_PLACE_CONVEYOR = (
+_CONVEYOR_BELT_PICK_AND_PLACE = (
     "pick up the cube from the moving conveyor and place it into the bin"
 )
 _WHACK_A_MOLE = "hit the mole that pops up on the board with the closed gripper"
 _BALL_CATCHING = (
     "hold the container with the gripper and catch the thrown ball in the container"
 )
-_ORANGE_INTERCEPTION = (
-    "hold the container with the gripper and catch the orange "
-    "rolling down the ramp in the container"
-)
-_ROTATING_DISC_INSERTION = "insert the peg into the hole on the rotating disc"
-_PAN_FLIPPING = "flip the object in the pan"
-_TOSS_INTO_BOX = "toss the ball into the bin"
+_ROLLING_BALL_INTERCEPTION = "catch the ball rolling down the ramp with the container"
+_ROTATING_PEG_INSERTION = "insert the peg into the hole on the rotating disc"
+_BALL_THROWING = "throw the ball into the bin"
 
 TASK_PROMPTS: dict[str, str] = {
     # slug as produced by `_task_slug(gym_id)`:
-    "pickplace_conveyor": _PICK_PLACE_CONVEYOR,
+    "conveyorbeltpickandplace": _CONVEYOR_BELT_PICK_AND_PLACE,
     "whackamole": _WHACK_A_MOLE,
     "ballcatching": _BALL_CATCHING,
-    "orangeinterception": _ORANGE_INTERCEPTION,
-    "rotatingdiscinsertion": _ROTATING_DISC_INSERTION,
-    "panflipping": _PAN_FLIPPING,
-    "tossintobox": _TOSS_INTO_BOX,
+    "rollingballinterception": _ROLLING_BALL_INTERCEPTION,
+    "rotatingpeginsertion": _ROTATING_PEG_INSERTION,
+    "ballthrowing": _BALL_THROWING,
     # human-readable profile names (also accepted):
-    "pick_place_conveyor": _PICK_PLACE_CONVEYOR,
+    "conveyor_belt_pick_and_place": _CONVEYOR_BELT_PICK_AND_PLACE,
     "whack_a_mole": _WHACK_A_MOLE,
     "ball_catching": _BALL_CATCHING,
-    "orange_interception": _ORANGE_INTERCEPTION,
-    "rotating_disc_insertion": _ROTATING_DISC_INSERTION,
-    "pan_flipping": _PAN_FLIPPING,
-    "toss_into_box": _TOSS_INTO_BOX,
+    "rolling_ball_interception": _ROLLING_BALL_INTERCEPTION,
+    "rotating_peg_insertion": _ROTATING_PEG_INSERTION,
+    "ball_throwing": _BALL_THROWING,
 }
 
 
@@ -68,13 +62,13 @@ def _slugify(task_name: str) -> str:
 
     Mirrors ``_task_slug`` in ``collect_vla_data.py`` / ``convert_to_lerobot.py``:
     strips known suffixes and robot tokens, then joins with underscores.
-    Also accepts already-slugified inputs like ``pick_place_conveyor``.
+    Also accepts already-slugified inputs like ``conveyor_belt_pick_and_place``.
     """
     if not task_name:
         return ""
     normalized = task_name.lower().strip()
 
-    # Already a slug (no dashes) → just return as-is (after normalizing underscores).
+    # Already a slug (no dashes) -> just return as-is (after normalizing underscores).
     if "-" not in normalized and "_" in normalized:
         return normalized
 

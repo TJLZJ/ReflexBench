@@ -4,13 +4,13 @@ Each profile contains:
 - gym_id: Registered Gym environment name (uses DataCollection-v0 so that
   evaluation shares exactly the same scene, cameras and reset events as the
   data-collection pipeline, including the ``mark_wrist_cam_usd_dirty`` Fabric
-  workaround; see ``md_file/problem/wrist_cam_inconsistency_report.md``)
+  workaround)
 - action_scale: Scaling factor for arm joint-relative actions
 - success_type: How to determine episode success
 - phase_names: Human-readable names for task phases (diagnostics)
 - has_ik_override: Whether to disable env's built-in IK override
 - WhackAMole-specific popup timing overrides
-- PickPlace-Conveyor box ranges for object_in_box check
+- ConveyorBeltPickAndPlace box ranges for object_in_box check
 
 Helper functions:
 - check_success(): Evaluate success for a given task profile
@@ -23,13 +23,13 @@ from __future__ import annotations
 import torch
 
 
-# ════════════════════════════════════════════════════════════
+# ============================================================
 #  Task Profiles Registry
-# ════════════════════════════════════════════════════════════
+# ============================================================
 
 TASK_PROFILES: dict[str, dict] = {
-    "pick_place_conveyor": {
-        "gym_id": "PickPlace-Conveyor-Franka-DataCollection-v0",
+    "conveyor_belt_pick_and_place": {
+        "gym_id": "ConveyorBeltPickAndPlace-Franka-DataCollection-v0",
         "action_scale": 0.1,
         "has_ik_override": True,
         "short_circuit_success": True,
@@ -51,8 +51,8 @@ TASK_PROFILES: dict[str, dict] = {
             0: "wait", 1: "launch", 2: "predict", 3: "position", 4: "catch",
         },
     },
-    "orange_interception": {
-        "gym_id": "OrangeInterception-Franka-DataCollection-v0",
+    "rolling_ball_interception": {
+        "gym_id": "RollingBallInterception-Franka-DataCollection-v0",
         "action_scale": 0.1,
         "has_ik_override": False,
         "short_circuit_success": True,
@@ -75,8 +75,8 @@ TASK_PROFILES: dict[str, dict] = {
             0: "wait popup", 1: "move", 2: "strike", 3: "return", 4: "done",
         },
     },
-    "toss_into_box": {
-        "gym_id": "TossIntoBox-Franka-DataCollection-v0",
+    "ball_throwing": {
+        "gym_id": "BallThrowing-Franka-DataCollection-v0",
         "action_scale": 0.1,
         "has_ik_override": False,
         "short_circuit_success": True,
@@ -85,8 +85,8 @@ TASK_PROFILES: dict[str, dict] = {
             0: "swing", 1: "release", 2: "in box",
         },
     },
-    "rotating_disc_insertion": {
-        "gym_id": "RotatingDiscInsertion-Franka-DataCollection-v0",
+    "rotating_peg_insertion": {
+        "gym_id": "RotatingPegInsertion-Franka-DataCollection-v0",
         "action_scale": 0.1,
         "has_ik_override": False,
         "short_circuit_success": True,
@@ -108,9 +108,9 @@ def resolve_profile(name_or_gym_id: str) -> dict | None:
     return None
 
 
-# ════════════════════════════════════════════════════════════
+# ============================================================
 #  Success Checking
-# ════════════════════════════════════════════════════════════
+# ============================================================
 
 def check_success(manager_env, task_profile: dict, env_id: int = 0) -> bool:
     """Evaluate success for a single env according to the task profile."""
@@ -147,9 +147,9 @@ def check_success(manager_env, task_profile: dict, env_id: int = 0) -> bool:
     return False
 
 
-# ════════════════════════════════════════════════════════════
+# ============================================================
 #  WhackAMole Eval Overrides
-# ════════════════════════════════════════════════════════════
+# ============================================================
 
 def apply_whack_a_mole_eval_overrides(manager_env, task_profile: dict | None) -> None:
     """Override popup timing for WhackAMole evaluation."""
@@ -172,15 +172,15 @@ def apply_whack_a_mole_eval_overrides(manager_env, task_profile: dict | None) ->
     manager_env.popup_start_times.copy_(start_times)
 
 
-# ════════════════════════════════════════════════════════════
+# ============================================================
 #  Phase Tracker
-# ════════════════════════════════════════════════════════════
+# ============================================================
 
 def install_phase_tracker(manager_env) -> bool:
     """Patch _reset_idx to capture task_phase at termination time."""
     manager_env._phase_at_term = -1
     if not hasattr(manager_env, "_reset_idx"):
-        print("  [WARN] _reset_idx not found — phase_at_term unavailable")
+        print("  [WARN] _reset_idx not found - phase_at_term unavailable")
         return False
     original_reset_idx = manager_env._reset_idx
 
@@ -194,9 +194,9 @@ def install_phase_tracker(manager_env) -> bool:
     return True
 
 
-# ════════════════════════════════════════════════════════════
+# ============================================================
 #  WhackAMole Debug Diagnostics
-# ════════════════════════════════════════════════════════════
+# ============================================================
 
 def debug_whack_a_mole_press(manager_env, step_idx: int, env_id: int = 0) -> None:
     """Print press-detection diagnostics for WhackAMole."""
@@ -253,9 +253,9 @@ def debug_whack_a_mole_press(manager_env, step_idx: int, env_id: int = 0) -> Non
     )
 
 
-# ════════════════════════════════════════════════════════════
+# ============================================================
 #  Smoothness Metrics
-# ════════════════════════════════════════════════════════════
+# ============================================================
 
 def calculate_smoothness(actions_list: list) -> tuple[float, float]:
     """Compute (avg_diff, avg_jerk) from a list of action arrays."""

@@ -81,7 +81,7 @@ def _resolve_output_dir(task_name: str, requested_output: str, base_dir: Path) -
 def _read_meta(f: h5py.File) -> dict:
     """Extract metadata from HDF5 attrs and first demo."""
     attrs = dict(f.attrs)
-    # Decode bytes → str
+    # Decode bytes -> str
     for k, v in attrs.items():
         if isinstance(v, bytes):
             attrs[k] = v.decode("utf-8")

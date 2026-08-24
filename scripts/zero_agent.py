@@ -5,7 +5,7 @@
 
 """Script to run an environment with a zero action agent.
 
-Supports both Isaac Lab (Template-*) and EMBench (e.g. PickPlace-Conveyor-Franka-v0) envs.
+Supports all registered ReflexBench environments.
 Use scripts/list_envs.py to list available task names.
 """
 
@@ -17,7 +17,7 @@ from isaaclab.app import AppLauncher
 
 # add argparse arguments
 parser = argparse.ArgumentParser(
-    description="Zero agent for Isaac Lab / EMBench environments."
+    description="Zero-action smoke test for ReflexBench environments."
 )
 parser.add_argument(
     "--disable_fabric", action="store_true", default=False, help="Disable fabric and use USD I/O operations."
@@ -28,7 +28,7 @@ parser.add_argument(
     "--task",
     type=str,
     default=None,
-    help="Task name (e.g. PickPlace-Conveyor-Franka-v0, or Template-*). Use list_envs.py to list.",
+    help="Task name (e.g. ConveyorBeltPickAndPlace-Franka-v0). Use list_envs.py to list.",
 )
 # append AppLauncher cli args
 AppLauncher.add_app_launcher_args(parser)
@@ -47,15 +47,15 @@ import torch
 import isaaclab_tasks  # noqa: F401
 from isaaclab_tasks.utils import parse_env_cfg
 
-import EMBench.tasks  # noqa: F401
-from EMBench.reset_utils import seed_everything
+import reflexbench.tasks  # noqa: F401
+from reflexbench.reset_utils import seed_everything
 
 
 def main():
-    """Zero actions agent with Isaac Lab / EMBench environment."""
+    """Run zero actions in a ReflexBench environment."""
     if args_cli.task is None:
         raise SystemExit(
-            "Missing --task. Example: --task PickPlace-Conveyor-Franka-v0 . "
+            "Missing --task. Example: --task ConveyorBeltPickAndPlace-Franka-v0 . "
             "Run 'python scripts/list_envs.py' to list available tasks."
         )
     # parse configuration

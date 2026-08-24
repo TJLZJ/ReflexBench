@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2022-2026, EMBench Project Developers.
+# Copyright (c) 2022-2026, ReflexBench Project Developers.
 # SPDX-License-Identifier: BSD-3-Clause
 
 """Evaluate policies under simulated inference latency via a remote policy server.
@@ -8,15 +8,15 @@ Time model
 ~~~~~~~~~~
 This script models **two independent frequencies** in the deployment loop:
 
-1. **Control frequency** (``--ctrl_freq``, Hz) — how often the robot
+1. **Control frequency** (``--ctrl_freq``, Hz) - how often the robot
    consumes an action.  One ``env.step()`` advances the sim by
    ``decimation`` physics sub-steps; ``ctrl_freq = sim_freq / decimation``.
-   Example: ``--ctrl_freq 100`` → one action is executed every 10 ms.
+   Example: ``--ctrl_freq 100`` -> one action is executed every 10 ms.
 
-2. **Inference frequency** (``--infer_freq``, Hz) — how often a new
+2. **Inference frequency** (``--infer_freq``, Hz) - how often a new
    action chunk is produced by the policy.  Internally stored as an
    **inference period** in milliseconds: ``infer_period_ms = 1000 /
-   infer_freq``.  Example: ``--infer_freq 25`` → one chunk every 40 ms.
+   infer_freq``.  Example: ``--infer_freq 25`` -> one chunk every 40 ms.
 
 Internally all durations use ms and are converted to physics sub-steps::
 
@@ -42,7 +42,7 @@ Simulated Synchronous Inference (``--inference_mode sync``)
     2. Advance physics by ``infer_period_ms`` with a **freeze-arm**
        action (latency penalty).  Sub-control-step remainders are
        handled via ``advance_sim`` when available.
-    3. Execute the **just-returned** action chunk — one action per
+    3. Execute the **just-returned** action chunk - one action per
        control step, up to ``execution_horizon`` steps.
     4. Repeat from 1.
 
@@ -78,7 +78,7 @@ How to use
 
        python eval.py --task <TASK> --server_url <URL> [options]
 
-3. Required: ``--task`` (e.g. PickPlace-Conveyor-Franka-v0),
+3. Required: ``--task`` (e.g. ConveyorBeltPickAndPlace-Franka-v0),
    ``--server_url`` (e.g. http://localhost:8000).
 
 4. Recommended options (pass both frequencies explicitly):
@@ -88,26 +88,26 @@ How to use
    ``--state_format auto|joint|eef_pose|both``,
    ``--orientation_rep quat|euler`` (default quat, same as collect),
    ``--num_episodes``, ``--output results.json``.  With ``--state_format auto``
-   (default) state follows control (joint_pos→joint, ik_abs|ik_rel→eef_pose),
+   (default) state follows control (joint_pos -> joint, ik_abs|ik_rel -> eef_pose),
    matching data collection.
 
 Usage examples
 --------------
     # Sync, control 100 Hz + inference 10 Hz (100 ms period), state obs, 50 episodes
-    python eval.py --task PickPlace-Conveyor-Franka-v0 \\
+    python eval.py --task ConveyorBeltPickAndPlace-Franka-v0 \\
         --server_url http://localhost:8000 \\
         --ctrl_freq 100 --inference_mode sync --infer_freq 10 \\
         --num_episodes 50 --output results_sync.json
 
-    # Async, real latency, VLA + IK absolute (state_format=auto → eef_pose, orient=quat like collect)
-    python eval.py --task PickPlace-Conveyor-Franka-DataCollection-v0 \\
+    # Async, real latency, VLA + IK absolute (state_format=auto -> eef_pose, orient=quat like collect)
+    python eval.py --task ConveyorBeltPickAndPlace-Franka-DataCollection-v0 \\
         --server_url http://localhost:8000 \\
         --ctrl_freq 100 --inference_mode async --use_real_latency \\
         --control ik_abs --obs_mode vla --task_description "pick up the object" \\
         --num_episodes 20 --output results_async.json
 
     # Control 25 Hz + inference 25 Hz (matched frequencies), joint pos
-    python eval.py --task PickPlace-Conveyor-Franka-v0 \\
+    python eval.py --task ConveyorBeltPickAndPlace-Franka-v0 \\
         --server_url http://localhost:8000 \\
         --ctrl_freq 25 --infer_freq 25 --control joint_pos
 """
@@ -120,7 +120,7 @@ from datetime import datetime
 
 from isaaclab.app import AppLauncher
 
-# ───────────────────────── CLI ───────────────────────── #
+# ------------------------- CLI ------------------------- #
 
 parser = argparse.ArgumentParser(
     description="Evaluate policies with simulated inference latency.",
@@ -135,7 +135,7 @@ g_task.add_argument(
     "--task_profile",
     type=str,
     default=None,
-    help="Task profile name from task_profiles.py (e.g. pick_place_conveyor). "
+    help="Task profile name from task_profiles.py (e.g. conveyor_belt_pick_and_place). "
     "Enables task-specific success criteria, action_scale, camera config, etc.",
 )
 
@@ -243,7 +243,7 @@ g_obs.add_argument(
     type=int,
     default=1,
     help="Number of recent camera frames sent to the policy per inference "
-    "(oldest→newest). E.g. 2 sends the current frame and the previous one. "
+    "(oldest -> newest). E.g. 2 sends the current frame and the previous one. "
     "Default: 1 (current frame only). Server payload uses nested lists when >1.",
 )
 g_obs.add_argument(
@@ -322,7 +322,7 @@ if args_cli.obs_mode == "vla" or args_cli.video_dir:
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
 
-# ───────────────── Post-launcher imports ─────────────── #
+# ----------------- Post-launcher imports --------------- #
 
 import json  # noqa: E402
 import math  # noqa: E402
@@ -343,8 +343,8 @@ from isaaclab.envs import ManagerBasedRLEnv  # noqa: E402
 import isaaclab_tasks  # noqa: F401, E402
 from isaaclab_tasks.utils import parse_env_cfg  # noqa: E402
 
-import EMBench.tasks  # noqa: F401, E402
-from EMBench.reset_utils import clone_obs_buf, refresh_manager_observations, seed_everything  # noqa: E402
+import reflexbench.tasks  # noqa: F401, E402
+from reflexbench.reset_utils import clone_obs_buf, refresh_manager_observations, seed_everything  # noqa: E402
 from policy_client import PolicyClient, encode_images_base64  # noqa: E402
 from task_profiles import (  # noqa: E402
     TASK_PROFILES,
@@ -398,7 +398,7 @@ else:
             f"but got '{args_cli.task_profile}'."
         )
 
-# Control mode → action format (same as collect_vla_data.py for eval/collect consistency)
+# Control mode -> action format (same as collect_vla_data.py for eval/collect consistency)
 _CONTROL_TO_ACTION_FMT: dict[str, str] = {
     "joint_pos": "abs_joint",
     "ik_abs": "abs_eef_pose",
@@ -406,7 +406,7 @@ _CONTROL_TO_ACTION_FMT: dict[str, str] = {
 }
 
 
-# ─────────────────── Local ACT Model ────────────────────── #
+# ------------------- Local ACT Model ---------------------- #
 
 
 def _ensure_lerobot_importable():
@@ -460,7 +460,7 @@ def load_act_model(model_path: str, temporal_ensemble_coeff: float | None = None
     return policy, preprocessor, postprocessor, device
 
 
-# ─────────────────── Video Writer ────────────────────── #
+# ------------------- Video Writer ---------------------- #
 
 
 class AsyncVideoWriter:
@@ -518,7 +518,7 @@ class AsyncVideoWriter:
         import av as _av
         from fractions import Fraction
 
-        # env_id → (container, stream, frame_count, temp_path)
+        # env_id -> (container, stream, frame_count, temp_path)
         writers: dict[int, tuple[_av.container.OutputContainer, _av.stream.Stream, int, str]] = {}
 
         def _open(env_id: int) -> None:
@@ -606,7 +606,7 @@ class AsyncVideoWriter:
                         pass
 
 
-# ─────────────────────── Evaluator ───────────────────── #
+# ----------------------- Evaluator --------------------- #
 
 
 class Evaluator:
@@ -680,7 +680,7 @@ class Evaluator:
         self.seed: int = args.seed
         self.debug_whack: bool = args.debug_whack
 
-        # Output — bare filename auto-placed in eval_results/<profile>/
+        # Output - bare filename auto-placed in eval_results/<profile>/
         self.output_path: str | None = args.output
         if self.output_path and os.sep not in self.output_path and '/' not in self.output_path:
             profile_slug = args.task_profile or "default"
@@ -724,7 +724,7 @@ class Evaluator:
         self._latency_wall_ms: list[float] = []
         self._latency_sim_ms: list[float] = []
         self._latency_rtf: list[float] = []
-        # Per-env past camera frames for multi-frame policy inputs (cam → list per env)
+        # Per-env past camera frames for multi-frame policy inputs (cam -> list per env)
         self._image_histories: dict[str, list[list[np.ndarray]]] = {}
         self._warned_local_image_history: bool = False
 
@@ -738,7 +738,7 @@ class Evaluator:
         self._has_term_snapshot_hook: bool = False
         self.results: list[dict] = []
 
-    # ─────────────── Setup ─────────────── #
+    # --------------- Setup --------------- #
 
     def setup(self) -> None:
         # Seed
@@ -788,7 +788,7 @@ class Evaluator:
             env_cfg.decimation = new_dec
             actual_freq = 1.0 / (env_cfg.sim.dt * new_dec)
             print(
-                f"[INFO] Control freq override: {old_freq:.1f} Hz → {actual_freq:.1f} Hz "
+                f"[INFO] Control freq override: {old_freq:.1f} Hz -> {actual_freq:.1f} Hz "
                 f"(decimation {new_dec}, physics dt={env_cfg.sim.dt})"
             )
 
@@ -806,13 +806,13 @@ class Evaluator:
             self.menv.enable_ik_override = False
         if self.task_profile and self.task_profile.get("has_ik_override"):
             self.menv.enable_ik_override = False
-            print("  IK override DISABLED — policy controls the full episode")
+            print("  IK override DISABLED - policy controls the full episode")
 
         # Phase tracker
         self._has_phase_tracker = install_phase_tracker(self.menv)
 
         # Video: one writer per camera (fixed_cam, wrist_cam, etc.)
-        self._video_writers: dict[str, AsyncVideoWriter] = {}  # cam_name → writer
+        self._video_writers: dict[str, AsyncVideoWriter] = {}  # cam_name -> writer
         self._video_actual_dir: str | None = None
         if self.video_dir:
             video_cams = self._resolve_video_cams()
@@ -951,7 +951,7 @@ class Evaluator:
 
     @staticmethod
     def _quat_to_euler(q: torch.Tensor) -> torch.Tensor:
-        """Quaternion (w,x,y,z) → euler (roll, pitch, yaw).  (..., 4) → (..., 3)."""
+        """Quaternion (w,x,y,z) -> euler (roll, pitch, yaw).  (..., 4) -> (..., 3)."""
         w, x, y, z = q[..., 0], q[..., 1], q[..., 2], q[..., 3]
         roll = torch.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y))
         pitch = torch.asin(torch.clamp(2 * (w * y - z * x), -1.0, 1.0))
@@ -1018,9 +1018,9 @@ class Evaluator:
         if self.use_real_latency:
             if self.inference_mode == "async" and self.backend == "server":
                 print("  Async scheduler : realtime Future/pending chunks")
-                print("  Infer latency   : wall /predict latency × measured RTF")
+                print("  Infer latency   : wall /predict latency * measured RTF")
             else:
-                print("  Infer period    : wall inference time × measured RTF")
+                print("  Infer period    : wall inference time * measured RTF")
         else:
             infer_hz = 1000.0 / self.infer_period_ms if self.infer_period_ms > 0 else float('inf')
             print(
@@ -1289,7 +1289,7 @@ class Evaluator:
 
         return payload
 
-    # ───────── Phase / episode tracking ──────── #
+    # --------- Phase / episode tracking -------- #
 
     def _track_phase(self) -> None:
         """Snapshot max task_phase *before* the step that may trigger auto-reset."""
@@ -1300,7 +1300,7 @@ class Evaluator:
             if ph > self._max_phase[eid]:
                 self._max_phase[eid] = ph
 
-    # ─────────── Video capture ─────────── #
+    # ----------- Video capture ----------- #
 
     def _capture_frame(self) -> None:
         """Record camera frames after sim time advances and enqueue videos."""
@@ -1439,7 +1439,7 @@ class Evaluator:
             # envs. This is acceptable for num_envs=1 (the supported config
             # for temporal ensemble); for num_envs>1 with temporal ensemble
             # enabled, the buffer would get clipped whenever ANY env resets
-            # — the upstream LeRobot ensembler does not support per-env
+            # - the upstream LeRobot ensembler does not support per-env
             # state, so this is a known limitation, not a new one.
             self._reset_policy_state()
         return reset_ids
@@ -1447,7 +1447,7 @@ class Evaluator:
     def _done_enough(self) -> bool:
         return len(self.results) >= self.num_episodes
 
-    # ─────────── Common inference call ─────────── #
+    # ----------- Common inference call ----------- #
 
     def _build_local_obs(
         self,
@@ -1521,7 +1521,7 @@ class Evaluator:
         period_ms = self._real_latency_period_ms(wall_ms)
         self._last_action_align_ms = self._convert_real_latency_to_sim_ms(wall_ms)
 
-        # Return a (N, H, 8) tensor — placeholder filled per-step via _convert_abs_action
+        # Return a (N, H, 8) tensor - placeholder filled per-step via _convert_abs_action
         result = torch.zeros(
             (self.num_envs, max_h, 8), device=self.menv.device, dtype=torch.float32
         )
@@ -1530,7 +1530,7 @@ class Evaluator:
     def _convert_abs_action(self, h: int) -> torch.Tensor:
         """Convert raw absolute action at chunk index *h* to env-ready relative action.
 
-        Uses the **actual** current joint position for accurate abs→rel conversion,
+        Uses the **actual** current joint position for accurate abs -> rel conversion,
         matching the original eval_act_sync_chunk.py behaviour.
         """
         return self._convert_abs_action_from(self._raw_abs_chunks, h)
@@ -1720,9 +1720,9 @@ class Evaluator:
         period_ms = self._real_latency_period_ms(wall_ms)
         return actions, period_ms
 
-    # ═══════════════════════════════════════════════════════ #
+    # ======================================================= #
     #          Simulated Synchronous Inference                #
-    # ═══════════════════════════════════════════════════════ #
+    # ======================================================= #
 
     def _period_to_sim_steps(self, period_ms: float) -> int:
         """Convert an inference period in ms to number of physics sub-steps."""
@@ -1807,12 +1807,12 @@ class Evaluator:
         return freeze
 
     def _run_sync(self) -> None:
-        """Pause → infer → freeze-arm during inference period → execute H actions.
+        """Pause -> infer -> freeze-arm during inference period -> execute H actions.
 
         During the inference period (``infer_period_ms`` of world time), the
         arm is frozen at its current position (target = current joint pos)
         while physics continues. After that penalty window, the action chunk
-        is executed — one action per control step, up to ``execution_horizon``
+        is executed - one action per control step, up to ``execution_horizon``
         steps.
         """
         obs, _ = self._reset_env_for_episode()
@@ -1825,11 +1825,11 @@ class Evaluator:
         has_advance = hasattr(self.menv, "advance_sim")
 
         while not self._done_enough():
-            # ① Pause sim — capture observation and infer
+            # 1. Pause sim - capture observation and infer
             self._track_phase()
             acts, period_ms = self._infer(obs)
 
-            # ② Inference period: freeze arm (target=current), world continues
+            # 2. Inference period: freeze arm (target=current), world continues
             freeze = self._build_freeze_action()
             lat_sim = self._period_to_sim_steps(period_ms)
             full_ctrl = lat_sim // dec
@@ -1869,7 +1869,7 @@ class Evaluator:
                     if self._done_enough():
                         return
 
-            # ③ Execute chunk: one action per control step
+            # 3. Execute chunk: one action per control step
             H = acts.shape[1]
             for h in range(H):
                 self._track_phase()
@@ -1903,9 +1903,9 @@ class Evaluator:
                 if self._done_enough():
                     return
 
-    # ═══════════════════════════════════════════════════════ #
+    # ======================================================= #
     #         Simulated Asynchronous Inference                #
-    # ═══════════════════════════════════════════════════════ #
+    # ======================================================= #
 
     def _run_async_realtime(self) -> None:
         """Run true async server inference while control advances at ctrl_freq."""
@@ -2077,14 +2077,14 @@ class Evaluator:
                 )
 
     def _run_async(self) -> None:
-        """Pause → infer → execute *previous* chunk for one inference period.
+        """Pause -> infer -> execute *previous* chunk for one inference period.
 
         Each cycle advances sim by ``infer_period_ms`` worth of physics
         sub-steps.  The actions executed are always from the *previous*
         inference (one cycle stale), reproducing real-world pipelined
         deployment.
 
-        First cycle has no previous actions → freeze-arm actions.
+        First cycle has no previous actions -> freeze-arm actions.
         """
         if self.use_real_latency and self.backend == "server":
             self._run_async_realtime()
@@ -2187,7 +2187,7 @@ class Evaluator:
             return action
 
         while not self._done_enough():
-            # ① Pause sim — capture observation and infer
+            # 1. Pause sim - capture observation and infer
             self._track_phase()
             new_actions, period_ms = self._infer(obs)
             new_abs_chunks = (
@@ -2199,7 +2199,7 @@ class Evaluator:
                 if self._action_chunk_lengths is not None else None
             )
 
-            # ② Execute PREVIOUS chunk during the inference period
+            # 2. Execute PREVIOUS chunk during the inference period
             lat_sim = self._period_to_sim_steps(period_ms)
             full_ctrl = lat_sim // dec
             remainder = lat_sim % dec
@@ -2301,7 +2301,7 @@ class Evaluator:
                     if self._done_enough():
                         return
 
-            # ③ Store current result for the next cycle
+            # 3. Store current result for the next cycle
             # Invalidate per-env slices of the just-computed chunk for envs
             # that reset during this cycle: `new_actions` was produced from
             # the PRE-reset observation and would otherwise be executed as
@@ -2311,7 +2311,7 @@ class Evaluator:
             # joint (abs), gripper = maintain current open/close state.
             # NOTE: naive zero-fill is WRONG for `_raw_abs_chunks` because
             # those are absolute joint targets: abs=0 produces a huge
-            # negative rel delta (joint→0 attractor), worse than stale.
+            # negative rel delta (joint -> 0 attractor), worse than stale.
             _fill_freeze_for_resets(
                 new_actions,
                 new_abs_chunks,
@@ -2340,9 +2340,9 @@ class Evaluator:
             pending_abs_chunks = new_abs_chunks
             pending_action_lengths = new_action_lengths
 
-    # ═══════════════════════════════════════════════════════ #
+    # ======================================================= #
     #                    Entry point                          #
-    # ═══════════════════════════════════════════════════════ #
+    # ======================================================= #
 
     def run(self) -> None:
         self.setup()
@@ -2363,7 +2363,7 @@ class Evaluator:
                 self.client.close()
             self.env.close()
 
-    # ─────────── Reporting ─────────── #
+    # ----------- Reporting ----------- #
 
     def _report(self) -> None:
         n = len(self.results)
@@ -2475,10 +2475,10 @@ class Evaluator:
             os.makedirs(os.path.dirname(self.output_path) or ".", exist_ok=True)
             with open(self.output_path, "w") as f:
                 json.dump(summary, f, indent=2)
-            print(f"[INFO] Results → {self.output_path}")
+            print(f"[INFO] Results -> {self.output_path}")
 
 
-# ───────────────────── main ──────────────────────────── #
+# --------------------- main ---------------------------- #
 
 
 def main():

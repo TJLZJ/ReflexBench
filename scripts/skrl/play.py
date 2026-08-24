@@ -133,8 +133,8 @@ import isaaclab_tasks  # noqa: F401
 from isaaclab_tasks.utils import get_checkpoint_path
 from isaaclab_tasks.utils.hydra import hydra_task_config
 
-import EMBench.tasks  # noqa: F401
-from EMBench.reset_utils import seed_everything
+import reflexbench.tasks  # noqa: F401
+from reflexbench.reset_utils import seed_everything
 
 # config shortcuts
 if args_cli.agent is None:
