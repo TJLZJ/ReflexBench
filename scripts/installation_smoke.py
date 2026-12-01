@@ -47,10 +47,11 @@ try:
             rgb = env.unwrapped.scene[name].data.output["rgb"][0, ..., :3].cpu().numpy()
             assert rgb.shape == (224, 224, 3), (name, rgb.shape)
             assert rgb.max() > rgb.min(), f"blank image: {name}"
+            assert float(rgb.std()) > 2.0, f"near-uniform image: {name} (std={rgb.std()})"
             target = Path(args.output).with_name(name + ".png")
             target.parent.mkdir(parents=True, exist_ok=True)
             Image.fromarray(rgb).save(target)
-            result["cameras"][name] = {"shape": list(rgb.shape), "min": int(rgb.min()), "max": int(rgb.max()), "image": str(target)}
+            result["cameras"][name] = {"shape": list(rgb.shape), "min": int(rgb.min()), "max": int(rgb.max()), "std": float(rgb.std()), "image": str(target)}
     target = Path(args.output)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(result, indent=2) + "\n")

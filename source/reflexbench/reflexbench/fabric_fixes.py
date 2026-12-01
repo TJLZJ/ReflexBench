@@ -1,6 +1,7 @@
 """Workarounds for upstream Isaac Lab / Isaac Sim Fabric bugs."""
 from __future__ import annotations
 
+import os
 import re
 from typing import TYPE_CHECKING
 
@@ -70,6 +71,13 @@ def mark_wrist_cam_usd_dirty(
     if not hasattr(cam, "cfg") or not hasattr(cam.cfg, "offset"):
         return
 
+    # Isaac Sim 6 also needs this synchronization for a standalone fixed camera.
+    # Prime its lazy Fabric view before authoring the unchanged configured local
+    # matrix; otherwise the first pose read can overwrite it after reset.
+    sim6_camera_sync = os.environ.get("REFLEXBENCH_SIM6_CAMERA_SYNC") == "1"
+    if sim6_camera_sync and sensor_name == "fixed_cam" and getattr(cam, "_view", None) is not None:
+        cam._view.get_world_poses()
+
     if env_ids is None:
         ids: list[int] = list(range(env.num_envs))
     elif hasattr(env_ids, "tolist"):
@@ -132,3 +140,6 @@ def mark_wrist_cam_usd_dirty(
         hierarchy = getattr(cam._view, "_fabric_hierarchy", None)
         if hierarchy is not None:
             hierarchy.update_world_xforms()
+
+    if sim6_camera_sync and sensor_name == "wrist_cam":
+        mark_wrist_cam_usd_dirty(env, env_ids, sensor_name="fixed_cam")
