@@ -1,6 +1,9 @@
 """Finite installation check; zero actions do not measure policy performance."""
 import argparse
 import json
+import os
+import sys
+import traceback
 from pathlib import Path
 
 from isaaclab.app import AppLauncher
@@ -11,7 +14,7 @@ parser.add_argument("--steps", type=int, default=30)
 parser.add_argument("--output", required=True)
 AppLauncher.add_app_launcher_args(parser)
 args = parser.parse_args()
-app = AppLauncher(args, fast_shutdown=False).app
+app = AppLauncher(args).app
 
 import gymnasium as gym
 import torch
@@ -52,6 +55,13 @@ try:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(result, indent=2) + "\n")
     print("REFLEXBENCH_INSTALLATION_PASS " + json.dumps(result), flush=True)
+except BaseException:
+    # Kit's default fast shutdown exits the interpreter with code 0. Preserve
+    # a failed validation's traceback and nonzero exit code before teardown.
+    traceback.print_exc()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(1)
 finally:
     if env is not None:
         env.close()
