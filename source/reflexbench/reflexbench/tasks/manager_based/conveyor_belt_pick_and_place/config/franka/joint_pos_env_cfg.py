@@ -89,7 +89,7 @@ class FrankaConveyorBeltPickAndPlaceEnvCfg(ConveyorBeltPickAndPlaceEnvCfg):
             prim_path="{ENV_REGEX_NS}/Distractor",
             init_state=RigidObjectCfg.InitialStateCfg(pos=[0.5, 0, 0.2], rot=[1, 0, 0, 0]),
             spawn=UsdFileCfg(
-                usd_path="https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Props/Food/mac_n_cheese.usd",
+                usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Food/mac_n_cheese.usd",
                 scale=(0.6, 0.7, 1.0),
                 func=spawn_mac_n_cheese,
                 activate_contact_sensors=False,
