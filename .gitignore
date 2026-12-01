@@ -9,6 +9,10 @@
 .idea/
 .vscode/
 .venv/
+.assets-venv/
+.tmp/
+install-logs/
+installed-requirements.txt
 env_isaaclab/
 _isaac_sim*
 
