@@ -67,3 +67,14 @@ srun --gres=shard:4 -c 4 --mem=16G --time=00:15:00 \
 ```
 
 Planning demonstrations additionally require cuRobo; LeRobot conversion is optional. Neither is required for environment stepping or camera validation. No policy training or full benchmark evaluation is part of this installation.
+
+## Verified on 2026-12-01
+
+- `uv pip check`: all 210 installed distributions compatible; exact versions are saved locally in `installed-requirements.txt`.
+- Registered all 30 variants across the six benchmark tasks.
+- Slurm array `146846`: all six `*-Franka-Play-v0` tasks ran 30 steps with one environment, finite robot states, and 22 robot meshes including collision geometry. All six jobs completed with exit code 0; no missing USD references appeared in these logs.
+- On dev, `BallCatching-Franka-DataCollection-v0` ran 30 steps with fixed and wrist RGB cameras, each 224x224x3; nonuniform images were saved and visually inspected. The final camera run exited 0.
+- Verification files: `/shared/public/jianzhongchen/ReflexBench/validation`; final camera log: `install-logs/camera-final.log`; six-task logs: `validation/reflex-check-146846_*.log`.
+- The smoke script retains Isaac Sim's default fast shutdown. Explicit slow extension teardown caused exit-time crashes; failed assertions are printed and return a nonzero process status before Kit can mask them during shutdown.
+
+These checks validate environment installation, stepping, asset integrity and sample camera output. They do not validate a learned policy, task success rates, all control variants, or planning data collection. cuRobo and optional LeRobot conversion dependencies are not installed.
