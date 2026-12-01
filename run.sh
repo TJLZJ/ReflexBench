@@ -9,7 +9,7 @@ export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-4}"
 export MKL_NUM_THREADS="$OMP_NUM_THREADS"
 asset_root="/shared/public/$(id -un)/ReflexBench/assets/5.1"
 if [[ -f "$asset_root/manifest.json" ]]; then
-    export OMNI_KIT_persistent_isaac_asset_root_cloud="$asset_root"
+    export REFLEXBENCH_ASSET_ROOT="$asset_root"
 fi
 if [[ $(hostname -s) != dev ]] && [[ " $* " == *" --enable_cameras "* ]]; then
     echo 'Isaac Sim 5.1 cameras are unsupported on driver-615 compute nodes. Use dev only for a short camera smoke test.' >&2
