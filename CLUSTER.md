@@ -53,6 +53,8 @@ uv pip install --python .assets-venv/bin/python usd-core==25.11 requests
 
 The downloader writes `manifest.json` with source URLs and SHA256 hashes. `run.sh` selects this local asset root only when the complete manifest exists. Three task USD paths now use `ISAAC_NUCLEUS_DIR` rather than hardcoded HTTPS strings, preserving the original asset version and all physics parameters. `installation_smoke.py` checks that robot meshes and collision meshes are present, as a scene can otherwise step despite missing USD references.
 
+Also apply `patches/isaaclab-2.3.2-local-assets.patch` to the sibling Isaac Lab checkout once. It allows `REFLEXBENCH_ASSET_ROOT` to select the local mirror explicitly; the Kit persistent setting otherwise overwrites the environment-level asset-root override during startup. The original cloud root remains the fallback when this variable is absent.
+
 ```bash
 bash run.sh scripts/list_envs.py
 # Six task checks, at most two short Slurm jobs at a time.
