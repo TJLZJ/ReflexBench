@@ -13,6 +13,7 @@ from isaaclab.sim.schemas.schemas_cfg import CollisionPropertiesCfg, RigidBodyPr
 from isaaclab.sim.spawners.from_files.from_files_cfg import UsdFileCfg
 from isaaclab.sim.utils.prims import clone
 from isaaclab.utils import configclass
+from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
 
 from isaaclab.markers.config import FRAME_MARKER_CFG  # noqa: E402
 from isaaclab_assets.robots.franka import FRANKA_PANDA_HIGH_PD_CFG  # noqa: E402
@@ -120,7 +121,7 @@ class FrankaBallCatchingEnvCfg(BallCatchingEnvCfg):
                 rot=[1, 0, 0, 0],
             ),
             spawn=UsdFileCfg(
-                usd_path="https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Props/Mugs/SM_Mug_A2.usd",
+                usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Mugs/SM_Mug_A2.usd",
                 scale=(0.015, 0.015, 0.015),
                 func=spawn_mug,
                 rigid_props=RigidBodyPropertiesCfg(
