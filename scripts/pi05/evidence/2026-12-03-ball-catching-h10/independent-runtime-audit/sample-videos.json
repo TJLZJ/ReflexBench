@@ -1,0 +1,64 @@
+{
+  "report": [
+    {
+      "cell": "159679_0-ball_catching-sync-e3-seed10000",
+      "episode": 15,
+      "video": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_0-ball_catching-sync-e3-seed10000/videos/BallCatching-Franka-DataCollection-v0_20261203_020751/episode_0015_success_fixed_cam.mp4",
+      "frames": 30,
+      "length": 30,
+      "frame0_std": 62.83537891475431,
+      "mean_abs_frame_change": 0.37322738766670227,
+      "sampled_frames": [
+        0,
+        10,
+        20,
+        28
+      ]
+    },
+    {
+      "cell": "159679_0-ball_catching-sync-e3-seed10000",
+      "episode": 0,
+      "video": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_0-ball_catching-sync-e3-seed10000/videos/BallCatching-Franka-DataCollection-v0_20261203_020751/episode_0000_fail_fixed_cam.mp4",
+      "frames": 35,
+      "length": 35,
+      "frame0_std": 64.680035305683,
+      "mean_abs_frame_change": 0.3903481364250183,
+      "sampled_frames": [
+        0,
+        11,
+        23,
+        33
+      ]
+    },
+    {
+      "cell": "159679_6-ball_catching-rtc-e3-seed10000",
+      "episode": 27,
+      "video": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_6-ball_catching-rtc-e3-seed10000/videos/BallCatching-Franka-DataCollection-v0_20261203_021526/episode_0027_success_fixed_cam.mp4",
+      "frames": 31,
+      "length": 31,
+      "frame0_std": 62.6686622691103,
+      "mean_abs_frame_change": 0.3397582769393921,
+      "sampled_frames": [
+        0,
+        10,
+        20,
+        29
+      ]
+    },
+    {
+      "cell": "159679_6-ball_catching-rtc-e3-seed10000",
+      "episode": 0,
+      "video": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_6-ball_catching-rtc-e3-seed10000/videos/BallCatching-Franka-DataCollection-v0_20261203_021526/episode_0000_fail_fixed_cam.mp4",
+      "frames": 35,
+      "length": 35,
+      "frame0_std": 64.63157457284579,
+      "mean_abs_frame_change": 0.3766983449459076,
+      "sampled_frames": [
+        0,
+        11,
+        23,
+        33
+      ]
+    }
+  ]
+}

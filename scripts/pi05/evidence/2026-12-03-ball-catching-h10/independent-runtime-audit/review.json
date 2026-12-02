@@ -1,0 +1,150 @@
+{
+  "reviewed_at": "2026-12-03T02:46:27.773912+08:00",
+  "scope": "Read-only inspection of completed array 159679; no GPU rerun, policy/normalization/protocol change, or checkpoint reselection",
+  "conclusion": "No demonstrable implementation defect found in the inspected artifacts. Low success rate remains a measured performance result; this audit does not prove absence of every possible defect.",
+  "checkpoint_id": "b21df38c2449ee953a1129a43e80316074454fad9bad444ea8799bd64c831151",
+  "training_step_selected_by_validation": 500,
+  "training_completed_steps": 10000,
+  "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+  "trace_audit": {
+    "checked_cells": 18,
+    "checked_actions": 30007,
+    "checked_requests": 6110
+  },
+  "checks_passed": [
+    "All recorded environment actions and non-null absolute targets finite",
+    "Every ready_step minus observation_step equals two",
+    "All recorded physical action timestamps equal step * 0.04 seconds",
+    "Consecutive requests within episodes follow Sync E+2 or Async/RTC E",
+    "First two control ticks per request use wait for Sync or old/hold for Async/RTC; later ticks use new actions",
+    "Sample video frame counts equal recorded episode lengths"
+  ],
+  "sampled_videos": [
+    {
+      "cell": "159679_0-ball_catching-sync-e3-seed10000",
+      "episode": 15,
+      "video": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_0-ball_catching-sync-e3-seed10000/videos/BallCatching-Franka-DataCollection-v0_20261203_020751/episode_0015_success_fixed_cam.mp4",
+      "frames": 30,
+      "length": 30,
+      "frame0_std": 62.83537891475431,
+      "mean_abs_frame_change": 0.37322738766670227,
+      "sampled_frames": [
+        0,
+        10,
+        20,
+        28
+      ]
+    },
+    {
+      "cell": "159679_0-ball_catching-sync-e3-seed10000",
+      "episode": 0,
+      "video": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_0-ball_catching-sync-e3-seed10000/videos/BallCatching-Franka-DataCollection-v0_20261203_020751/episode_0000_fail_fixed_cam.mp4",
+      "frames": 35,
+      "length": 35,
+      "frame0_std": 64.680035305683,
+      "mean_abs_frame_change": 0.3903481364250183,
+      "sampled_frames": [
+        0,
+        11,
+        23,
+        33
+      ]
+    },
+    {
+      "cell": "159679_6-ball_catching-rtc-e3-seed10000",
+      "episode": 27,
+      "video": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_6-ball_catching-rtc-e3-seed10000/videos/BallCatching-Franka-DataCollection-v0_20261203_021526/episode_0027_success_fixed_cam.mp4",
+      "frames": 31,
+      "length": 31,
+      "frame0_std": 62.6686622691103,
+      "mean_abs_frame_change": 0.3397582769393921,
+      "sampled_frames": [
+        0,
+        10,
+        20,
+        29
+      ]
+    },
+    {
+      "cell": "159679_6-ball_catching-rtc-e3-seed10000",
+      "episode": 0,
+      "video": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_6-ball_catching-rtc-e3-seed10000/videos/BallCatching-Franka-DataCollection-v0_20261203_021526/episode_0000_fail_fixed_cam.mp4",
+      "frames": 35,
+      "length": 35,
+      "frame0_std": 64.63157457284579,
+      "mean_abs_frame_change": 0.3766983449459076,
+      "sampled_frames": [
+        0,
+        11,
+        23,
+        33
+      ]
+    }
+  ],
+  "target_min": [
+    -0.2066699117422104,
+    -0.6456831097602844,
+    -0.30858245491981506,
+    -2.858353614807129,
+    -0.1564016491174698,
+    1.8409963846206665,
+    0.3537961542606354,
+    0.0
+  ],
+  "target_max": [
+    0.10184386372566223,
+    -0.05603055655956268,
+    0.2390138804912567,
+    -2.1704540252685547,
+    0.11284872889518738,
+    3.113964796066284,
+    1.0200093984603882,
+    1.0
+  ],
+  "raw_predicted_gripper_range": [
+    0.9999999403953552,
+    1.0000008344650269
+  ],
+  "visual_findings": [
+    "Four sampled fixed-camera episodes show nonblank rendering, visible ball motion and arm/catcher movement",
+    "Fixed-camera training and evaluation views have consistent orientation and RGB channel order",
+    "Training sample includes neighboring environments at image boundaries; one-environment evaluation does not"
+  ],
+  "observed_differences_without_causal_attribution": [
+    "Released training data uses the original simulator release; evaluation uses the previously documented Isaac Sim 6.0.1 compatibility runtime",
+    "Neighboring environments are visible in the sampled released training fixed-camera frames but absent in single-environment evaluation"
+  ],
+  "image_pipeline_evidence": {
+    "training": "collect_vla_data reads camera RGB[:,:,:3]; convert_to_lerobot changes only HWC/CHW layout; prepare_data decodes aligned released videos as RGB24 with no spatial flip",
+    "online": "eval.py captures the same RGB camera tensor; policy_client encodes PNG; policy_server decodes PIL RGB; ReflexInputs preserves camera arrays",
+    "video": "Reflex fixed-camera recording reads the same camera RGB tensor with no alternative orientation transform; frames are captured after control steps, while request observations are captured before inference"
+  },
+  "limitations": [
+    "Only four fixed-camera videos were visually inspected; the trace audit covers all eighteen cells",
+    "Formal policy RPC input PNGs and wrist-camera videos were not retained, so byte-for-byte reconstruction of each actual model input is unavailable",
+    "Video is lossy encoded and sampled after the action; it is not a byte-identical record of every pre-inference image",
+    "Joint movement spans are inferred from logged absolute_target - action_scale * environment_action, not separately persisted measured joint telemetry",
+    "Observed image/runtime differences have not been tested for causal effect on success rate; no attribution or parameter adjustment is made"
+  ],
+  "artifacts_sha256": {
+    "README.md": "6bd18d75ead20c76a7a9d8b50fcc6ea3ad9f9f64407c12b88488426439018733",
+    "action-timing-audit.json": "2b4c5b9cb1286b2c7e29e420a6393559a141eb974e9a54f43080364a08ca0dfe",
+    "eval-contact.png": "b1ab5edcf9dd8dcfd9b9584c13b6057d10e2a78ce028a9469012590be32cf22b",
+    "sample-videos.json": "087bd9e64e527eaa3e13cac2144b613342af589051a6bc6ffb90c02d535adbef",
+    "train-contact.png": "4aeba8635fa2e21d0167693d2de055e6ac8eb9d431f960d553c0134e7c0e1c14",
+    "train-range.json": "24bcc46ad11669d930d2aa8c316437350c60b49cae7f776c216ab1a25ac7663a"
+  },
+  "reviewed_repository_head": "8fe12b721bd9b3e65cb66554620e31c2e4daa074",
+  "source_evidence": {
+    "training_capture": "scripts/data_collection/collect_vla_data.py:810",
+    "training_image_layout": "scripts/data_collection/convert_to_lerobot.py:355",
+    "training_video_decode": "scripts/pi05/prepare_data.py:88",
+    "online_camera_capture": "scripts/evaluation/eval.py:1174",
+    "online_png_encode": "scripts/evaluation/policy_client.py:18",
+    "online_decode": "scripts/pi05/policy_server.py:64",
+    "video_capture": "scripts/evaluation/eval.py:1338",
+    "absolute_to_relative_action": "scripts/evaluation/eval.py:1579",
+    "native_action_configuration": "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/config/franka/joint_pos_env_cfg.py:81",
+    "declared_simulator_difference": "SIM6.md:12"
+  }
+}
