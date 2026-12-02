@@ -14,7 +14,9 @@ execute=${3:?E required}
 seed=${4:-10000}
 episodes=${5:-20}
 task=$(bash scripts/pi05/run_python.sh -c 'import json,sys;print(json.load(open(sys.argv[1]+"/run.json"))["task"])' "$checkpoint")
-out="/shared/public/$(id -un)/ReflexBench/pi05/evaluations/${SLURM_JOB_ID:?}-$task-$mode-e$execute-seed$seed"
+job_tag=${SLURM_JOB_ID:?}
+if test -n "${SLURM_ARRAY_JOB_ID:-}"; then job_tag="${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID:?}"; fi
+out="/shared/public/$(id -un)/ReflexBench/pi05/evaluations/$job_tag-$task-$mode-e$execute-seed$seed"
 mkdir -p "$out" .tmp
 export TMPDIR="$PWD/.tmp" OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
 export OPENPI_DATA_HOME="/shared/public/$(id -un)/ReflexBench/pi05/openpi-cache"
