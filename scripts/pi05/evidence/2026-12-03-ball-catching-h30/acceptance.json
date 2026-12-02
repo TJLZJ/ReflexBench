@@ -1,0 +1,306 @@
+{
+  "recorded_at": "2026-12-03T04:08:11.499861+08:00",
+  "model": {
+    "path": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_ball_catching_h30/seed42/best-step-1000",
+    "checkpoint_id": "c8f626e3785b95a0e32cedfd6a3239662ad9f1e4a7221d2c6cbae172f04cc20d",
+    "training_step": 1000,
+    "validation": {
+      "step": 1000,
+      "val_loss": 0.029461217266913,
+      "val_frames": 643,
+      "checkpoint": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_ball_catching_h30/seed42/best-step-1000"
+    },
+    "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/c8f626e3785b95a0e32cedfd6a3239662ad9f1e4a7221d2c6cbae172f04cc20d",
+    "status": "complete",
+    "submission_token": "9fddd6b3ab8494a9",
+    "indices": [
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "job_id": 159874,
+    "snapshot": "/shared/public/jianzhongchen/ReflexBench/pi05/formal/submitted-9fddd6b3ab8494a9.json",
+    "cell_states": {
+      "18": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "19": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "20": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "21": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "22": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "23": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "24": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "25": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "26": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "27": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "28": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "29": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "30": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "31": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "32": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "33": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "34": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "35": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "36": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "37": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "38": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "39": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "40": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "41": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "42": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "43": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "44": [
+        "COMPLETED",
+        "0:0"
+      ]
+    }
+  },
+  "training": {
+    "task": "ball_catching",
+    "H": 30,
+    "step": 10000,
+    "best": {
+      "step": 1000,
+      "val_loss": 0.029461217266913,
+      "val_frames": 643,
+      "checkpoint": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_ball_catching_h30/seed42/best-step-1000"
+    },
+    "completed": {
+      "steps": 10000,
+      "best": {
+        "step": 1000,
+        "val_loss": 0.029461217266913,
+        "val_frames": 643,
+        "checkpoint": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_ball_catching_h30/seed42/best-step-1000"
+      }
+    }
+  },
+  "eval_protocol": {
+    "schema": 1,
+    "openpi_commit": "d711565315886bb571dfcb12a1288a99cfee1857",
+    "files": {
+      "run-sim6.sh": "34bc8b4bfea109815954b8bcb2a504f4c619624500da739a45b5070587115398",
+      "scripts/evaluation/controlled.py": "d5073cb03eaf45c406f8dee095faa566df84e5dfcb017ee7e20b430d000a31e4",
+      "scripts/evaluation/eval.py": "61ea6ca4f086d6ca9d1c14259aa8091c2ba1613920d8917de730dd390034fd52",
+      "scripts/evaluation/policy_client.py": "831f788cb55ef38b2d0a706be83aadfc60bf4eda8007be2739243c2563521d74",
+      "scripts/evaluation/task_profiles.py": "0096017cab8fc2533bdd56ab6a2e3bd63301ad04802611ecb9bde91af25424d0",
+      "scripts/pi05/eval_protocol.py": "2158dd7723342c0ce2456b3f2315c534566dda4e56ae5eb69e5442db611431b3",
+      "scripts/pi05/evaluate.sbatch": "0441370acc2ffc5b4a8854cf9c9c9d600f3c1f8f5cadb8100f7d40fae14ca02d",
+      "scripts/pi05/initial_state.py": "e33e04adf7e7156fb7c52e9706377993bb7e9985edec94b980b89b561aa19e73",
+      "scripts/pi05/policy_server.py": "3eccecbdda8195589a2c0bb9e2d982d9b83694ac4b2361fdcf5a4b9cbc89ac18",
+      "scripts/pi05/reflex_config.py": "f014d7389fdfa5e15c04745ea7c9957972dc6878b17af026857100ffebd8e740",
+      "scripts/pi05/rtc.py": "5ab5f05bffbe9c25e9e75adcb38211d03ab2c6088907f4f9b890e0ec0d4b0cf4",
+      "scripts/pi05/run_python.sh": "4a6b6e2a7ac946c5b6d7b060c3d64303f70a7b706d33b067a552fd98680fa594",
+      "scripts/pi05/schedule.py": "a13388556c773b45c1171a7a511fb13d441a7371d18b55ae673ce27195011622",
+      "scripts/sim6_gpu.py": "a684ae8b47fd6adbcbcb8419ce20e3c8ec93fc0e25acef70a802e5ddc99d91eb",
+      "source/reflexbench/config/extension.toml": "7f56ebe44ac3bd98cfd2a51b592103d89318c7502ee88b750b4a447613ea691e",
+      "source/reflexbench/pyproject.toml": "0aafaeecb08244d278aa82585d07d1c8b4a31b58815b097bca70e1e1dbcee146",
+      "source/reflexbench/reflexbench/__init__.py": "82c9340a01ca3f458fc345188dba28449473e5abf4bf2afdc2bcd5ba888efc96",
+      "source/reflexbench/reflexbench/fabric_fixes.py": "5155150af91d92d419850e58a9d1c9f269fc26235738e7bb88b60c12b855ccff",
+      "source/reflexbench/reflexbench/reset_utils.py": "56d4e96553a214a2d7ce5bcac9e27fdeabcffe44c4eba84df73aef61b1fa89ad",
+      "source/reflexbench/reflexbench/tasks/__init__.py": "098fcc6bb68a96b995f3dc47aa377afb9d5e1da108a4e404a754b70e3bcca9eb",
+      "source/reflexbench/reflexbench/tasks/manager_based/__init__.py": "0f061c6be551c578c0bf4e7b9c217d86b5ff740adce37b99d70fd997feddcabe",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/__init__.py": "ba64facae31d09578a3214ba96d5d87ed96c07f1535836bb951745d745bafbe9",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/ball_catching_env.py": "008152bfc121390c9e926da00910ce0123fa4d3298c19e40ceee973815f9eb4b",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/ball_catching_env_cfg.py": "109de147d9c4db1d371761de006d3bf37ec96341967adf35db0fb132d220953a",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/config/__init__.py": "3b5e6719ce9bb1348409ac63eb6105dc78c9bf6920a772af0232462325e1b165",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/config/franka/__init__.py": "1fdfd5bd5e416f559af44a51973241358d79aba9251a536e590516c1f0ad1ae9",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/config/franka/data_collection_env_cfg.py": "14cc51ab719cdf8ce090f8cbc487eb3b05c19cbc14d5bb8ecacbf3b0ccc92a39",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/config/franka/ik_abs_env_cfg.py": "2e2612151ee56d2e808fe1305816cb3a9e30ea18e2da3c5b7e1056e661609bb0",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/config/franka/ik_rel_env_cfg.py": "d96d69d98c6f01499abd6bb81b803eeed8d933d0e0a5575431b0c2d387466b84",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/config/franka/joint_pos_env_cfg.py": "df955b41c6aba57cb75e62175f1b7aba192b00a4760164cbde8fd001e107b3ec",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/mdp/__init__.py": "1cf73465f83b368f74b371d644b42f33ca83235c56fe0b3a5ded80d1d9bb2e45",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/mdp/events.py": "f77fdcd6d1a8dcd9a45c65d7e0e009eec40229035ea467acd478ce80e60e4599",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/mdp/observations.py": "5b333cbda934810a407f8d067c3f28c54442e112de84ac7cc9cc09bbcebbcb3e",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_catching/mdp/terminations.py": "5b7076a0f4b194f48ef337bc30794d710b1c28a9e28fa820a71e01db51b2b09c",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/__init__.py": "5354ac198f8463ea093946811e36bac45528ea48bc0a20dfa108724e0537da05",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/ball_throwing_env.py": "a30fc4434cb1da886b880db768b7bad160cb1abb208e7967068d97ffe2665eb9",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/ball_throwing_env_cfg.py": "15d54d684659065f58076c9a8b017c5f9f8b643ccb36460eb46485b339fac6e1",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/config/__init__.py": "4cd84e7904973bc8dc80322c8ceacc91ab0460f57173b6317a1da1466598290d",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/config/franka/__init__.py": "0dc6f1425b8d9b4d716e0dec232dcd6ef679c194741474b59eaf2668a0fbc562",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/config/franka/agents/__init__.py": "3b5e6719ce9bb1348409ac63eb6105dc78c9bf6920a772af0232462325e1b165",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/config/franka/agents/skrl_ppo_cfg.yaml": "6f0e81ceb2a79baeeaa8405f335686d4de4d15c2007a40c2657b97ff3bba6d32",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/config/franka/data_collection_env_cfg.py": "5d54868ee649693938766cba3f85e827e5288b3789b358633d681253c63f7a98",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/config/franka/ik_abs_env_cfg.py": "1e8a10042de3216d293ef14ce5fe3365c2ce72dd8e954af752f9c0a089566f2a",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/config/franka/ik_rel_env_cfg.py": "313f6822e178ef7a8cf44dca46997bc75ac24a4ffb3d62868f7090c03a315899",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/config/franka/joint_pos_env_cfg.py": "924597092f20b8256e6d4ab1b083d07425bc055e3d99b6173e9089e1204c74f1",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/mdp/__init__.py": "1c19c30e37387b5f9aca918a0b4758ca6750c5446ad8e712d86f52ba88cdec33",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/mdp/events.py": "cb14814a51dcdb834e58fdda941b5abf4d50b1405699a686e2c303d2382493cb",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/mdp/observations.py": "bccbcf7cafd301205be4d3a81105ceb777dbb27c1e634c1cc3925d6204bf72e9",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/mdp/rewards.py": "d6f3613a0af7a8dafd07958a501058a7eadb408add6bef055fbe302a125dd9b0",
+      "source/reflexbench/reflexbench/tasks/manager_based/ball_throwing/mdp/terminations.py": "765e29afc0dbb00f113597f26b2c0c6f2328cb476132281cc6e9dd7bdb8bd0ac",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/__init__.py": "f72a2b8fab0bd8d33727153cea37c7b567b9974770cbeedd364094bc044c6dda",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/config/__init__.py": "7caaa828a8d8a06a399db275b9147cabfa121d186f9156d87f0c7bb40a9cfdd3",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/config/franka/__init__.py": "a844b5de63975e5a330d61aadd82b00bb668ae03110dafc731139701ee1c144a",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/config/franka/agents/__init__.py": "3b5e6719ce9bb1348409ac63eb6105dc78c9bf6920a772af0232462325e1b165",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/config/franka/agents/rl_games_ppo_cfg.yaml": "208e8a21072e9d35cd3a8d3226156fd52e880276991afd027c53a072a7c4417e",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/config/franka/agents/rsl_rl_ppo_cfg.py": "78479f2458a445f3aee1e0870b93ff35c5d00e6770fdd101991d2a762f55e089",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/config/franka/agents/sb3_ppo_cfg.yaml": "37385e9e2e86103f7acbb32e3a3c5e66377ff4751ecdc7d0dd982dc9396d95d7",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/config/franka/agents/skrl_ppo_cfg.yaml": "a39471ed14f1fd0fce5e530e8d53bd4dbafe2095ea6abae2f58ee84710230358",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/config/franka/data_collection_env_cfg.py": "c281c47be7ca677b39d04e8ff6d8d9addff231593f536940e2694a14e7209c62",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/config/franka/ik_abs_env_cfg.py": "a0222f688fac9945d7376c0307a5a300e90b28e3e1295c648e4cdebbf26286ff",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/config/franka/ik_rel_env_cfg.py": "adda038bdbd7e71a01b6792db6e328511e9f2286647169159cdcadb7c8c63940",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/config/franka/joint_pos_env_cfg.py": "04a75772c9d6dbf7e1671ece8bfd77d909686cb70b136dfa1edfff0969a473b7",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/conveyor_belt_pick_and_place_env.py": "b5f460ae1bda928a1c5a7b4331fa7bb7a34736e848466a60df6cb88f2481ae21",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/conveyor_belt_pick_and_place_env_cfg.py": "87a2bcf29f97358b2f3b936655d6c86b4830eb94c45bef28de4801032062dccb",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/mdp/__init__.py": "5f49d4fdefae070c6ed9482814dcd1d19d3dede4c7d5c21bc5e63f43482f99c5",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/mdp/events.py": "15749472d8a5e5d58659acdf62a2274f78f1d31afd87f8821abff0bb8ead0da8",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/mdp/observations.py": "07aa9e60db6fe4f7cdbd0907a301bc72e52379cb675ce9a9a7642c10e62243a2",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/mdp/rewards.py": "4b9b0cc945edc0dd70ea3509a07c93a29dda886b836998405f9de9e0c9d507a4",
+      "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/mdp/terminations.py": "62c72d038753195e8b22ca44522d1b5bf7d70f9ba83c80623b26d6fe465b2f4e",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/__init__.py": "fb7b501e962f6a97e9aa0a7ebe3f6e5f0b09184e36a76c32c828bbbd51671799",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/config/__init__.py": "3b5e6719ce9bb1348409ac63eb6105dc78c9bf6920a772af0232462325e1b165",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/config/franka/__init__.py": "30b2d78c9f7ba230667ef14cdb2f7cc75f7474ec5a895569b3c4f76a1d7cf228",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/config/franka/data_collection_env_cfg.py": "1312ef0315e0c4f38fcc353d8a39b8ef0854fc7426ae1ec00ef6d4f3ed45c71e",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/config/franka/ik_abs_env_cfg.py": "978daa60a92ea19b9217baaa0b3d879e4c39d272f5deaafb42f96d5d519d98ac",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/config/franka/ik_rel_env_cfg.py": "2fb4c368ca6cbe4763cec6c7193003386830f0e1c3526bbb8e4d7330482f7b0e",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/config/franka/joint_pos_env_cfg.py": "99e03ecf488166965efe450ec535f2558615699349337839ebd970c03d4017d4",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/constants.py": "2e0e8e138d822555f9d7f230613ececdec624f34bda8a08d9bdbb6a0bd6e3fc2",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/mdp/__init__.py": "1cf73465f83b368f74b371d644b42f33ca83235c56fe0b3a5ded80d1d9bb2e45",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/mdp/events.py": "802a14cd4b554634d169fc69e3bc59b8058797567e9464d576004020db9dfbab",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/mdp/observations.py": "d75b8a4cb2956de05583b9f30af0966823839e9e47d0384dc62ac8e439ace92b",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/mdp/terminations.py": "74b294c6fbeedf8245dc260deee87034268095a71cbb6b98a488b756cf9e3fc3",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/rolling_ball_interception_env.py": "ed0dcc9deb360e416062b21be069abce0d3ac4091f422b6722ad558dfdbd04d6",
+      "source/reflexbench/reflexbench/tasks/manager_based/rolling_ball_interception/rolling_ball_interception_env_cfg.py": "d6e799b959ace63849b5a3c60092482c857404abfaf43e7a188f4681404f95c7",
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/__init__.py": "91aa9c5a3f3c4be929934ca9a5f604b78aaf5e9ff739612e1ea9039c651e07d5",
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/config/__init__.py": "3b5e6719ce9bb1348409ac63eb6105dc78c9bf6920a772af0232462325e1b165",
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/config/franka/__init__.py": "d81697aafbb8a64770c7290933329dc3fae1b55269deb2b34f855bd987991a71",
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/config/franka/data_collection_env_cfg.py": "aba5dc3cbabc903b5c20ed2dc94957846d27f808b61168ebd9e405935c5d2bee",
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/config/franka/ik_abs_env_cfg.py": "98cbf842ea8d758a2d1a86ec02fac64a4ce1ed5ff4b4f0598fe708bc694ecd23",
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/config/franka/ik_rel_env_cfg.py": "07acca31eb881f030e81c400ab6817c8f9c5c1d354f3eb761dad5f552353c60e",
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/config/franka/joint_pos_env_cfg.py": "23242370ebd45d42b0ab0f8a90625ccd04d1bc1b62ff7a416014f9ca87176159",
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/mdp/__init__.py": "1cf73465f83b368f74b371d644b42f33ca83235c56fe0b3a5ded80d1d9bb2e45",
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/mdp/events.py": "e81ac83ac893041ea98d6edade546dd5075a5c2de27015c71ae46328d3dc9450",
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/mdp/observations.py": "c89ff21a56ba4d6efc123d52943318b0aa25074a3cb8948fc3fffb8a134d42d0",
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/mdp/terminations.py": "9d16c63a6083eb3926e742b1145351bb87399aeb11bfd0dd35ee029aa461097b",
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/rotating_peg_insertion_env.py": "9e53ad69395b713cb18010493a3a3527222e80b0bf5ed84d53ca35c22f09c9c8",
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/rotating_peg_insertion_env_cfg.py": "96b9b8ae275fa6c833ce7a1461b4f4038333b9542f50ee8c9dc340de64d55452",
+      "source/reflexbench/reflexbench/tasks/manager_based/whack_a_mole/__init__.py": "029b340d996f3756203a16e68398635a0fd02ce0a83fdb41bed1dc4387ae9c0c",
+      "source/reflexbench/reflexbench/tasks/manager_based/whack_a_mole/config/__init__.py": "3b5e6719ce9bb1348409ac63eb6105dc78c9bf6920a772af0232462325e1b165",
+      "source/reflexbench/reflexbench/tasks/manager_based/whack_a_mole/config/franka/__init__.py": "faf803e8624bb646437748c8c9c9502d4fd598fd21d40f3749f68ac8c163147a",
+      "source/reflexbench/reflexbench/tasks/manager_based/whack_a_mole/config/franka/data_collection_env_cfg.py": "e32245efe7cce46c74cdde0c2241aa4d7b5a499c3d7167984552281229e0f1f6",
+      "source/reflexbench/reflexbench/tasks/manager_based/whack_a_mole/config/franka/ik_abs_env_cfg.py": "b8dd8f1df18b131a288c9525248e2cce0033d73c3de9924f611a2f323a109555",
+      "source/reflexbench/reflexbench/tasks/manager_based/whack_a_mole/config/franka/ik_rel_env_cfg.py": "75efbc26d7c459229c81ed88c24375a3e1331b788c7151a24acaeb84b9c66cef",
+      "source/reflexbench/reflexbench/tasks/manager_based/whack_a_mole/config/franka/joint_pos_env_cfg.py": "7a7326075786dfb6197c93e649f02bf0d4aebf5510c1bdb17c163905e354e9f8",
+      "source/reflexbench/reflexbench/tasks/manager_based/whack_a_mole/mdp/__init__.py": "d33fcabdd31b67ba04869d37e5196f805bd5b0d2130e0c7bed74f72ddaf99f08",
+      "source/reflexbench/reflexbench/tasks/manager_based/whack_a_mole/mdp/events.py": "a82dcf218552f3474b407ed57db9bf0394ca10ee48ae2220e57e63c406c2caa2",
+      "source/reflexbench/reflexbench/tasks/manager_based/whack_a_mole/mdp/observations.py": "ed83a6fe2dd07acfe9ae1241c5f8b9665a0fd988611c6af4b9b9f66dc902c6aa",
+      "source/reflexbench/reflexbench/tasks/manager_based/whack_a_mole/mdp/terminations.py": "1b83a61af1447d3e4cfb9ed89769855a57f6fa5e65e69937325a7c397674517b",
+      "source/reflexbench/reflexbench/tasks/manager_based/whack_a_mole/whack_a_mole_env.py": "f409db26755dbeefb137187704376c4f4d3870afbff7fd5fbaaa414c83dc48cc",
+      "source/reflexbench/reflexbench/tasks/manager_based/whack_a_mole/whack_a_mole_env_cfg.py": "3b486df66f259ef078a6da1a9fd43d013f453625b82bf1494d1a6d26d3bd6ed0",
+      "source/reflexbench/setup.py": "a56b4b96aaad7dd069be956f5971e8ef0b51354941516e4af36779ad75961d04"
+    },
+    "constants": {
+      "timing_protocol": "controlled_steps_v1",
+      "control_hz": 25,
+      "delay_steps": 2,
+      "state_gripper_threshold_m": 0.03,
+      "image_format": "png"
+    },
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  "files_sha256": {
+    "summary.json": "397d525e855f5d85b08bdaab12e10b28dd64bf9c27efbae3ea2014c24289f8a4",
+    "summary.csv": "9fa3fc09ff4ac6735a9d271e356ff34468906a73060e59a515fd21f4a7760785"
+  }
+}

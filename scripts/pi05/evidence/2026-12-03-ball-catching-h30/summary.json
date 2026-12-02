@@ -1,0 +1,866 @@
+[
+  {
+    "task": "BallCatching-Franka-DataCollection-v0",
+    "H": 30,
+    "E": 3,
+    "mode": "sync",
+    "episodes": 150,
+    "successes": 6,
+    "success_rate": 0.04,
+    "wilson95": [
+      0.01845916060207442,
+      0.08451346421655606
+    ],
+    "failures": 144,
+    "timeouts": 0,
+    "success_length": {
+      "mean": 31.833333333333332,
+      "median": 30.5,
+      "p90": 35.5
+    },
+    "success_time_s": {
+      "mean": 1.2733333333333332,
+      "median": 1.22,
+      "p90": 1.42
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 3,
+        "success_rate": 0.06,
+        "wilson95": [
+          0.02061497034897397,
+          0.16217091688838173
+        ],
+        "failures": 47,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 30.666666666666668,
+          "median": 31.0,
+          "p90": 31.8
+        },
+        "success_time_s": {
+          "mean": 1.2266666666666668,
+          "median": 1.24,
+          "p90": 1.272
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 1,
+        "success_rate": 0.02,
+        "wilson95": [
+          0.003539259271646236,
+          0.10495443589637815
+        ],
+        "failures": 49,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 39.0,
+          "median": 39.0,
+          "p90": 39.0
+        },
+        "success_time_s": {
+          "mean": 1.56,
+          "median": 1.56,
+          "p90": 1.56
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 2,
+        "success_rate": 0.04,
+        "wilson95": [
+          0.011038884327619805,
+          0.1346009068750702
+        ],
+        "failures": 48,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 30.0,
+          "median": 30.0,
+          "p90": 30.0
+        },
+        "success_time_s": {
+          "mean": 1.2,
+          "median": 1.2,
+          "p90": 1.2
+        }
+      }
+    ],
+    "checkpoint_id": "c8f626e3785b95a0e32cedfd6a3239662ad9f1e4a7221d2c6cbae172f04cc20d",
+    "training_step": 1000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  {
+    "task": "BallCatching-Franka-DataCollection-v0",
+    "H": 30,
+    "E": 3,
+    "mode": "async",
+    "episodes": 150,
+    "successes": 9,
+    "success_rate": 0.06,
+    "wilson95": [
+      0.03188404420920533,
+      0.11008977083470209
+    ],
+    "failures": 141,
+    "timeouts": 0,
+    "success_length": {
+      "mean": 32.44444444444444,
+      "median": 31.0,
+      "p90": 38.2
+    },
+    "success_time_s": {
+      "mean": 1.2977777777777777,
+      "median": 1.24,
+      "p90": 1.528
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 5,
+        "success_rate": 0.1,
+        "wilson95": [
+          0.04347576493189041,
+          0.21360231437479654
+        ],
+        "failures": 45,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 32.0,
+          "median": 31.0,
+          "p90": 35.6
+        },
+        "success_time_s": {
+          "mean": 1.28,
+          "median": 1.24,
+          "p90": 1.4240000000000002
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 1,
+        "success_rate": 0.02,
+        "wilson95": [
+          0.003539259271646236,
+          0.10495443589637815
+        ],
+        "failures": 49,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 39.0,
+          "median": 39.0,
+          "p90": 39.0
+        },
+        "success_time_s": {
+          "mean": 1.56,
+          "median": 1.56,
+          "p90": 1.56
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 3,
+        "success_rate": 0.06,
+        "wilson95": [
+          0.02061497034897397,
+          0.16217091688838173
+        ],
+        "failures": 47,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 31.0,
+          "median": 30.0,
+          "p90": 32.4
+        },
+        "success_time_s": {
+          "mean": 1.24,
+          "median": 1.2,
+          "p90": 1.296
+        }
+      }
+    ],
+    "checkpoint_id": "c8f626e3785b95a0e32cedfd6a3239662ad9f1e4a7221d2c6cbae172f04cc20d",
+    "training_step": 1000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  {
+    "task": "BallCatching-Franka-DataCollection-v0",
+    "H": 30,
+    "E": 3,
+    "mode": "rtc",
+    "episodes": 150,
+    "successes": 7,
+    "success_rate": 0.04666666666666667,
+    "wilson95": [
+      0.022786549161261972,
+      0.09318647239912747
+    ],
+    "failures": 143,
+    "timeouts": 0,
+    "success_length": {
+      "mean": 33.857142857142854,
+      "median": 32.0,
+      "p90": 40.2
+    },
+    "success_time_s": {
+      "mean": 1.354285714285714,
+      "median": 1.28,
+      "p90": 1.608
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 3,
+        "success_rate": 0.06,
+        "wilson95": [
+          0.02061497034897397,
+          0.16217091688838173
+        ],
+        "failures": 47,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 34.0,
+          "median": 31.0,
+          "p90": 39.8
+        },
+        "success_time_s": {
+          "mean": 1.36,
+          "median": 1.24,
+          "p90": 1.5919999999999999
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 1,
+        "success_rate": 0.02,
+        "wilson95": [
+          0.003539259271646236,
+          0.10495443589637815
+        ],
+        "failures": 49,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 39.0,
+          "median": 39.0,
+          "p90": 39.0
+        },
+        "success_time_s": {
+          "mean": 1.56,
+          "median": 1.56,
+          "p90": 1.56
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 3,
+        "success_rate": 0.06,
+        "wilson95": [
+          0.02061497034897397,
+          0.16217091688838173
+        ],
+        "failures": 47,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 32.0,
+          "median": 32.0,
+          "p90": 33.6
+        },
+        "success_time_s": {
+          "mean": 1.28,
+          "median": 1.28,
+          "p90": 1.344
+        }
+      }
+    ],
+    "checkpoint_id": "c8f626e3785b95a0e32cedfd6a3239662ad9f1e4a7221d2c6cbae172f04cc20d",
+    "training_step": 1000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  {
+    "task": "BallCatching-Franka-DataCollection-v0",
+    "H": 30,
+    "E": 10,
+    "mode": "sync",
+    "episodes": 150,
+    "successes": 8,
+    "success_rate": 0.05333333333333334,
+    "wilson95": [
+      0.027269539920193826,
+      0.1017038783819546
+    ],
+    "failures": 142,
+    "timeouts": 0,
+    "success_length": {
+      "mean": 35.125,
+      "median": 33.0,
+      "p90": 42.2
+    },
+    "success_time_s": {
+      "mean": 1.405,
+      "median": 1.32,
+      "p90": 1.6880000000000002
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 3,
+        "success_rate": 0.06,
+        "wilson95": [
+          0.02061497034897397,
+          0.16217091688838173
+        ],
+        "failures": 47,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 31.0,
+          "median": 31.0,
+          "p90": 33.4
+        },
+        "success_time_s": {
+          "mean": 1.24,
+          "median": 1.24,
+          "p90": 1.3359999999999999
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 2,
+        "success_rate": 0.04,
+        "wilson95": [
+          0.011038884327619805,
+          0.1346009068750702
+        ],
+        "failures": 48,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 42.0,
+          "median": 42.0,
+          "p90": 44.4
+        },
+        "success_time_s": {
+          "mean": 1.68,
+          "median": 1.68,
+          "p90": 1.776
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 3,
+        "success_rate": 0.06,
+        "wilson95": [
+          0.02061497034897397,
+          0.16217091688838173
+        ],
+        "failures": 47,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 34.666666666666664,
+          "median": 32.0,
+          "p90": 39.2
+        },
+        "success_time_s": {
+          "mean": 1.3866666666666665,
+          "median": 1.28,
+          "p90": 1.568
+        }
+      }
+    ],
+    "checkpoint_id": "c8f626e3785b95a0e32cedfd6a3239662ad9f1e4a7221d2c6cbae172f04cc20d",
+    "training_step": 1000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  {
+    "task": "BallCatching-Franka-DataCollection-v0",
+    "H": 30,
+    "E": 10,
+    "mode": "async",
+    "episodes": 150,
+    "successes": 8,
+    "success_rate": 0.05333333333333334,
+    "wilson95": [
+      0.027269539920193826,
+      0.1017038783819546
+    ],
+    "failures": 142,
+    "timeouts": 0,
+    "success_length": {
+      "mean": 34.875,
+      "median": 32.5,
+      "p90": 42.3
+    },
+    "success_time_s": {
+      "mean": 1.395,
+      "median": 1.3,
+      "p90": 1.692
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 2,
+        "success_rate": 0.04,
+        "wilson95": [
+          0.011038884327619805,
+          0.1346009068750702
+        ],
+        "failures": 48,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 30.0,
+          "median": 30.0,
+          "p90": 30.8
+        },
+        "success_time_s": {
+          "mean": 1.2,
+          "median": 1.2,
+          "p90": 1.232
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 1,
+        "success_rate": 0.02,
+        "wilson95": [
+          0.003539259271646236,
+          0.10495443589637815
+        ],
+        "failures": 49,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 39.0,
+          "median": 39.0,
+          "p90": 39.0
+        },
+        "success_time_s": {
+          "mean": 1.56,
+          "median": 1.56,
+          "p90": 1.56
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 5,
+        "success_rate": 0.1,
+        "wilson95": [
+          0.04347576493189041,
+          0.21360231437479654
+        ],
+        "failures": 45,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 36.0,
+          "median": 33.0,
+          "p90": 42.6
+        },
+        "success_time_s": {
+          "mean": 1.44,
+          "median": 1.32,
+          "p90": 1.704
+        }
+      }
+    ],
+    "checkpoint_id": "c8f626e3785b95a0e32cedfd6a3239662ad9f1e4a7221d2c6cbae172f04cc20d",
+    "training_step": 1000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  {
+    "task": "BallCatching-Franka-DataCollection-v0",
+    "H": 30,
+    "E": 10,
+    "mode": "rtc",
+    "episodes": 150,
+    "successes": 7,
+    "success_rate": 0.04666666666666667,
+    "wilson95": [
+      0.022786549161261972,
+      0.09318647239912747
+    ],
+    "failures": 143,
+    "timeouts": 0,
+    "success_length": {
+      "mean": 32.857142857142854,
+      "median": 32.0,
+      "p90": 36.6
+    },
+    "success_time_s": {
+      "mean": 1.314285714285714,
+      "median": 1.28,
+      "p90": 1.464
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 2,
+        "success_rate": 0.04,
+        "wilson95": [
+          0.011038884327619805,
+          0.1346009068750702
+        ],
+        "failures": 48,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 30.0,
+          "median": 30.0,
+          "p90": 30.8
+        },
+        "success_time_s": {
+          "mean": 1.2,
+          "median": 1.2,
+          "p90": 1.232
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 1,
+        "success_rate": 0.02,
+        "wilson95": [
+          0.003539259271646236,
+          0.10495443589637815
+        ],
+        "failures": 49,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 39.0,
+          "median": 39.0,
+          "p90": 39.0
+        },
+        "success_time_s": {
+          "mean": 1.56,
+          "median": 1.56,
+          "p90": 1.56
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 4,
+        "success_rate": 0.08,
+        "wilson95": [
+          0.03154951408859298,
+          0.18838246918342838
+        ],
+        "failures": 46,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 32.75,
+          "median": 33.0,
+          "p90": 34.7
+        },
+        "success_time_s": {
+          "mean": 1.31,
+          "median": 1.32,
+          "p90": 1.3880000000000001
+        }
+      }
+    ],
+    "checkpoint_id": "c8f626e3785b95a0e32cedfd6a3239662ad9f1e4a7221d2c6cbae172f04cc20d",
+    "training_step": 1000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  {
+    "task": "BallCatching-Franka-DataCollection-v0",
+    "H": 30,
+    "E": 30,
+    "mode": "sync",
+    "episodes": 150,
+    "successes": 5,
+    "success_rate": 0.03333333333333333,
+    "wilson95": [
+      0.01432043189809255,
+      0.07565179617877894
+    ],
+    "failures": 145,
+    "timeouts": 0,
+    "success_length": {
+      "mean": 33.4,
+      "median": 32.0,
+      "p90": 37.2
+    },
+    "success_time_s": {
+      "mean": 1.3359999999999999,
+      "median": 1.28,
+      "p90": 1.4880000000000002
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 2,
+        "success_rate": 0.04,
+        "wilson95": [
+          0.011038884327619805,
+          0.1346009068750702
+        ],
+        "failures": 48,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 32.5,
+          "median": 32.5,
+          "p90": 32.9
+        },
+        "success_time_s": {
+          "mean": 1.3,
+          "median": 1.3,
+          "p90": 1.3159999999999998
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 1,
+        "success_rate": 0.02,
+        "wilson95": [
+          0.003539259271646236,
+          0.10495443589637815
+        ],
+        "failures": 49,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 40.0,
+          "median": 40.0,
+          "p90": 40.0
+        },
+        "success_time_s": {
+          "mean": 1.6,
+          "median": 1.6,
+          "p90": 1.6
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 2,
+        "success_rate": 0.04,
+        "wilson95": [
+          0.011038884327619805,
+          0.1346009068750702
+        ],
+        "failures": 48,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 31.0,
+          "median": 31.0,
+          "p90": 31.8
+        },
+        "success_time_s": {
+          "mean": 1.24,
+          "median": 1.24,
+          "p90": 1.272
+        }
+      }
+    ],
+    "checkpoint_id": "c8f626e3785b95a0e32cedfd6a3239662ad9f1e4a7221d2c6cbae172f04cc20d",
+    "training_step": 1000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  {
+    "task": "BallCatching-Franka-DataCollection-v0",
+    "H": 30,
+    "E": 30,
+    "mode": "async",
+    "episodes": 150,
+    "successes": 7,
+    "success_rate": 0.04666666666666667,
+    "wilson95": [
+      0.022786549161261972,
+      0.09318647239912747
+    ],
+    "failures": 143,
+    "timeouts": 0,
+    "success_length": {
+      "mean": 34.42857142857143,
+      "median": 32.0,
+      "p90": 40.4
+    },
+    "success_time_s": {
+      "mean": 1.3771428571428572,
+      "median": 1.28,
+      "p90": 1.6159999999999999
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 2,
+        "success_rate": 0.04,
+        "wilson95": [
+          0.011038884327619805,
+          0.1346009068750702
+        ],
+        "failures": 48,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 31.5,
+          "median": 31.5,
+          "p90": 31.9
+        },
+        "success_time_s": {
+          "mean": 1.26,
+          "median": 1.26,
+          "p90": 1.276
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 1,
+        "success_rate": 0.02,
+        "wilson95": [
+          0.003539259271646236,
+          0.10495443589637815
+        ],
+        "failures": 49,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 41.0,
+          "median": 41.0,
+          "p90": 41.0
+        },
+        "success_time_s": {
+          "mean": 1.64,
+          "median": 1.64,
+          "p90": 1.64
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 4,
+        "success_rate": 0.08,
+        "wilson95": [
+          0.03154951408859298,
+          0.18838246918342838
+        ],
+        "failures": 46,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 34.25,
+          "median": 33.5,
+          "p90": 38.5
+        },
+        "success_time_s": {
+          "mean": 1.37,
+          "median": 1.34,
+          "p90": 1.54
+        }
+      }
+    ],
+    "checkpoint_id": "c8f626e3785b95a0e32cedfd6a3239662ad9f1e4a7221d2c6cbae172f04cc20d",
+    "training_step": 1000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  {
+    "task": "BallCatching-Franka-DataCollection-v0",
+    "H": 30,
+    "E": 30,
+    "mode": "rtc",
+    "episodes": 150,
+    "successes": 7,
+    "success_rate": 0.04666666666666667,
+    "wilson95": [
+      0.022786549161261972,
+      0.09318647239912747
+    ],
+    "failures": 143,
+    "timeouts": 0,
+    "success_length": {
+      "mean": 34.57142857142857,
+      "median": 32.0,
+      "p90": 41.0
+    },
+    "success_time_s": {
+      "mean": 1.3828571428571428,
+      "median": 1.28,
+      "p90": 1.64
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 2,
+        "success_rate": 0.04,
+        "wilson95": [
+          0.011038884327619805,
+          0.1346009068750702
+        ],
+        "failures": 48,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 31.5,
+          "median": 31.5,
+          "p90": 31.9
+        },
+        "success_time_s": {
+          "mean": 1.26,
+          "median": 1.26,
+          "p90": 1.276
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 1,
+        "success_rate": 0.02,
+        "wilson95": [
+          0.003539259271646236,
+          0.10495443589637815
+        ],
+        "failures": 49,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 41.0,
+          "median": 41.0,
+          "p90": 41.0
+        },
+        "success_time_s": {
+          "mean": 1.64,
+          "median": 1.64,
+          "p90": 1.64
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 4,
+        "success_rate": 0.08,
+        "wilson95": [
+          0.03154951408859298,
+          0.18838246918342838
+        ],
+        "failures": 46,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 34.5,
+          "median": 33.5,
+          "p90": 39.2
+        },
+        "success_time_s": {
+          "mean": 1.38,
+          "median": 1.34,
+          "p90": 1.568
+        }
+      }
+    ],
+    "checkpoint_id": "c8f626e3785b95a0e32cedfd6a3239662ad9f1e4a7221d2c6cbae172f04cc20d",
+    "training_step": 1000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  }
+]
