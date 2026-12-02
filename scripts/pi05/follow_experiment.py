@@ -285,6 +285,9 @@ def main():
     if not set(state['models']).issubset({f'{task}:h{h}' for task,h in MODELS}):
         raise ValueError('Unknown models in controller state')
     freeze_protocol(state,current_protocol())
+    if state.get('error'):
+        state.setdefault('error_history',[]).append({'error':state.pop('error'),'resumed_at_unix':time.time()})
+    state['status']='following'
     save(args.state,state)
     try:
         while True:
