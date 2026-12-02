@@ -1,0 +1,40 @@
+{
+  "recorded_local": "2026-12-03T00:17:28",
+  "timezone": "Asia/Shanghai",
+  "code_revision": "8594e19",
+  "eval_protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+  "cpu_validation": {
+    "host": "4090-40ka",
+    "command": "JAX_PLATFORMS=cpu bash scripts/pi05/run_python.sh -m pytest -q scripts/pi05/tests",
+    "passed": 26,
+    "elapsed_seconds": 38.23
+  },
+  "independent_review": {
+    "status": "no_remaining_blocking_findings",
+    "reviewer": "review_pi05_training",
+    "verified_fixes": [
+      "binary_gripper_prefix_matches_execution",
+      "frozen_evaluation_semantics",
+      "shared_per_host_policy_port_locks",
+      "relay_cancel_spawn_race",
+      "remote_finalize_exclusive_lock"
+    ]
+  },
+  "real_transfer_probes": {
+    "multi_file_cross_chunk_bytes": 135266304,
+    "interruption_resume": "passed",
+    "corrupt_completed_chunk_detection": "passed",
+    "idempotent_final_verification": "passed",
+    "two_remote_finalizers_exclusive_lock": "passed"
+  },
+  "completed_training": {
+    "task": "ball_catching",
+    "H": 10,
+    "completed_steps": 10000,
+    "selected_best_step": 500,
+    "validation_loss": 0.02035117685732549,
+    "checkpoint_id": "b21df38c2449ee953a1129a43e80316074454fad9bad444ea8799bd64c831151"
+  },
+  "formal_evaluation": "checkpoint_transfer_in_progress; no formal results yet",
+  "unaffected_prior_pilot": "ball_catching gripper guidance dimension is constant and masked; original undertrained pilot is not a formal result"
+}
