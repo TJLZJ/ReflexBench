@@ -885,7 +885,7 @@ class Evaluator:
             self.action_horizon = self.execution_horizon_arg or chunk_size
             print(f"  Execution horizon: {self.action_horizon} (model chunk_size={chunk_size})")
 
-        if self.inference_mode == "async" and not self.use_real_latency:
+        if self.delay_steps is None and self.inference_mode == "async" and not self.use_real_latency:
             lat_sim = round(self.infer_period_ms / (self.sim_dt * 1000.0))
             lat_ctrl = lat_sim // self.decimation + (1 if lat_sim % self.decimation else 0)
             if self.action_horizon < lat_ctrl:
@@ -1027,7 +1027,7 @@ class Evaluator:
         if self.task_profile:
             print(f"  Task profile    : {self.task_profile.get('success_type', '?')}")
         print(f"  Inference mode  : {self.inference_mode}")
-        if self.inference_mode == "async":
+        if self.delay_steps is None and self.inference_mode == "async":
             if self.async_chunk_steps is not None:
                 async_chunk_label = str(self.async_chunk_steps)
             elif self.use_real_latency and self.backend == "server":
@@ -1036,7 +1036,12 @@ class Evaluator:
                 async_chunk_label = "latency window"
             print(f"  Async time align: {self.async_time_align_actions}")
             print(f"  Async chunk steps: {async_chunk_label}")
-        if self.use_real_latency:
+        if self.delay_steps is not None:
+            cycle = self.replan_steps + (self.delay_steps if self.inference_mode == "sync" else 0)
+            print(f"  Timing protocol : controlled_steps_v1, d={self.delay_steps}, E={self.replan_steps}")
+            print(f"  Simulated delay : {self.delay_steps*self.env_dt*1000:.1f} ms")
+            print(f"  Request period  : {cycle} control steps ({self.ctrl_freq/cycle:.2f} Hz)")
+        elif self.use_real_latency:
             if self.inference_mode == "async" and self.backend == "server":
                 print("  Async scheduler : realtime Future/pending chunks")
                 print("  Infer latency   : wall /predict latency * measured RTF")
@@ -2425,11 +2430,14 @@ class Evaluator:
                 "replan_steps": self.replan_steps,
                 "gripper_open_threshold": self.gripper_open_threshold,
                 "image_format": self.image_format,
-                "infer_period_ms": self.infer_period_ms,
+                "infer_period_ms": self.infer_period_ms if self.delay_steps is None else None,
                 "infer_freq_hz": (
                     round(1000.0 / self.infer_period_ms, 4)
-                    if self.infer_period_ms > 0 else None
+                    if self.delay_steps is None and self.infer_period_ms > 0 else None
                 ),
+                "controlled_delay_ms": None if self.delay_steps is None else self.delay_steps*self.env_dt*1000,
+                "controlled_request_period_steps": None if self.delay_steps is None else
+                    self.replan_steps+(self.delay_steps if self.inference_mode=="sync" else 0),
                 "use_real_latency": self.use_real_latency,
                 "async_time_align_actions": self.async_time_align_actions,
                 "async_chunk_steps": self.async_chunk_steps,

@@ -1,0 +1,14 @@
+{
+  "grad_norm": 0.292570561170578,
+  "gradient/action_expert": 0.093818798661232,
+  "gradient/action_projections": 0.078223817050457,
+  "gradient/language": 0.1931903213262558,
+  "gradient/vision": 0.18263104557991028,
+  "loss": 0.03537916764616966,
+  "update/action_expert": 0.012332704849541187,
+  "update/action_projections": 0.0008825907134450972,
+  "update/language": 0.025461718440055847,
+  "update/vision": 0.010953406803309917,
+  "step": 101,
+  "step_wall_s": 73.40561286103912
+}

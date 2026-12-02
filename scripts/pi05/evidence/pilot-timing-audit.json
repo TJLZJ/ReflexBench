@@ -1,0 +1,43 @@
+{
+  "sync": {
+    "job_id": 158351,
+    "episodes": 20,
+    "requests": 144,
+    "server_errors": 0,
+    "resets": 20,
+    "control_steps": 679,
+    "videos_checked": 20,
+    "timing_and_reset_audit_passed": true,
+    "server_wall_latency_mean_s": 0.08563381986055497,
+    "server_wall_latency_median_s": 0.08409714602748863
+  },
+  "async": {
+    "job_id": 158352,
+    "episodes": 20,
+    "requests": 231,
+    "server_errors": 0,
+    "resets": 20,
+    "control_steps": 674,
+    "videos_checked": 20,
+    "timing_and_reset_audit_passed": true,
+    "server_wall_latency_mean_s": 0.0847324605661271,
+    "server_wall_latency_median_s": 0.08451730996603146
+  },
+  "rtc": {
+    "job_id": 158353,
+    "episodes": 20,
+    "requests": 228,
+    "server_errors": 0,
+    "resets": 20,
+    "control_steps": 669,
+    "videos_checked": 20,
+    "timing_and_reset_audit_passed": true,
+    "server_wall_latency_mean_s": 0.11610502538499995,
+    "server_wall_latency_median_s": 0.11311157999443822
+  },
+  "paired_initial_states": {
+    "seeds": 20,
+    "modes": 3,
+    "all_match": true
+  }
+}

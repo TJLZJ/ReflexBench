@@ -1,0 +1,4 @@
+task,H,E,mode,episodes,successes,success_rate,ci95_low,ci95_high,mean_success_length,median_success_length,p90_success_length,mean_success_time_s,median_success_time_s,p90_success_time_s,checkpoint_id,training_step
+BallCatching-Franka-DataCollection-v0,10,3,sync,20,2,0.1,0.027866481213768224,0.3010336452284873,40.0,40.0,40.8,1.6,1.6,1.632,8293a1271fffbaf967d757b32df2a04003853ab9bc1126cadb894fc5e816ee02,100
+BallCatching-Franka-DataCollection-v0,10,3,async,20,0,0.0,0.0,0.16112515805281938,,,,,,,8293a1271fffbaf967d757b32df2a04003853ab9bc1126cadb894fc5e816ee02,100
+BallCatching-Franka-DataCollection-v0,10,3,rtc,20,1,0.05,0.008881448800795402,0.23613119344674205,33.0,33.0,33.0,1.32,1.32,1.32,8293a1271fffbaf967d757b32df2a04003853ab9bc1126cadb894fc5e816ee02,100

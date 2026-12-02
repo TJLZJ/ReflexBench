@@ -95,7 +95,9 @@ def run_controlled(ev):
                     if first_success is None and success_now:
                         first_success = step
                     trace.write(json.dumps({"event":"action","episode_id":episode_id,"request_id":request_id,
-                        "step":step,"source":source,"time_s":step*ev.env_dt})+"\n")
+                        "step":step,"source":source,"time_s":step*ev.env_dt,
+                        "absolute_target":None if absolute is None else absolute.tolist(),
+                        "env_action":action[0].cpu().tolist()})+"\n")
                     before = len(ev.results)
                     ev._process_dones(rew,term,trunc)
                     if len(ev.results)>before:
