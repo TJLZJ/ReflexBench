@@ -91,7 +91,13 @@ processes=subprocess.run(['pgrep','-af','^bash scripts/pi05/train_matrix.sh'],ca
 for shard,horizon in enumerate((10,30,50)):
  unfinished=any(r['H']==horizon and r.get('completed',{}).get('steps')!=10000 for r in out)
  if unfinished and not re.search(r'train_matrix\.sh \S+ '+str(shard)+r' 3 ',processes):
-  raise RuntimeError(f'Training shard {shard} (H={horizon}) stopped before all six runs completed')
+  # Completion can be published between the earlier file read and pgrep.
+  for row in out:
+   if row['H']!=horizon or row.get('completed',{}).get('steps')==10000:continue
+   marker=Path(sys.argv[2])/f'pi05_reflex_{row["task"]}_h{horizon}'/'seed42/completed.json'
+   if marker.exists():row['completed']=json.loads(marker.read_text())
+  if any(r['H']==horizon and r.get('completed',{}).get('steps')!=10000 for r in out):
+   raise RuntimeError(f'Training shard {shard} (H={horizon}) stopped before all six runs completed')
 print(json.dumps(out))
 ''', json.dumps(MODELS), RUNS))
 
