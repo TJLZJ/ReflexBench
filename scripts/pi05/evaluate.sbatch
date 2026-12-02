@@ -28,7 +28,7 @@ mkdir -p "$port_locks"
 port=''
 for ((offset=3;offset<50;offset++)); do
   candidate=$((base_port+offset))
-  exec 8>"$port_locks/pi05-port-$candidate.lock"
+  exec 8>"$port_locks/$(hostname -s)-$candidate.lock"
   if flock -n 8; then port=$candidate; break; fi
 done
 test -n "$port" || { echo 'No free policy port in the user allocation'; exit 1; }
