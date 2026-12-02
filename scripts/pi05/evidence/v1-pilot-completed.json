@@ -1,0 +1,9 @@
+{
+  "steps": 100,
+  "best": {
+    "step": 100,
+    "val_loss": 0.037260563981836636,
+    "val_frames": 643,
+    "checkpoint": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_ball_catching_h10/seed42/best-step-100"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "sync_wall_s": 12.972405104897916,
+  "sync_model_s": 12.634553062962368,
+  "async_wall_s": 0.08663359005004168,
+  "async_model_s": 0.07325346395373344,
+  "rtc_wall_s": 13.850576988887042,
+  "rtc_model_s": 13.839958417927846,
+  "rtc_zero_prefix_max_abs_error": 0.0009961045929491874,
+  "guided_wall_s": 0.12427463196218014,
+  "checkpoint": "/mnt/public/jzc/ReflexBench/runs/pi05_reflex_ball_catching_h10/seed42/best-step-100",
+  "task": "ball_catching",
+  "horizon": 10,
+  "finite_shape": [
+    1,
+    10,
+    8
+  ],
+  "reset_deterministic": true,
+  "stale_rejected": true,
+  "sync_async_equal": true,
+  "passed": true,
+  "timestamp": 1796207177.1386673
+}

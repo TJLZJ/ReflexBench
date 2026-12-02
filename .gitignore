@@ -45,3 +45,8 @@ scripts/data_collection/lerobot_dataset/
 # Locally installed third-party source trees
 curobo/
 curobo-main/
+
+# Isolated pi0.5 dependencies and environments
+external/
+.pi05-venv/
+.pi05-data-venv/

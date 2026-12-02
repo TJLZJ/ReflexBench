@@ -167,7 +167,7 @@ g_inf.add_argument(
     "--inference_mode",
     type=str,
     default="async",
-    choices=["sync", "async"],
+    choices=["sync", "async", "rtc"],
     help="sync = pause + penalty; async = pipeline. Default: async",
 )
 g_inf.add_argument(
@@ -177,6 +177,13 @@ g_inf.add_argument(
     help="Inference frequency in Hz (default: 20, i.e. one chunk every 50 ms). "
     "Example: 25 = 40 ms per inference.",
 )
+g_inf.add_argument("--delay_steps", type=int, default=None,
+                   help="Enable controlled step-clock protocol; independent inference delay d.")
+g_inf.add_argument("--replan_steps", type=int, default=None,
+                   help="Controlled protocol execution length E (d < E <= model H).")
+g_inf.add_argument("--gripper_open_threshold", type=float, default=0.035,
+                   help="State gripper threshold in meters; released-data protocol uses 0.03.")
+g_inf.add_argument("--image_format", choices=["jpeg", "png"], default="jpeg")
 g_inf.add_argument(
     "--use_real_latency",
     action="store_true",
@@ -306,6 +313,15 @@ if args_cli.image_history_stride <= 0:
 if args_cli.async_chunk_steps is not None and args_cli.async_chunk_steps <= 0:
     parser.error("--async_chunk_steps must be positive when set")
 args_cli.infer_period_ms = 1000.0 / args_cli.infer_freq
+if args_cli.inference_mode == "rtc" and args_cli.delay_steps is None:
+    parser.error("RTC requires --delay_steps and --replan_steps")
+if args_cli.delay_steps is not None:
+    if (args_cli.replan_steps is None or not 0 <= args_cli.delay_steps < args_cli.replan_steps
+        or args_cli.num_envs != 1 or args_cli.backend != "server" or args_cli.control != "joint_pos"
+        or args_cli.obs_mode != "vla" or args_cli.use_real_latency or args_cli.execution_horizon is not None
+        or args_cli.image_history != 1):
+        parser.error("Controlled protocol requires one VLA joint-pos server env, d<E, single-frame images; "
+                     "do not set --execution_horizon or --use_real_latency")
 
 # Validate backend requirements
 if args_cli.backend == "server" and not args_cli.server_url:
@@ -649,6 +665,11 @@ class Evaluator:
         self.use_real_latency: bool = args.use_real_latency
         self.async_time_align_actions: bool = args.async_time_align_actions
         self.async_chunk_steps: int | None = args.async_chunk_steps
+        self.delay_steps = args.delay_steps
+        self.replan_steps = args.replan_steps
+        self.gripper_open_threshold = args.gripper_open_threshold
+        self.image_format = args.image_format
+        self._hits_at_term = [None] * args.num_envs
 
         # Control & representation (aligned with collect: action/state/rotation follow controller)
         self.control_mode: str = args.control
@@ -1072,6 +1093,8 @@ class Evaluator:
             has_phase = hasattr(self.menv, "task_phase")
 
             for eid in env_id_list:
+                if hasattr(self.menv, "valid_hits"):
+                    self._hits_at_term[eid] = int(self.menv.valid_hits[eid].item())
                 if has_phase:
                     self._phase_at_term[eid] = int(self.menv.task_phase[eid].item())
 
@@ -1237,7 +1260,7 @@ class Evaluator:
         robot = self.menv.scene["robot"]
 
         finger_mean = robot.data.joint_pos[:, self.finger_ids].mean(dim=-1, keepdim=True)
-        gripper_state = (finger_mean > 0.035).float().cpu().numpy()
+        gripper_state = (finger_mean > self.gripper_open_threshold).float().cpu().numpy()
 
         proprio: dict = {"gripper_state": gripper_state.tolist()}
 
@@ -1275,11 +1298,11 @@ class Evaluator:
         for cam in self.cam_names:
             if self.image_history <= 1:
                 images[cam] = encode_images_base64(
-                    [seq[-1] for seq in sequences[cam]]
+                    [seq[-1] for seq in sequences[cam]], fmt=self.image_format
                 )
             else:
                 images[cam] = [
-                    encode_images_base64(seq) for seq in sequences[cam]
+                    encode_images_base64(seq, fmt=self.image_format) for seq in sequences[cam]
                 ]
         payload["images"] = images
         if self.image_history > 1:
@@ -2348,7 +2371,10 @@ class Evaluator:
         self.setup()
         try:
             self._start_rtf_timer()
-            if self.inference_mode == "sync":
+            if self.delay_steps is not None:
+                from controlled import run_controlled
+                run_controlled(self)
+            elif self.inference_mode == "sync":
                 self._run_sync()
             else:
                 self._run_async()
@@ -2394,6 +2420,11 @@ class Evaluator:
                 "task": self.task,
                 "backend": self.backend,
                 "inference_mode": self.inference_mode,
+                "timing_protocol": "controlled_steps_v1" if self.delay_steps is not None else "legacy",
+                "delay_steps": self.delay_steps,
+                "replan_steps": self.replan_steps,
+                "gripper_open_threshold": self.gripper_open_threshold,
+                "image_format": self.image_format,
                 "infer_period_ms": self.infer_period_ms,
                 "infer_freq_hz": (
                     round(1000.0 / self.infer_period_ms, 4)
@@ -2416,6 +2447,7 @@ class Evaluator:
                 "env_dt": self.env_dt,
                 "task_profile": self.task_profile.get("success_type") if self.task_profile else None,
                 "model_path": self.model_path,
+                "policy_identity": getattr(self,"policy_identity",None),
             },
             "metrics": {
                 "total_episodes": n,

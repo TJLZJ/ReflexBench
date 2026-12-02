@@ -1,0 +1,4379 @@
+{
+  "total_episodes": 24300,
+  "cells": [
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_catching",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "conveyor_belt_pick_and_place",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "whack_a_mole",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rolling_ball_interception",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "ball_throwing",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 10,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 30,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 30,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 30,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 3,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 3,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 3,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 10,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 10,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 10,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 30,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 30,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 30,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 50,
+      "mode": "sync",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 50,
+      "mode": "async",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 10000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 20000,
+      "episodes": 50,
+      "delay_steps": 2
+    },
+    {
+      "task": "rotating_peg_insertion",
+      "H": 50,
+      "E": 50,
+      "mode": "rtc",
+      "seed": 30000,
+      "episodes": 50,
+      "delay_steps": 2
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "ball_catching": {
+    "train_episodes": 180,
+    "val_episodes": 20,
+    "train_frames": 5562,
+    "val_frames": 643,
+    "normalization_roundtrip_max_abs_error": 5.551115123125783e-17,
+    "episode_boundary_checks": 180
+  },
+  "conveyor_belt_pick_and_place": {
+    "train_episodes": 212,
+    "val_episodes": 24,
+    "train_frames": 9094,
+    "val_frames": 1025,
+    "normalization_roundtrip_max_abs_error": 2.220446049250313e-16,
+    "episode_boundary_checks": 212
+  },
+  "whack_a_mole": {
+    "train_episodes": 180,
+    "val_episodes": 20,
+    "train_frames": 3165,
+    "val_frames": 355,
+    "normalization_roundtrip_max_abs_error": 1.1102230246251565e-16,
+    "episode_boundary_checks": 180
+  },
+  "rolling_ball_interception": {
+    "train_episodes": 180,
+    "val_episodes": 20,
+    "train_frames": 4680,
+    "val_frames": 520,
+    "normalization_roundtrip_max_abs_error": 1.1102230246251565e-16,
+    "episode_boundary_checks": 180
+  },
+  "ball_throwing": {
+    "train_episodes": 180,
+    "val_episodes": 20,
+    "train_frames": 6301,
+    "val_frames": 701,
+    "normalization_roundtrip_max_abs_error": 2.220446049250313e-16,
+    "episode_boundary_checks": 180
+  },
+  "rotating_peg_insertion": {
+    "train_episodes": 180,
+    "val_episodes": 20,
+    "train_frames": 7954,
+    "val_frames": 869,
+    "normalization_roundtrip_max_abs_error": 1.1102230246251565e-16,
+    "episode_boundary_checks": 180
+  }
+}

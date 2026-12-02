@@ -1,0 +1,34 @@
+{
+  "task": "ball_catching",
+  "horizon": 10,
+  "seed": 42,
+  "batch_size": 32,
+  "prompt": "hold the container with the gripper and catch the thrown ball in the container",
+  "fsdp_devices": 2,
+  "openpi_commit": "d711565315886bb571dfcb12a1288a99cfee1857",
+  "source_manifest": "/mnt/public/jzc/ReflexBench/data/pi05-v1/manifest.json",
+  "data": "/mnt/public/jzc/ReflexBench/data/pi05-v1",
+  "base_params": "/mnt/public/jzc/.cache/openpi/openpi-assets/checkpoints/pi05_base/params",
+  "full_finetune": true,
+  "ema": null,
+  "compute_dtype": "bfloat16",
+  "parameter_dtype": "float32",
+  "learning_rate": 2.5e-05,
+  "warmup_steps": 1000,
+  "lr_decay_steps": 30000,
+  "requested_steps": 100,
+  "data_fingerprints": {
+    "manifest.json": "46e013a6ae4f29e8079fcfb841abf6317e7fecbc8507905195184c230351992e",
+    "state.npy": "a5d2d4e481f6ec60a1a44a39d88f48b0ad98ebc2d699d4d90f71c6232fb1cc8b",
+    "action.npy": "b2f0241e9cb43a9e75c4b7c1aa41aa92b9fc4453d743497aff8cc72206bb5576",
+    "episode.npy": "a6556d463314d7e3179ce8b5dcf9b7c8777f6a462cadb853ee82d17fda047a3c",
+    "episode_end.npy": "0901fe43cbd212a754d7e1f26b37ba45a2c754e4ab2b01f8931616573e3e4f7c",
+    "ball_catching/norm_stats.json": "2c2fcdd93ff359683c41b2afaf1ee2272478db60b42517a863b2639be6e23709"
+  },
+  "training_code_fingerprints": {
+    "train.py": "8b4f0680c144cdb56f1581dc2e58509bcfd55866efb1dc9f1ac36bb488a1cf84",
+    "reflex_config.py": "f014d7389fdfa5e15c04745ea7c9957972dc6878b17af026857100ffebd8e740",
+    "provenance.py": "a714bb45b2d4ab8edd713c7bd4d9673f9b8804c24b41ff678de9ca7968e8dbff",
+    "checkpoint_manifest.py": "18b2d45605defd04a29e384c77816569bea6d664f4a9c70e6104556cbf6d5231"
+  }
+}

@@ -9,6 +9,10 @@ ReflexBench contains six dynamic manipulation tasks and a latency-aware evaluati
 - Dataset: https://huggingface.co/datasets/cyx337/ReflexBench_dataset
 - Repository: https://github.com/LxRoboticsLab/ReflexBench
 
+This fork's [π0.5 integration guide](PI05.md) covers full-parameter training,
+sync/async/RTC inference, controlled-delay evaluation, and the current verification
+status. Training smoke tests are recorded separately from simulator success rates.
+
 ## Tasks
 
 Each task provides joint-position, absolute-IK, relative-IK, play, and camera-enabled data-collection variants.

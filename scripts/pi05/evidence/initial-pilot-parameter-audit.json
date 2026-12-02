@@ -1,0 +1,11 @@
+{
+  "total_parameters": 3353433872,
+  "trainable_parameters": 3353433872,
+  "all_trainable": true,
+  "groups": {
+    "vision": 414803696,
+    "language": 2508531712,
+    "action_expert": 427932672,
+    "action_projections": 2165792
+  }
+}
