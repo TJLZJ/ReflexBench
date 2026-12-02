@@ -5,6 +5,7 @@ import unittest
 import subprocess
 import sys
 import time
+import hashlib
 from unittest.mock import patch
 
 import follow_experiment as follow
@@ -64,7 +65,10 @@ class FollowTests(unittest.TestCase):
             path=Path(directory)/'state.json'
             entry={'status':'exported','destination':'/checkpoint','checkpoint_id':'x'}
             state={'models':{'ball_catching:h10':entry}}
-            with patch.object(follow,'remote'),patch.object(follow,'execute',side_effect=TimeoutError('no receipt')):
+            payload={'schema':1,'files':{'eval.py':'version'}}
+            protocol={**payload,'protocol_id':hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()}
+            state['eval_protocol']=protocol
+            with patch.object(follow,'current_protocol',return_value=protocol),patch.object(follow,'remote'),patch.object(follow,'execute',side_effect=TimeoutError('no receipt')):
                 with self.assertRaises(TimeoutError):follow.submit('ball_catching:h10',entry,state,path)
             restored=json.loads(path.read_text())['models']['ball_catching:h10']
             self.assertEqual(restored['status'],'submitting')

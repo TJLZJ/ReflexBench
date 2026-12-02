@@ -2,6 +2,16 @@
 import numpy as np
 
 
+def executed_targets(chunk):
+    """Match the evaluator's binary gripper command; preserve arm targets."""
+    targets = np.asarray(chunk, dtype=np.float32)
+    if targets.ndim != 2 or targets.shape[-1] != 8 or not np.isfinite(targets).all():
+        raise ValueError("Invalid absolute action chunk")
+    targets = targets.copy()
+    targets[:, 7] = (targets[:, 7] > 0.5).astype(np.float32)
+    return targets
+
+
 class ChunkSchedule:
     def __init__(self,horizon,execute,delay,mode):
         if mode not in ("sync","async","rtc") or not 0 <= delay < execute <= horizon:

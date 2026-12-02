@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from schedule import ChunkSchedule
+from schedule import ChunkSchedule, executed_targets
 
 
 class ScheduleTests(unittest.TestCase):
@@ -34,6 +34,21 @@ class ScheduleTests(unittest.TestCase):
         s=ChunkSchedule(10,3,2,"async")
         s.cycle(self.chunk(100),np.zeros(8));s.reset()
         np.testing.assert_array_equal(s.prefix(np.zeros(8))[0],np.zeros((10,8)))
+
+    def test_rtc_prefix_matches_executed_binary_gripper(self):
+        raw = self.chunk(0)
+        raw[:,7] = [-1, 0, .49, .5, .51, .6, 1, 2, .3, .8]
+        original = raw.copy()
+        canonical = executed_targets(raw)
+        np.testing.assert_array_equal(canonical[:,7], [0,0,0,0,1,1,1,1,0,1])
+        np.testing.assert_array_equal(canonical[:,:7], raw[:,:7])
+        np.testing.assert_array_equal(raw, original)
+        for execute in (3,10):
+            scheduler = ChunkSchedule(10,execute,2,"rtc")
+            scheduler.cycle(canonical,np.zeros(8))
+            prefix,_ = scheduler.prefix(np.zeros(8))
+            expected = canonical[execute:,7] if execute < 10 else canonical[-1:,7]
+            np.testing.assert_array_equal(prefix[:len(expected),7],expected)
 
     def test_zero_delay_and_invalid_parameters(self):
         for mode in ("sync","async","rtc"):

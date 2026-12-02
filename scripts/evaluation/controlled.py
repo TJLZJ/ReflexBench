@@ -16,7 +16,7 @@ import torch
 from task_profiles import check_success,resolve_profile
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"pi05"))
-from schedule import ChunkSchedule
+from schedule import ChunkSchedule, executed_targets
 from initial_state import initial_state
 
 
@@ -79,8 +79,9 @@ def run_controlled(ev):
                 trace.write(json.dumps({"event":"request","episode_id":episode_id,"request_id":request_id,
                     "observation_step":step,"ready_step":step+ev.delay_steps,"prefix_end":prefix_end,
                     "wall_latency_s":time.perf_counter()-begun,"server_latency_s":result.get("latency_s"),
-                    "model_s":result.get("model_s"),"preprocess_s":result.get("preprocess_s")})+"\n")
-                actions = schedule.cycle(chunk[0],hold)
+                    "model_s":result.get("model_s"),"preprocess_s":result.get("preprocess_s"),
+                    "raw_gripper_targets":chunk[0,:,7].tolist()})+"\n")
+                actions = schedule.cycle(executed_targets(chunk[0]),hold)
                 for source,absolute in actions:
                     action = ev._build_freeze_action() if absolute is None else ev._convert_abs_action_from(absolute[None,None],0)
                     ev._ep_actions[0].append(action[0].cpu().numpy())

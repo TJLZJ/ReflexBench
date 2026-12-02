@@ -5,6 +5,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+import hashlib
 import torch
 from initial_state import initial_state
 from summarize import summary
@@ -37,13 +38,19 @@ class MetricsTests(unittest.TestCase):
         cfg={'task':'catch','action_horizon':10,'replan_steps':3,'inference_mode':'sync',
              'timing_protocol':'controlled_steps_v1','delay_steps':2,'seed':1000,
              'policy_identity':{'checkpoint_id':'weights-a','training_step':100}}
+        protocol={'schema':1,'files':{'eval.py':'first'}}
+        cfg['eval_protocol']={**protocol,'protocol_id':hashlib.sha256(json.dumps(protocol,sort_keys=True).encode()).hexdigest()}
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
-            for case in ('valid','weights','state'):
+            for case in ('valid','weights','state','protocol','missing_protocol'):
                 a={'config':cfg,'episodes':[row],'metrics':{'total_episodes':1}}
                 b=json.loads(json.dumps(a));b['config']['inference_mode']='async'
                 if case=='weights': b['config']['policy_identity']['checkpoint_id']='weights-b'
                 if case=='state': b['episodes'][0]['initial_state_sha256']='different'
+                if case=='protocol':
+                    changed={'schema':1,'files':{'eval.py':'changed'}}
+                    b['config']['eval_protocol']={**changed,'protocol_id':hashlib.sha256(json.dumps(changed,sort_keys=True).encode()).hexdigest()}
+                if case=='missing_protocol':del b['config']['eval_protocol']
                 (root/'a.json').write_text(json.dumps(a));(root/'b.json').write_text(json.dumps(b))
                 proc=subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/'summarize.py'),
                     str(root/'a.json'),str(root/'b.json'),'--expected-episodes','1','--output',str(root/'out.json')],capture_output=True,text=True)

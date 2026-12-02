@@ -16,6 +16,7 @@ import subprocess
 import sys
 import time
 import uuid
+from eval_protocol import validate as validate_protocol
 
 ROOT = Path(__file__).resolve().parents[2]
 TRAIN_ROOT = '/root/Projects/ReflexBench'
@@ -32,6 +33,7 @@ def execute(args, **kwargs):
 def execute_group(args, **kwargs):
     """Reap this command's process group on timeout, interrupt, or other failure."""
     timeout=kwargs.pop('timeout',None)
+    termination_grace=kwargs.pop('termination_grace',5)
     proc=subprocess.Popen(args,start_new_session=True,text=True,stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE,**kwargs)
     try:
@@ -42,7 +44,7 @@ def execute_group(args, **kwargs):
     except BaseException:
         try:os.killpg(proc.pid,signal.SIGTERM)
         except ProcessLookupError:pass
-        try:proc.wait(timeout=5)
+        try:proc.wait(timeout=termination_grace)
         except subprocess.TimeoutExpired:
             try:os.killpg(proc.pid,signal.SIGKILL)
             except ProcessLookupError:pass
@@ -107,6 +109,24 @@ def completed_model(row):
     return complete is not None and complete['steps'] == 10000
 
 
+def current_protocol():
+    return json.loads(remote('4090-40ka', '''
+import json,sys
+from pathlib import Path
+sys.path.insert(0,str(Path.home()/'Projects/ReflexBench/scripts/pi05'))
+from eval_protocol import identity
+print(json.dumps(identity()))
+'''))
+
+
+def freeze_protocol(state, protocol):
+    expected=state.get('eval_protocol',{}).get('protocol_id')
+    if expected is None and state['models']:
+        raise ValueError('Existing experiment lacks a frozen evaluation protocol')
+    validate_protocol(protocol,expected)
+    state['eval_protocol']=protocol
+
+
 def validate_source(row):
     return json.loads(remote('wuwen-2', '''
 import json,sys
@@ -132,12 +152,12 @@ print(json.dumps({'path':str(best),'checkpoint_id':identity['checkpoint_id'],
 
 
 def transfer(source, known_hosts, identity):
+    """Resume byte-exact relay through existing local SSH host aliases."""
     checkpoint_id = source['checkpoint_id']
     if not re.fullmatch('[0-9a-f]{64}', checkpoint_id):
         raise ValueError('Invalid checkpoint identity')
     destination = f'{OUTPUT}/checkpoints/formal/{checkpoint_id}'
-    stage = destination + '.incoming-' + uuid.uuid4().hex
-    existing = remote('4090-40ka', '''
+    verifier = """
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path.home()/'Projects/ReflexBench/scripts/pi05'))
@@ -146,51 +166,21 @@ p=Path(sys.argv[1])
 if p.exists():
  assert verify(p)['checkpoint_id']==sys.argv[2]
  print('verified')
-''', destination, checkpoint_id, timeout=600)
-    if existing == 'verified': return destination
-    cfg = dict(line.split(' ', 1) for line in execute(['ssh','-G','4090-40ka']).splitlines()
-               if line.startswith(('hostname ', 'port ', 'user ')))
-    # Host keys are public; no private key is copied to either server.
-    remote('wuwen-2', 'import pathlib,sys;pathlib.Path(sys.argv[1]).write_text(sys.argv[2])',
-           TRAIN_ROOT+'/.tmp/formal-known-hosts', known_hosts.read_text())
-    unpack = 'mkdir -p ' + shlex.quote(stage) + '; tar -xf - -C ' + shlex.quote(stage)
-    target = ['ssh','-F','/dev/null','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes',
-              '-o','HostKeyAlias=4090-40ka','-o',f'UserKnownHostsFile={TRAIN_ROOT}/.tmp/formal-known-hosts',
-              '-p',cfg['port'],cfg['user']+'@'+cfg['hostname'],unpack]
-    stream = 'set -o pipefail; tar -C ' + shlex.quote(source['path']) + ' -cf - . | ' + shlex.join(target)
-    socket=ROOT/'.tmp'/('pa-'+uuid.uuid4().hex[:12]+'.sock')
-    agent=subprocess.Popen(['ssh-agent','-D','-a',str(socket)],start_new_session=True,
-                           stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-    env={**os.environ,'SSH_AUTH_SOCK':str(socket),'SSH_AGENT_PID':str(agent.pid)}
-    try:
-        deadline=time.monotonic()+10
-        while not socket.exists():
-            if agent.poll() is not None or time.monotonic()>deadline:
-                raise RuntimeError('Private transfer agent failed to start')
-            time.sleep(.05)
-        execute(['ssh-add','-t','1800','-H',str(known_hosts),'-h','root@wuwen-2',
-                 '-h',f'wuwen-2>{cfg["user"]}@4090-40ka',str(identity)],env=env,timeout=15)
-        execute_group(['ssh','-A','-o','BatchMode=yes','-o','HostKeyAlias=wuwen-2',
-                       '-o','UserKnownHostsFile='+str(known_hosts),'wuwen-2',
-                       'bash -c '+shlex.quote(stream)],env=env,timeout=1800)
-    finally:
-        # This is a newly created, private foreground agent; never kill the user's agent.
-        agent.terminate()
-        try:agent.wait(timeout=5)
-        except subprocess.TimeoutExpired:agent.kill();agent.wait()
-        socket.unlink(missing_ok=True)
-    remote('4090-40ka', '''
-import sys
-from pathlib import Path
-sys.path.insert(0,str(Path.home()/'Projects/ReflexBench/scripts/pi05'))
-from checkpoint_manifest import verify
-stage,dest=map(Path,sys.argv[1:3]);expected=sys.argv[3]
-assert verify(stage)['checkpoint_id']==expected
-if dest.exists():
- assert verify(dest)['checkpoint_id']==expected
-else: stage.rename(dest)
-print(expected)
-''', stage, destination, checkpoint_id, timeout=600)
+"""
+    if remote('4090-40ka',verifier,destination,checkpoint_id,timeout=600)=='verified':
+        return destination
+    # Kept as API-compatible arguments for old controller launch commands.
+    # Relay uses normal SSH config; no forwarded agent or private-key copies.
+    del known_hosts, identity
+    state = ROOT/'.tmp/formal-follow/transfers'/f'{checkpoint_id}.json'
+    transcript = execute_group([sys.executable,str(ROOT/'scripts/pi05/transfer_checkpoint.py'),
+        '--source-host','wuwen-2','--source',source['path'],
+        '--target-host','4090-40ka','--destination-root',OUTPUT+'/checkpoints/formal',
+        '--checkpoint-id',checkpoint_id,'--state',str(state),'--workers','8'],timeout=21600,termination_grace=60)
+    state.with_suffix('.log').write_text(transcript+'\n')
+    receipt=json.loads(state.read_text())
+    assert receipt['checkpoint_id']==checkpoint_id and receipt['destination']==destination
+    assert remote('4090-40ka',verifier,destination,checkpoint_id,timeout=600)=='verified'
     return destination
 
 
@@ -225,8 +215,9 @@ def finish_validation(key, entry, state, state_path):
 
 
 def submit(key, entry, state, state_path):
+    freeze_protocol(state,current_protocol())
     rows = [(i,r) for i,r in enumerate(MATRIX['cells']) if f'{r["task"]}:h{r["H"]}' == key]
-    frozen = json.dumps({'schema':1,'matrix':MATRIX,'registry':{
+    frozen = json.dumps({'schema':1,'matrix':MATRIX,'eval_protocol':state['eval_protocol'],'registry':{
         key:{'path':entry['destination'],'checkpoint_id':entry['checkpoint_id']}}},sort_keys=True,indent=2)
     token = hashlib.sha256(frozen.encode()).hexdigest()[:16]
     snapshot_path = f'{OUTPUT}/formal/submitted-{token}.json'
@@ -241,6 +232,7 @@ else:
     entry.update(status='submitting',submission_token=token,indices=[i for i,_ in rows])
     save(state_path,state)  # A missing receipt is deliberately not auto-resubmitted.
     cmd = ['sbatch','--parsable','--job-name=pi05-'+token,
+           '--export=ALL,REFLEX_EVAL_PROTOCOL_ID='+state['eval_protocol']['protocol_id'],
            '--array='+','.join(str(i) for i,_ in rows)+'%4',
            '/shared/home/jianzhongchen/Projects/ReflexBench/scripts/pi05/evaluate_matrix.sbatch',snapshot_path]
     receipt = execute(['ssh','4090-40ka',shlex.join(cmd)],timeout=60).split(';')[0]
@@ -260,14 +252,17 @@ def aggregate(state):
 import json,sys,subprocess
 from pathlib import Path
 files=json.loads(sys.argv[1]);root=Path.home()/'Projects/ReflexBench'
+sys.path.insert(0,str(root/'scripts/pi05'))
+from eval_protocol import validate
 for name in files:
  p=Path(name);data=json.loads(p.read_text());stats=json.loads((p.parent/'policy-stats.json').read_text())
+ validate(data['config']['eval_protocol'],sys.argv[3])
  assert len(data['episodes'])==50 and stats['errors']==0 and stats['resets']==50
  assert len(list((p.parent/'videos').glob('*/*.mp4')))==50
 subprocess.run(['bash','scripts/pi05/run_python.sh','scripts/pi05/summarize.py',*files,
- '--expected-episodes','50','--output',sys.argv[2]],cwd=root,check=True,stdout=subprocess.DEVNULL)
+ '--expected-episodes','50','--expected-protocol-id',sys.argv[3],'--output',sys.argv[2]],cwd=root,check=True,stdout=subprocess.DEVNULL)
 print(json.dumps({'cells':len(files),'episodes':len(files)*50}))
-''',json.dumps(files),OUTPUT+'/formal/summary.json',timeout=600)
+''',json.dumps(files),OUTPUT+'/formal/summary.json',state['eval_protocol']['protocol_id'],timeout=600)
 
 
 def main():
@@ -281,7 +276,6 @@ def main():
     args=parser.parse_args()
     if not args.run:
         print(json.dumps(snapshot(),indent=2));return
-    if not args.known_hosts or not args.known_hosts.is_file():parser.error('--known-hosts is required for --run')
     args.state.parent.mkdir(parents=True,exist_ok=True)
     lock=args.state.with_suffix('.lock').open('w')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -290,6 +284,8 @@ def main():
         raise ValueError('Experiment matrix changed since controller state was created')
     if not set(state['models']).issubset({f'{task}:h{h}' for task,h in MODELS}):
         raise ValueError('Unknown models in controller state')
+    freeze_protocol(state,current_protocol())
+    save(args.state,state)
     try:
         while True:
             progress=snapshot();state['training']=progress;state['updated_at_unix']=time.time()
@@ -313,7 +309,7 @@ def main():
                     if key not in state['models']:
                         print('EXPORTING '+key,flush=True)
                         source=validate_source(row)
-                        destination=transfer(source,args.known_hosts.resolve(),args.identity.resolve())
+                        destination=transfer(source,args.known_hosts.resolve() if args.known_hosts else None,args.identity.resolve())
                         state['models'][key]={**source,'destination':destination,'status':'exported'}
                         save(args.state,state)
                     submit(key,state['models'][key],state,args.state)

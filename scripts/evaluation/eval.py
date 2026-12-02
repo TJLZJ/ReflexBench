@@ -666,6 +666,11 @@ class Evaluator:
         self.async_time_align_actions: bool = args.async_time_align_actions
         self.async_chunk_steps: int | None = args.async_chunk_steps
         self.delay_steps = args.delay_steps
+        self.eval_protocol = None
+        if self.delay_steps is not None:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'pi05'))
+            from eval_protocol import identity
+            self.eval_protocol = identity()
         self.replan_steps = args.replan_steps
         self.gripper_open_threshold = args.gripper_open_threshold
         self.image_format = args.image_format
@@ -2422,6 +2427,7 @@ class Evaluator:
 
         summary = {
             "config": {
+                "eval_protocol": self.eval_protocol,
                 "task": self.task,
                 "backend": self.backend,
                 "inference_mode": self.inference_mode,

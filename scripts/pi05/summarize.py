@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 import numpy as np
+from eval_protocol import validate as validate_protocol
 
 
 def wilson(k,n):
@@ -31,9 +32,12 @@ def summary(rows):
 def main():
     p=argparse.ArgumentParser();p.add_argument("results",nargs="+",type=Path)
     p.add_argument("--output",required=True,type=Path);p.add_argument("--expected-episodes",type=int,default=50)
-    a=p.parse_args();cells={};paired={};per_seed={};identities={}
+    p.add_argument('--expected-protocol-id')
+    a=p.parse_args();cells={};paired={};per_seed={};identities={};protocol_id=a.expected_protocol_id
     for path in a.results:
         data=json.loads(path.read_text());cfg=data["config"];rows=data["episodes"]
+        current_protocol=validate_protocol(cfg['eval_protocol'],protocol_id)
+        protocol_id=current_protocol
         assert cfg["timing_protocol"]=="controlled_steps_v1" and cfg["delay_steps"]==2
         assert len(rows)==a.expected_episodes==data["metrics"]["total_episodes"]
         key=(cfg["task"],cfg["action_horizon"],cfg["replan_steps"],cfg["inference_mode"])
@@ -58,7 +62,7 @@ def main():
         if len(ids)!=len(set(ids)): raise ValueError(f"Duplicate episodes: {key}")
         result.append({"task":key[0],"H":key[1],"E":key[2],"mode":key[3],**summary(rows),
                        "per_eval_seed":per_seed[key],"checkpoint_id":identities[key[:2]]['checkpoint_id'],
-                       "training_step":identities[key[:2]]['training_step']})
+                       "training_step":identities[key[:2]]['training_step'],"protocol_id":protocol_id})
     a.output.write_text(json.dumps(result,indent=2,allow_nan=False));print(json.dumps(result))
     with a.output.with_suffix(".csv").open("w",newline="") as f:
         writer=csv.DictWriter(f,fieldnames=["task","H","E","mode","episodes","successes","success_rate",
