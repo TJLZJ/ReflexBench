@@ -71,14 +71,18 @@ def save(path, value):
     temporary.replace(path)
 
 
-def snapshot():
+def snapshot(paused_training_horizons=()):
+    paused = sorted(set(paused_training_horizons))
+    if not set(paused).issubset({10, 30, 50}):
+        raise ValueError('Unknown paused training horizon')
     return json.loads(remote('wuwen-2', r'''
 import json,sys,subprocess,re
 from pathlib import Path
+paused=set(json.loads(sys.argv[3]))
 out=[]
 for task,h in json.loads(sys.argv[1]):
  p=Path(sys.argv[2])/f'pi05_reflex_{task}_h{h}'/'seed42'
- row={'task':task,'H':h,'step':0}
+ row={'task':task,'H':h,'step':0,'training_paused':False}
  if (p/'metrics.jsonl').exists():
   with (p/'metrics.jsonl').open('rb') as f:
    f.seek(max(0,f.seek(0,2)-16384));lines=f.read().splitlines()
@@ -99,9 +103,13 @@ for shard,horizon in enumerate((10,30,50)):
    marker=Path(sys.argv[2])/f'pi05_reflex_{row["task"]}_h{horizon}'/'seed42/completed.json'
    if marker.exists():row['completed']=json.loads(marker.read_text())
   if any(r['H']==horizon and r.get('completed',{}).get('steps')!=10000 for r in out):
-   raise RuntimeError(f'Training shard {shard} (H={horizon}) stopped before all six runs completed')
+   if horizon not in paused:
+    raise RuntimeError(f'Training shard {shard} (H={horizon}) stopped before all six runs completed')
+   for row in out:
+    if row['H']==horizon and row.get('completed',{}).get('steps')!=10000:
+     row['training_paused']=True
 print(json.dumps(out))
-''', json.dumps(MODELS), RUNS))
+''', json.dumps(MODELS), RUNS, json.dumps(paused)))
 
 
 def completed_model(row):
@@ -273,9 +281,11 @@ def main():
     parser.add_argument('--known-hosts',type=Path)
     parser.add_argument('--identity',type=Path,default=Path.home()/'.ssh/id_ed25519')
     parser.add_argument('--run',action='store_true',help='Without this flag only inspect training progress')
+    parser.add_argument('--paused-training-horizons',type=int,nargs='+',choices=(10,30,50),default=[],
+                        help='Explicitly allow missing training queues for these horizons; does not restart training')
     args=parser.parse_args()
     if not args.run:
-        print(json.dumps(snapshot(),indent=2));return
+        print(json.dumps(snapshot(args.paused_training_horizons),indent=2));return
     args.state.parent.mkdir(parents=True,exist_ok=True)
     lock=args.state.with_suffix('.lock').open('w')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -288,10 +298,11 @@ def main():
     if state.get('error'):
         state.setdefault('error_history',[]).append({'error':state.pop('error'),'resumed_at_unix':time.time()})
     state['status']='following'
+    state['paused_training_horizons']=sorted(set(args.paused_training_horizons))
     save(args.state,state)
     try:
         while True:
-            progress=snapshot();state['training']=progress;state['updated_at_unix']=time.time()
+            progress=snapshot(args.paused_training_horizons);state['training']=progress;state['updated_at_unix']=time.time()
             save(args.state,state)
             active=False
             for key,entry in state['models'].items():
