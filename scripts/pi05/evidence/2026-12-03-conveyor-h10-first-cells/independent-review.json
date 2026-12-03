@@ -1,0 +1,658 @@
+{
+  "schema": 1,
+  "reviewer": "independent_subagent",
+  "recorded_at": "2026-12-02T23:02:06.420835+00:00",
+  "status": "passed_narrow_runtime_review",
+  "scope": "Only completed array160102 indices81..87, E3; not whole H10 acceptance or a ranking.",
+  "checkpoint_id": "48b39ea42f52fd2f47975b8acdc5faed158ab9121454cc57b8db592eef1e827e",
+  "training_step": 2000,
+  "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+  "slurm": {
+    "160102_81": [
+      "COMPLETED",
+      "0:0"
+    ],
+    "160102_82": [
+      "COMPLETED",
+      "0:0"
+    ],
+    "160102_83": [
+      "COMPLETED",
+      "0:0"
+    ],
+    "160102_84": [
+      "COMPLETED",
+      "0:0"
+    ],
+    "160102_85": [
+      "COMPLETED",
+      "0:0"
+    ],
+    "160102_86": [
+      "COMPLETED",
+      "0:0"
+    ],
+    "160102_87": [
+      "COMPLETED",
+      "0:0"
+    ]
+  },
+  "totals": {
+    "cells": 7,
+    "episodes": 350,
+    "requests": 13567,
+    "actions": 50427,
+    "unique_initial_states": 150,
+    "sync_async_paired_seeds": 150,
+    "three_mode_paired_seeds": 50
+  },
+  "cells": [
+    {
+      "cell": "160102_81-conveyor_belt_pick_and_place-sync-e3-seed10000",
+      "mode": "sync",
+      "E": 3,
+      "episodes": 50,
+      "successes": 9,
+      "requests": 1744,
+      "actions": 8627,
+      "source_counts": {
+        "wait": 3479,
+        "new": 5148
+      },
+      "absolute_min": [
+        -1.4030895233154297,
+        -0.7957907915115356,
+        -0.6699584126472473,
+        -3.452637195587158,
+        -0.7558923363685608,
+        1.4881330728530884,
+        -0.4118868410587311,
+        0.0
+      ],
+      "absolute_max": [
+        0.577980637550354,
+        0.6993512511253357,
+        0.5854372978210449,
+        -1.721472978591919,
+        0.6238489747047424,
+        3.8868627548217773,
+        1.9823780059814453,
+        1.0
+      ],
+      "env_arm_absmax": [
+        7.092154026031494,
+        5.016384124755859,
+        4.060835361480713,
+        5.781350135803223,
+        3.4539036750793457,
+        6.065359115600586,
+        5.894348621368408
+      ],
+      "raw_gripper_not_binary": 17440,
+      "raw_gripper_outside01": 9794,
+      "hashes_verified": 50,
+      "server_errors": 0,
+      "source_sha256": {
+        "results.json": "1a9ffd306bd5636997675b9467e3d3a5e87179dbd014c4f21ef58a5e94758061",
+        "results.trace.jsonl": "9d4c5990c7bc9fc8b1a434ca78a492331e43a8db991299e34d3048681a00daab",
+        "results.initial_states.jsonl": "f156e98662ae51bd7efd2ebde248ad62b69f8ffe09db2e628dfa51be4f147dfa",
+        "policy-stats.json": "89fb05de68285dfda510b4b9737a5694c8611f436a37d127e10b115269a6ae43"
+      }
+    },
+    {
+      "cell": "160102_82-conveyor_belt_pick_and_place-sync-e3-seed20000",
+      "mode": "sync",
+      "E": 3,
+      "episodes": 50,
+      "successes": 13,
+      "requests": 1687,
+      "actions": 8364,
+      "source_counts": {
+        "wait": 3370,
+        "new": 4994
+      },
+      "absolute_min": [
+        -1.4157437086105347,
+        -0.7820000648498535,
+        -0.6585200428962708,
+        -3.4246044158935547,
+        -0.706951379776001,
+        1.4732505083084106,
+        -0.22961057722568512,
+        0.0
+      ],
+      "absolute_max": [
+        0.6609285473823547,
+        0.7128433585166931,
+        0.6144214868545532,
+        -1.665803074836731,
+        0.7496647238731384,
+        3.8263986110687256,
+        2.056762933731079,
+        1.0
+      ],
+      "env_arm_absmax": [
+        5.71791410446167,
+        5.457984924316406,
+        3.8419668674468994,
+        7.21104621887207,
+        7.098846912384033,
+        6.582009792327881,
+        5.148460865020752
+      ],
+      "raw_gripper_not_binary": 16870,
+      "raw_gripper_outside01": 9083,
+      "hashes_verified": 50,
+      "server_errors": 0,
+      "source_sha256": {
+        "results.json": "f5dffad9f9eb581916c8912cff4e10cf09aff2fad9964059ab1a03a5c64a06a2",
+        "results.trace.jsonl": "5b6bb9df45832b409d06becd34d366ce6e5666b5947661fff31afe02498b96f3",
+        "results.initial_states.jsonl": "67513e854918a424bf0f1509766ad1a9b021d0d4823c828f4571d529cfb45d99",
+        "policy-stats.json": "27d1d54f3b22f8baa2d2315f89f4ab230af2ef48a546601c16137d5e92d21312"
+      }
+    },
+    {
+      "cell": "160102_83-conveyor_belt_pick_and_place-sync-e3-seed30000",
+      "mode": "sync",
+      "E": 3,
+      "episodes": 50,
+      "successes": 10,
+      "requests": 1662,
+      "actions": 8224,
+      "source_counts": {
+        "wait": 3315,
+        "new": 4909
+      },
+      "absolute_min": [
+        -1.4246257543563843,
+        -0.7792864441871643,
+        -0.6700750589370728,
+        -3.409550189971924,
+        -0.7307763695716858,
+        1.6426414251327515,
+        -0.44524314999580383,
+        0.0
+      ],
+      "absolute_max": [
+        0.5802013278007507,
+        0.7058913707733154,
+        0.5987797379493713,
+        -1.727049469947815,
+        0.6435591578483582,
+        3.8439128398895264,
+        2.071627140045166,
+        1.0
+      ],
+      "env_arm_absmax": [
+        5.247843265533447,
+        5.121779918670654,
+        4.234346866607666,
+        5.468311309814453,
+        4.395014762878418,
+        6.8634819984436035,
+        5.655872821807861
+      ],
+      "raw_gripper_not_binary": 16620,
+      "raw_gripper_outside01": 9273,
+      "hashes_verified": 50,
+      "server_errors": 0,
+      "source_sha256": {
+        "results.json": "e9579b62dfe6a4e8d9823cd50f945ba9c1d239da353de369260a30bea9ff6170",
+        "results.trace.jsonl": "5777684db422ac32fd0fb07aed1ac092a6030471aa7518c0596bdb6435e43e8a",
+        "results.initial_states.jsonl": "51e325452131dc9c5bef046f5de548e6e1feaa97a0db5d0d651e474604d46556",
+        "policy-stats.json": "8a5f769d96d8d350bc4a25f62f77dd1f7590554399b03dfd68ed50b89bf35af4"
+      }
+    },
+    {
+      "cell": "160102_84-conveyor_belt_pick_and_place-async-e3-seed10000",
+      "mode": "async",
+      "E": 3,
+      "episodes": 50,
+      "successes": 22,
+      "requests": 2153,
+      "actions": 6405,
+      "source_counts": {
+        "hold": 100,
+        "new": 2120,
+        "old": 4185
+      },
+      "absolute_min": [
+        -1.4002794027328491,
+        -0.6590038537979126,
+        -0.6828438639640808,
+        -3.398729085922241,
+        -0.7276961803436279,
+        1.4628719091415405,
+        -0.5278012752532959,
+        0.0
+      ],
+      "absolute_max": [
+        0.5996059775352478,
+        0.7127929329872131,
+        0.5875476598739624,
+        -1.725258469581604,
+        0.6667032837867737,
+        3.8282034397125244,
+        1.9788751602172852,
+        1.0
+      ],
+      "env_arm_absmax": [
+        9.505404472351074,
+        6.769382953643799,
+        4.144165992736816,
+        6.306064128875732,
+        4.013030052185059,
+        7.849085330963135,
+        6.773199558258057
+      ],
+      "raw_gripper_not_binary": 21530,
+      "raw_gripper_outside01": 12469,
+      "hashes_verified": 50,
+      "server_errors": 0,
+      "source_sha256": {
+        "results.json": "5b2256bae684fd8558395ae66675390825869f0b82f48a1d566411c81fcfe5d6",
+        "results.trace.jsonl": "16fd6f4a19d25624a43af6d01540ff548dab0c47d714479b5e94da91f8b45daf",
+        "results.initial_states.jsonl": "f156e98662ae51bd7efd2ebde248ad62b69f8ffe09db2e628dfa51be4f147dfa",
+        "policy-stats.json": "c0c4f75bfcddf1607a633f26014247c34dc090bc23fc9e2da75bf05458ac0225"
+      }
+    },
+    {
+      "cell": "160102_85-conveyor_belt_pick_and_place-async-e3-seed20000",
+      "mode": "async",
+      "E": 3,
+      "episodes": 50,
+      "successes": 26,
+      "requests": 1912,
+      "actions": 5681,
+      "source_counts": {
+        "hold": 100,
+        "new": 1877,
+        "old": 3704
+      },
+      "absolute_min": [
+        -1.4329063892364502,
+        -0.6550708413124084,
+        -0.6704604029655457,
+        -3.408965587615967,
+        -0.7493862509727478,
+        1.5780537128448486,
+        -0.4118487536907196,
+        0.0
+      ],
+      "absolute_max": [
+        0.646856963634491,
+        0.7350189685821533,
+        0.6700024008750916,
+        -1.7373576164245605,
+        0.6230805516242981,
+        3.7627618312835693,
+        2.025204658508301,
+        1.0
+      ],
+      "env_arm_absmax": [
+        7.251191139221191,
+        6.525343418121338,
+        4.515440464019775,
+        6.053872108459473,
+        3.9714651107788086,
+        8.417329788208008,
+        6.574923992156982
+      ],
+      "raw_gripper_not_binary": 19120,
+      "raw_gripper_outside01": 11192,
+      "hashes_verified": 50,
+      "server_errors": 0,
+      "source_sha256": {
+        "results.json": "11d3bfa2e35e377cf5ef403974fe1cbe57ee65c8b1feacd78c88f21d0c9b3ccb",
+        "results.trace.jsonl": "24303d5e23744e89907a93429bad02d5453607ef09313940292e33014edac81a",
+        "results.initial_states.jsonl": "67513e854918a424bf0f1509766ad1a9b021d0d4823c828f4571d529cfb45d99",
+        "policy-stats.json": "a5e14b67d81d7a8be4dbd4258cff79a69204ab1c6d97af157ba420f8d48603d8"
+      }
+    },
+    {
+      "cell": "160102_86-conveyor_belt_pick_and_place-async-e3-seed30000",
+      "mode": "async",
+      "E": 3,
+      "episodes": 50,
+      "successes": 19,
+      "requests": 2300,
+      "actions": 6850,
+      "source_counts": {
+        "hold": 100,
+        "new": 2266,
+        "old": 4484
+      },
+      "absolute_min": [
+        -1.4357279539108276,
+        -0.6814777255058289,
+        -0.6917255520820618,
+        -3.4248225688934326,
+        -0.7144367098808289,
+        1.3641878366470337,
+        -0.3711744248867035,
+        0.0
+      ],
+      "absolute_max": [
+        0.6298794150352478,
+        0.7152159214019775,
+        0.5890881419181824,
+        -1.6754885911941528,
+        0.6425600647926331,
+        3.7890522480010986,
+        2.0337812900543213,
+        1.0
+      ],
+      "env_arm_absmax": [
+        7.392321586608887,
+        6.1282057762146,
+        4.3100175857543945,
+        6.2900495529174805,
+        4.675721645355225,
+        7.90956974029541,
+        6.91141939163208
+      ],
+      "raw_gripper_not_binary": 22999,
+      "raw_gripper_outside01": 13913,
+      "hashes_verified": 50,
+      "server_errors": 0,
+      "source_sha256": {
+        "results.json": "86c2b36bb18588f4ebb7905a6923fa569315c8e0a375aeb3ed2fd2261d6a2b0a",
+        "results.trace.jsonl": "a5b6191abe18af4529f7f08650bfc293f9ce9bbc238ffb187113076d7af02c8e",
+        "results.initial_states.jsonl": "51e325452131dc9c5bef046f5de548e6e1feaa97a0db5d0d651e474604d46556",
+        "policy-stats.json": "9a9875d1665c6e8c5207a855fd53002b087199dbd6743ce24ae9107d2cc899a2"
+      }
+    },
+    {
+      "cell": "160102_87-conveyor_belt_pick_and_place-rtc-e3-seed10000",
+      "mode": "rtc",
+      "E": 3,
+      "episodes": 50,
+      "successes": 15,
+      "requests": 2109,
+      "actions": 6276,
+      "source_counts": {
+        "hold": 100,
+        "new": 2076,
+        "old": 4100
+      },
+      "absolute_min": [
+        -1.421700358390808,
+        -0.650032639503479,
+        -0.6741850972175598,
+        -3.3144307136535645,
+        -0.717441976070404,
+        1.5076323747634888,
+        -0.32577747106552124,
+        0.0
+      ],
+      "absolute_max": [
+        0.46975207328796387,
+        0.6917364597320557,
+        0.5398277044296265,
+        -1.6939918994903564,
+        0.5860024094581604,
+        3.7584872245788574,
+        1.991853952407837,
+        1.0
+      ],
+      "env_arm_absmax": [
+        6.1063761711120605,
+        5.6237006187438965,
+        3.7454211711883545,
+        5.30893087387085,
+        3.6699485778808594,
+        6.722173690795898,
+        5.539641380310059
+      ],
+      "raw_gripper_not_binary": 21090,
+      "raw_gripper_outside01": 13295,
+      "hashes_verified": 50,
+      "server_errors": 0,
+      "source_sha256": {
+        "results.json": "b6231c4cac67d4a50307ba2d9c70149218d50e30e0fd152046d4ece04fecf564",
+        "results.trace.jsonl": "0314cd33863fdab3bfd801736085db909ee504f184a674f0711e41491ac0bf4d",
+        "results.initial_states.jsonl": "f156e98662ae51bd7efd2ebde248ad62b69f8ffe09db2e628dfa51be4f147dfa",
+        "policy-stats.json": "e42f4b0dd060434ab243740e325f84f7e1b67fbd7fa7afaf2ce7ad51941006d5"
+      }
+    }
+  ],
+  "initial_pair_groups": {
+    "3": 50,
+    "2": 100
+  },
+  "initial_pair_manifest_sha256": "f1d5c3a4dbe848779d2deceef93487d7ee23982974bf7d65d842759c2e3c24aa",
+  "checks": [
+    "Every request ready_step=observation_step+2; 25Hz physical time.",
+    "Sync E3: wait2+new3; Async/RTC E3: old/hold2+new1; prefix_end2 at startup then7.",
+    "Canonical absolute gripper0/1 and actual command-1/+1; new and old raw-gripper index reconstruction.",
+    "All executed arms/grippers finite; Sync wait arm exactlyzero.",
+    "Initial physics hash recomputed, phase0, and equal across matching seeds/modes.",
+    "Checkpoint/protocol identity and protocol content hash; server errors0/resets50/predictions=request count."
+  ],
+  "training_ranges": {
+    "train": {
+      "episodes": 212,
+      "frames": 9094,
+      "action_min": [
+        -1.509500503540039,
+        -1.0507868528366089,
+        -0.7662091851234436,
+        -3.468562126159668,
+        -0.7800493836402893,
+        1.4586650133132935,
+        -0.5021675825119019,
+        0.0
+      ],
+      "action_max": [
+        0.7641656398773193,
+        0.8416846394538879,
+        0.5428566932678223,
+        -1.5883697271347046,
+        0.6082561016082764,
+        3.841503143310547,
+        2.1664185523986816,
+        1.0
+      ],
+      "state_min": [
+        -1.3474721908569336,
+        -0.6814858317375183,
+        -0.6662091612815857,
+        -3.071981430053711,
+        -0.733048677444458,
+        1.5593708753585815,
+        -0.4243173599243164,
+        0.0
+      ],
+      "state_max": [
+        0.6404638886451721,
+        0.7069293260574341,
+        0.49801957607269287,
+        -1.7036105394363403,
+        0.5225972533226013,
+        3.752500057220459,
+        1.9468704462051392,
+        1.0
+      ],
+      "gripper_values": [
+        0.0,
+        1.0
+      ]
+    },
+    "val": {
+      "episodes": 24,
+      "frames": 1025,
+      "action_min": [
+        -1.5717278718948364,
+        -0.8194689750671387,
+        -0.6934610605239868,
+        -3.4295175075531006,
+        -0.7430740594863892,
+        1.523473858833313,
+        -0.5039563775062561,
+        0.0
+      ],
+      "action_max": [
+        0.6279262900352478,
+        0.739642322063446,
+        0.5571101903915405,
+        -1.674597978591919,
+        0.4502871632575989,
+        3.712571382522583,
+        2.1163010597229004,
+        1.0
+      ],
+      "state_min": [
+        -1.3934502601623535,
+        -0.6110058426856995,
+        -0.5934610366821289,
+        -3.0719363689422607,
+        -0.6424956321716309,
+        1.6303348541259766,
+        -0.4509677588939667,
+        0.0
+      ],
+      "state_max": [
+        0.3569768965244293,
+        0.6454768180847168,
+        0.4175325036048889,
+        -1.7555034160614014,
+        0.3512309193611145,
+        3.631754159927368,
+        1.882530689239502,
+        1.0
+      ],
+      "gripper_values": [
+        0.0,
+        1.0
+      ]
+    }
+  },
+  "observed_absolute_min": [
+    -1.4357279539108276,
+    -0.7957907915115356,
+    -0.6917255520820618,
+    -3.452637195587158,
+    -0.7558923363685608,
+    1.3641878366470337,
+    -0.5278012752532959,
+    0.0
+  ],
+  "observed_absolute_max": [
+    0.6609285473823547,
+    0.7350189685821533,
+    0.6700024008750916,
+    -1.665803074836731,
+    0.7496647238731384,
+    3.8868627548217773,
+    2.071627140045166,
+    1.0
+  ],
+  "outside_training_range_extent": {
+    "below_min": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.09447717666625977,
+      0.025633692741394043,
+      0
+    ],
+    "above_max": [
+      0,
+      0,
+      0.1271457076072693,
+      0,
+      0.14140862226486206,
+      0.04535961151123047,
+      0,
+      0
+    ]
+  },
+  "native_action_contract": {
+    "task_config": "source/reflexbench/reflexbench/tasks/manager_based/conveyor_belt_pick_and_place/config/franka/joint_pos_env_cfg.py",
+    "scale": 0.1,
+    "zero_offset": true,
+    "clip": null,
+    "upstream_root": "/shared/home/jianzhongchen/Projects/IsaacLab-2.3.2-sim6/source/isaaclab/isaaclab",
+    "source_evidence": [
+      "managers/manager_term_cfg.py:97 clip=None default",
+      "envs/manager_based_rl_env.py:341-343 unbounded action space",
+      "envs/mdp/actions/joint_actions.py:169-178 affine scaling; clipping only when non-None",
+      "envs/mdp/actions/joint_actions.py:228-232 native relative position target adds current q each physics step",
+      "actuators/actuator_pd.py:136-142 implicit actuator computes/clips effort estimate and returns unchanged target"
+    ]
+  },
+  "videos": [
+    {
+      "cell": "160102_82",
+      "remote": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_82-conveyor_belt_pick_and_place-sync-e3-seed20000/videos/ConveyorBeltPickAndPlace-Franka-DataCollection-v0_20261203_062330/episode_0000_fail_fixed_cam.mp4",
+      "local": "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/conveyor-h10-review/episode_0000_fail_fixed_cam.mp4",
+      "sha256": "7f361a4958a2a6ef96cbbca71fc64a2839351c129771a183ca38fd48788cddd9",
+      "frames": 207,
+      "fps": 25,
+      "success": false,
+      "sampled_frames": [
+        0,
+        69,
+        138,
+        206
+      ]
+    },
+    {
+      "cell": "160102_82",
+      "remote": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_82-conveyor_belt_pick_and_place-sync-e3-seed20000/videos/ConveyorBeltPickAndPlace-Franka-DataCollection-v0_20261203_062330/episode_0003_success_fixed_cam.mp4",
+      "local": "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/conveyor-h10-review/episode_0003_success_fixed_cam.mp4",
+      "sha256": "4eef3abc0a7b04003f65bae92585d4ff2715bf1b2696aec5613bcf2ce3eff30f",
+      "frames": 69,
+      "fps": 25,
+      "success": true,
+      "sampled_frames": [
+        0,
+        23,
+        46,
+        68
+      ]
+    },
+    {
+      "cell": "160102_87",
+      "remote": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_87-conveyor_belt_pick_and_place-rtc-e3-seed10000/videos/ConveyorBeltPickAndPlace-Franka-DataCollection-v0_20261203_064233/episode_0000_fail_fixed_cam.mp4",
+      "local": "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/conveyor-h10-review/rtc87-episode_0000_fail_fixed_cam.mp4",
+      "sha256": "0e2f7f96ad3c203347bd19daa01bb9bfb7fc86f33c1db799189ff425208646f7",
+      "frames": 366,
+      "fps": 25,
+      "success": false,
+      "sampled_frames": [
+        0,
+        122,
+        244,
+        365
+      ]
+    },
+    {
+      "cell": "160102_87",
+      "remote": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_87-conveyor_belt_pick_and_place-rtc-e3-seed10000/videos/ConveyorBeltPickAndPlace-Franka-DataCollection-v0_20261203_064233/episode_0001_success_fixed_cam.mp4",
+      "local": "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/conveyor-h10-review/rtc87-episode_0001_success_fixed_cam.mp4",
+      "sha256": "1c34251c2f0e569225c2c81dabdaf2743cdc32b28e838d7491d63042c304e9ef",
+      "frames": 38,
+      "fps": 25,
+      "success": true,
+      "sampled_frames": [
+        0,
+        12,
+        25,
+        37
+      ]
+    }
+  ],
+  "visual_observation": "Four fixed-camera clips sampled at four frames each. Scene assets and arm motion visible; successful samples show cube in bin; failed samples show missed/lost cube moving away on belt.",
+  "conclusion": "No evidenced implementation/conversion error. Targets outside nominal joint limits also occur in released training commands. Prediction range extrapolation is an observation, not causal attribution. Preserve frozen native clip=None.",
+  "limitations": [
+    "Only E3 completed subset; E10 and remaining RTC seeds were not accepted by this review.",
+    "No GPU rerun; no job or protocol changes.",
+    "No continuous joint-position telemetry in action traces, so no claim of measured actual joint-limit penetration.",
+    "No captured actual RPC image PNG or wrist video; fixed-camera sample QA is not proof of every model-input pixel.",
+    "Trace has full executed targets but only raw predicted gripper values; full unexecuted arm chunks/RTC prefix payload are not recorded. Existing reviewed code supplies the prefix, while this audit checks recorded timing and executed gripper consistency."
+  ],
+  "audit_script_sha256": "ea36ebf42e57a12f1449f7617d8eddc7c9e40e7fd11bc840cb0e7b9c19820d52"
+}

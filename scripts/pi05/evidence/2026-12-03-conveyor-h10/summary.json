@@ -1,0 +1,578 @@
+[
+  {
+    "task": "ConveyorBeltPickAndPlace-Franka-DataCollection-v0",
+    "H": 10,
+    "E": 3,
+    "mode": "sync",
+    "episodes": 150,
+    "successes": 32,
+    "success_rate": 0.21333333333333335,
+    "wilson95": [
+      0.15536236119471125,
+      0.28562057890965276
+    ],
+    "failures": 118,
+    "timeouts": 11,
+    "success_length": {
+      "mean": 76.59375,
+      "median": 73.5,
+      "p90": 94.4
+    },
+    "success_time_s": {
+      "mean": 3.06375,
+      "median": 2.94,
+      "p90": 3.7760000000000002
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 9,
+        "success_rate": 0.18,
+        "wilson95": [
+          0.09770192670234178,
+          0.30796053674300783
+        ],
+        "failures": 41,
+        "timeouts": 3,
+        "success_length": {
+          "mean": 76.33333333333333,
+          "median": 65.0,
+          "p90": 100.8
+        },
+        "success_time_s": {
+          "mean": 3.0533333333333332,
+          "median": 2.6,
+          "p90": 4.032
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 13,
+        "success_rate": 0.26,
+        "wilson95": [
+          0.15871527493552393,
+          0.39553157264848837
+        ],
+        "failures": 37,
+        "timeouts": 5,
+        "success_length": {
+          "mean": 79.46153846153847,
+          "median": 74.0,
+          "p90": 87.2
+        },
+        "success_time_s": {
+          "mean": 3.178461538461539,
+          "median": 2.96,
+          "p90": 3.488
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 10,
+        "success_rate": 0.2,
+        "wilson95": [
+          0.1124375001577611,
+          0.3303710593222542
+        ],
+        "failures": 40,
+        "timeouts": 3,
+        "success_length": {
+          "mean": 73.1,
+          "median": 73.5,
+          "p90": 87.1
+        },
+        "success_time_s": {
+          "mean": 2.924,
+          "median": 2.94,
+          "p90": 3.484
+        }
+      }
+    ],
+    "checkpoint_id": "48b39ea42f52fd2f47975b8acdc5faed158ab9121454cc57b8db592eef1e827e",
+    "training_step": 2000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  {
+    "task": "ConveyorBeltPickAndPlace-Franka-DataCollection-v0",
+    "H": 10,
+    "E": 3,
+    "mode": "async",
+    "episodes": 150,
+    "successes": 67,
+    "success_rate": 0.44666666666666666,
+    "wilson95": [
+      0.36942801041509465,
+      0.5265688156508335
+    ],
+    "failures": 83,
+    "timeouts": 5,
+    "success_length": {
+      "mean": 54.1044776119403,
+      "median": 46.0,
+      "p90": 90.99999999999999
+    },
+    "success_time_s": {
+      "mean": 2.1641791044776117,
+      "median": 1.84,
+      "p90": 3.6399999999999992
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 22,
+        "success_rate": 0.44,
+        "wilson95": [
+          0.3116219921125717,
+          0.5769397197834315
+        ],
+        "failures": 28,
+        "timeouts": 2,
+        "success_length": {
+          "mean": 52.36363636363637,
+          "median": 45.5,
+          "p90": 78.90000000000002
+        },
+        "success_time_s": {
+          "mean": 2.0945454545454547,
+          "median": 1.82,
+          "p90": 3.1560000000000006
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 26,
+        "success_rate": 0.52,
+        "wilson95": [
+          0.38511744890044614,
+          0.6520286471342196
+        ],
+        "failures": 24,
+        "timeouts": 1,
+        "success_length": {
+          "mean": 56.38461538461539,
+          "median": 44.5,
+          "p90": 106.5
+        },
+        "success_time_s": {
+          "mean": 2.2553846153846155,
+          "median": 1.78,
+          "p90": 4.26
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 19,
+        "success_rate": 0.38,
+        "wilson95": [
+          0.25862789310193596,
+          0.5184955306900703
+        ],
+        "failures": 31,
+        "timeouts": 2,
+        "success_length": {
+          "mean": 53.0,
+          "median": 47.0,
+          "p90": 85.4
+        },
+        "success_time_s": {
+          "mean": 2.12,
+          "median": 1.88,
+          "p90": 3.4160000000000004
+        }
+      }
+    ],
+    "checkpoint_id": "48b39ea42f52fd2f47975b8acdc5faed158ab9121454cc57b8db592eef1e827e",
+    "training_step": 2000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  {
+    "task": "ConveyorBeltPickAndPlace-Franka-DataCollection-v0",
+    "H": 10,
+    "E": 3,
+    "mode": "rtc",
+    "episodes": 150,
+    "successes": 45,
+    "success_rate": 0.3,
+    "wilson95": [
+      0.23240829378731656,
+      0.3775798039599141
+    ],
+    "failures": 105,
+    "timeouts": 5,
+    "success_length": {
+      "mean": 51.0,
+      "median": 43.0,
+      "p90": 50.0
+    },
+    "success_time_s": {
+      "mean": 2.04,
+      "median": 1.72,
+      "p90": 2.0
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 15,
+        "success_rate": 0.3,
+        "wilson95": [
+          0.19103553500880954,
+          0.437503504644534
+        ],
+        "failures": 35,
+        "timeouts": 1,
+        "success_length": {
+          "mean": 47.6,
+          "median": 45.0,
+          "p90": 60.199999999999996
+        },
+        "success_time_s": {
+          "mean": 1.9040000000000001,
+          "median": 1.8,
+          "p90": 2.408
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 17,
+        "success_rate": 0.34,
+        "wilson95": [
+          0.2243694922250009,
+          0.478461739497674
+        ],
+        "failures": 33,
+        "timeouts": 4,
+        "success_length": {
+          "mean": 51.705882352941174,
+          "median": 40.0,
+          "p90": 47.0
+        },
+        "success_time_s": {
+          "mean": 2.068235294117647,
+          "median": 1.6,
+          "p90": 1.88
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 13,
+        "success_rate": 0.26,
+        "wilson95": [
+          0.15871527493552393,
+          0.39553157264848837
+        ],
+        "failures": 37,
+        "timeouts": 0,
+        "success_length": {
+          "mean": 54.0,
+          "median": 43.0,
+          "p90": 47.0
+        },
+        "success_time_s": {
+          "mean": 2.16,
+          "median": 1.72,
+          "p90": 1.88
+        }
+      }
+    ],
+    "checkpoint_id": "48b39ea42f52fd2f47975b8acdc5faed158ab9121454cc57b8db592eef1e827e",
+    "training_step": 2000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  {
+    "task": "ConveyorBeltPickAndPlace-Franka-DataCollection-v0",
+    "H": 10,
+    "E": 10,
+    "mode": "sync",
+    "episodes": 150,
+    "successes": 28,
+    "success_rate": 0.18666666666666668,
+    "wilson95": [
+      0.13242415483319162,
+      0.2565571983041365
+    ],
+    "failures": 122,
+    "timeouts": 9,
+    "success_length": {
+      "mean": 56.42857142857143,
+      "median": 51.5,
+      "p90": 79.6
+    },
+    "success_time_s": {
+      "mean": 2.257142857142857,
+      "median": 2.06,
+      "p90": 3.1839999999999997
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 11,
+        "success_rate": 0.22,
+        "wilson95": [
+          0.1275391597021442,
+          0.3524154958125367
+        ],
+        "failures": 39,
+        "timeouts": 1,
+        "success_length": {
+          "mean": 60.90909090909091,
+          "median": 48.0,
+          "p90": 97.0
+        },
+        "success_time_s": {
+          "mean": 2.436363636363636,
+          "median": 1.92,
+          "p90": 3.88
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 9,
+        "success_rate": 0.18,
+        "wilson95": [
+          0.09770192670234178,
+          0.30796053674300783
+        ],
+        "failures": 41,
+        "timeouts": 6,
+        "success_length": {
+          "mean": 55.333333333333336,
+          "median": 56.0,
+          "p90": 64.2
+        },
+        "success_time_s": {
+          "mean": 2.2133333333333334,
+          "median": 2.24,
+          "p90": 2.568
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 8,
+        "success_rate": 0.16,
+        "wilson95": [
+          0.08337420678033404,
+          0.2851421606303499
+        ],
+        "failures": 42,
+        "timeouts": 2,
+        "success_length": {
+          "mean": 51.5,
+          "median": 50.0,
+          "p90": 63.0
+        },
+        "success_time_s": {
+          "mean": 2.06,
+          "median": 2.0,
+          "p90": 2.52
+        }
+      }
+    ],
+    "checkpoint_id": "48b39ea42f52fd2f47975b8acdc5faed158ab9121454cc57b8db592eef1e827e",
+    "training_step": 2000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  {
+    "task": "ConveyorBeltPickAndPlace-Franka-DataCollection-v0",
+    "H": 10,
+    "E": 10,
+    "mode": "async",
+    "episodes": 150,
+    "successes": 22,
+    "success_rate": 0.14666666666666667,
+    "wilson95": [
+      0.0988943721258812,
+      0.2120846005608929
+    ],
+    "failures": 128,
+    "timeouts": 6,
+    "success_length": {
+      "mean": 48.09090909090909,
+      "median": 40.5,
+      "p90": 49.7
+    },
+    "success_time_s": {
+      "mean": 1.9236363636363638,
+      "median": 1.62,
+      "p90": 1.9880000000000002
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 9,
+        "success_rate": 0.18,
+        "wilson95": [
+          0.09770192670234178,
+          0.30796053674300783
+        ],
+        "failures": 41,
+        "timeouts": 2,
+        "success_length": {
+          "mean": 59.22222222222222,
+          "median": 42.0,
+          "p90": 80.60000000000002
+        },
+        "success_time_s": {
+          "mean": 2.368888888888889,
+          "median": 1.68,
+          "p90": 3.224000000000001
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 6,
+        "success_rate": 0.12,
+        "wilson95": [
+          0.05617600150932274,
+          0.23804817383202992
+        ],
+        "failures": 44,
+        "timeouts": 3,
+        "success_length": {
+          "mean": 39.333333333333336,
+          "median": 40.5,
+          "p90": 42.5
+        },
+        "success_time_s": {
+          "mean": 1.5733333333333335,
+          "median": 1.62,
+          "p90": 1.7
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 7,
+        "success_rate": 0.14,
+        "wilson95": [
+          0.06950833427016294,
+          0.2618619371058554
+        ],
+        "failures": 43,
+        "timeouts": 1,
+        "success_length": {
+          "mean": 41.285714285714285,
+          "median": 40.0,
+          "p90": 52.800000000000004
+        },
+        "success_time_s": {
+          "mean": 1.6514285714285715,
+          "median": 1.6,
+          "p90": 2.112
+        }
+      }
+    ],
+    "checkpoint_id": "48b39ea42f52fd2f47975b8acdc5faed158ab9121454cc57b8db592eef1e827e",
+    "training_step": 2000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  },
+  {
+    "task": "ConveyorBeltPickAndPlace-Franka-DataCollection-v0",
+    "H": 10,
+    "E": 10,
+    "mode": "rtc",
+    "episodes": 150,
+    "successes": 25,
+    "success_rate": 0.16666666666666666,
+    "wilson95": [
+      0.115514298743043,
+      0.23446586416900808
+    ],
+    "failures": 125,
+    "timeouts": 13,
+    "success_length": {
+      "mean": 48.96,
+      "median": 41.0,
+      "p90": 60.40000000000003
+    },
+    "success_time_s": {
+      "mean": 1.9584000000000001,
+      "median": 1.64,
+      "p90": 2.4160000000000013
+    },
+    "per_eval_seed": [
+      {
+        "seed": 10000,
+        "episodes": 50,
+        "successes": 9,
+        "success_rate": 0.18,
+        "wilson95": [
+          0.09770192670234178,
+          0.30796053674300783
+        ],
+        "failures": 41,
+        "timeouts": 5,
+        "success_length": {
+          "mean": 41.22222222222222,
+          "median": 40.0,
+          "p90": 45.8
+        },
+        "success_time_s": {
+          "mean": 1.6488888888888888,
+          "median": 1.6,
+          "p90": 1.8319999999999999
+        }
+      },
+      {
+        "seed": 20000,
+        "episodes": 50,
+        "successes": 8,
+        "success_rate": 0.16,
+        "wilson95": [
+          0.08337420678033404,
+          0.2851421606303499
+        ],
+        "failures": 42,
+        "timeouts": 4,
+        "success_length": {
+          "mean": 40.875,
+          "median": 40.0,
+          "p90": 43.8
+        },
+        "success_time_s": {
+          "mean": 1.635,
+          "median": 1.6,
+          "p90": 1.7519999999999998
+        }
+      },
+      {
+        "seed": 30000,
+        "episodes": 50,
+        "successes": 8,
+        "success_rate": 0.16,
+        "wilson95": [
+          0.08337420678033404,
+          0.2851421606303499
+        ],
+        "failures": 42,
+        "timeouts": 4,
+        "success_length": {
+          "mean": 65.75,
+          "median": 42.5,
+          "p90": 109.19999999999999
+        },
+        "success_time_s": {
+          "mean": 2.63,
+          "median": 1.7,
+          "p90": 4.367999999999999
+        }
+      }
+    ],
+    "checkpoint_id": "48b39ea42f52fd2f47975b8acdc5faed158ab9121454cc57b8db592eef1e827e",
+    "training_step": 2000,
+    "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7"
+  }
+]
