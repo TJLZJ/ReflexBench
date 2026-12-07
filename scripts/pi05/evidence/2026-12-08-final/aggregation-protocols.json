@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "contract_id": "bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f",
+  "model_protocols": {
+    "ball_catching:h10": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+    "ball_catching:h30": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+    "ball_catching:h50": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+    "ball_throwing:h30": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+    "ball_throwing:h50": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+    "conveyor_belt_pick_and_place:h10": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+    "conveyor_belt_pick_and_place:h30": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+    "conveyor_belt_pick_and_place:h50": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+    "rolling_ball_interception:h30": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+    "rolling_ball_interception:h50": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+    "rotating_peg_insertion:h30": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+    "rotating_peg_insertion:h50": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+    "whack_a_mole:h10": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+    "whack_a_mole:h30": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+    "whack_a_mole:h50": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09"
+  },
+  "groups": {
+    "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7": {
+      "cells": 288,
+      "episodes": 14400,
+      "summary": "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/protocol-groups/33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7/summary.json",
+      "sha256": "a9f529db2430dc4efa363426d2ec86abae8b7a5dd4ce149d3ca7576fa7511410"
+    },
+    "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09": {
+      "cells": 144,
+      "episodes": 7200,
+      "summary": "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/protocol-groups/36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09/summary.json",
+      "sha256": "6f2e403a7e6c49c087afe2c8fc37733a1f061c52b4d022b6dac7fea1ad361a91"
+    }
+  },
+  "episodes": 21600,
+  "models": [
+    "ball_catching:h10",
+    "ball_catching:h30",
+    "ball_catching:h50",
+    "ball_throwing:h30",
+    "ball_throwing:h50",
+    "conveyor_belt_pick_and_place:h10",
+    "conveyor_belt_pick_and_place:h30",
+    "conveyor_belt_pick_and_place:h50",
+    "rolling_ball_interception:h30",
+    "rolling_ball_interception:h50",
+    "rotating_peg_insertion:h30",
+    "rotating_peg_insertion:h50",
+    "whack_a_mole:h10",
+    "whack_a_mole:h30",
+    "whack_a_mole:h50"
+  ],
+  "note": "Inherited results retain their original protocol. Pairing is strict across all H/mode/E of each task."
+}

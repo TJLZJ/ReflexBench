@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "reviewer": "independent-agent/libero_final_verify",
+  "reviewed_at_utc": "2026-12-07T23:04:41.641591+00:00",
+  "contract_id": "bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f",
+  "models": 15,
+  "cells": 432,
+  "episodes": 21600,
+  "conditions": 144,
+  "snapshot_files_sha256": {
+    "contract.json": "e4f0f7e8920647f1fdfff132ba2fa8653fab211de0ee27549f945fc9e3269f48",
+    "recovery-state.json": "6d74a11a57e8517e0128daa34f0a52febe7b35ca83c595815118caea25be7d5f",
+    "summary.json": "c70e21d8a825c523dbd8bae6ec7022dd6f151c203d650d1f27358b3c553c33e6",
+    "summary.csv": "d5c0624a859e79d520ada1bc92d829097fd157d0b9da2f720360d5e636dc6ae1",
+    "accepted-routes.json": "9755651b170dad29827374979b3fccf06d0a4a4b0a6d5fb8589d1809e6def542",
+    "aggregation-protocols.json": "063a2e600c32007ba5fdedbb58919133ff5e69a66b7eac95872c7b766e9f956b"
+  },
+  "verification": {
+    "unique_resolved_result_paths": 432,
+    "protocol_groups": [
+      {
+        "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+        "cells": 288,
+        "episodes": 14400
+      },
+      {
+        "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+        "cells": 144,
+        "episodes": 7200
+      }
+    ],
+    "strict_task_all_h_e_mode_initial_pairing": true,
+    "all_artifacts_verified": true,
+    "parent_and_new_receipts_unambiguous": true,
+    "all_historical_jobs_offqueue": true,
+    "offqueue_definition": "All historical jobs are terminal in accounting and absent from the default active queue; terminal scheduler cache rows are retained separately.",
+    "terminal_cache_rows": []
+  },
+  "budget_supplement": {
+    "target_index": 454,
+    "max_submissions": 3,
+    "max_effective_evaluations": 2,
+    "profile_sha256": "cd369526220d4cc4a6810c0d03a4fcaa3fb4b2270de6c9af9d6dd985f66dfb8f",
+    "review_sha256": "0c08af00c28b783adb1a93d1f0513405cc629cdeffd448d97eac5e0ae42eadfa",
+    "budget_report_sha256": "6729a7042397c9478685e153de315e3ef3e94d1044cf03046f455cf6176a3185",
+    "replacement_intent_sha256": "14f71f1d3f086f2587b1038c57bfd63d84b2be652e5682ec24b9ccb2fe188d4a",
+    "replacement_receipt_sha256": "4a92cc9fb3024c17604e97256b77fdfd7a042659baa5773526980f554b93d662",
+    "verified": true
+  },
+  "evidence_files_sha256": {
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/independent-audit/stage-15-models/audit.json": "c8a5820c06aa32344329694bad0cb01a7e5afd4f4a4e08735ba1ff7235c3f6ab",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/independent-audit/stage-14-models/audit.json": "b023a555885ec3aae2ba8959a29be6ce102577a188f09af743182ef5dfbc834d",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/independent-audit/final-verification.json": "e345bdeb0846ea244a0b45a0a4cb6e9765872394b65a245f9340861841c7306c",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/startup-replacement-v2/profile.json": "cd369526220d4cc4a6810c0d03a4fcaa3fb4b2270de6c9af9d6dd985f66dfb8f",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/startup-replacement-v2/review.json": "0c08af00c28b783adb1a93d1f0513405cc629cdeffd448d97eac5e0ae42eadfa"
+  },
+  "artifact_verification": {
+    "files": 23328,
+    "fresh_tail_files": 1944,
+    "reused_unchanged_files": 21384,
+    "prior_reuse_gate": "expected digest and unchanged size/mtime_ns/ctime_ns/device/inode, rechecked at finalization"
+  },
+  "statistics": {
+    "independent_recomputation": true,
+    "conditions": 144,
+    "per_condition_episodes": 150,
+    "task_seed_initial_state_pairs": 900,
+    "summary_csv_matches_json": true
+  },
+  "historical_audit": {
+    "job_arrays": 19,
+    "job_cells": 474,
+    "quarantined_rotation_cells": 27,
+    "memguard_failures": 12,
+    "placement_mutations": 42,
+    "placement_journal_files": 84
+  },
+  "limitations": [
+    "Videos are counted and hashed, not decoded.",
+    "Completion times are simulator first-success times conditional on success; all episodes remain in success-rate denominators.",
+    "Cell454 alone has three total submissions under the disclosed startup replacement; other cells have at most two.",
+    "This acceptance verifies the frozen evaluation and recovery evidence, not that the simulator stall root cause was repaired."
+  ]
+}
