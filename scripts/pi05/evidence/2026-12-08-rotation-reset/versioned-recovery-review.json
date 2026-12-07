@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "reviewer": "independent-agent/libero_final_verify",
+  "recorded_at_utc": "2026-12-07T16:59:41.299115+00:00",
+  "scope": "Versioned recovery orchestration; not acceptance of new formal evaluation results",
+  "source_sha256": {
+    "versioned_recovery.py": "e7eae8f54ab022401cecab849930f83282d81823a512a777b074e1488f399f08",
+    "versioned_recovery_cell.sbatch": "c5f7b0fd29d1ff353530e4797d7219c95ccafc21b2a9cd5ae8cd5dde048ecf23",
+    "recovery_dispatcher.py": "a9d3bac0ef114539b601d2dc26ab81144ca7078a2a606a523635d07d19090069",
+    "progress_watchdog.py": "69b720bdd7ed007e38dfa8615f54ba6e5c14d1f8831614bb80d64e8b6a0e46b9",
+    "summarize.py": "8b8d4c74d47ce497e735f9c8806472b1f1c3932a32ddc294b585e08ed59268cf"
+  },
+  "tests": {
+    "runtime": "4090-40ka project .pi05-venv, CPU only",
+    "command": "PYTHONPATH=scripts/pi05 .pi05-venv/bin/python -m unittest discover -s scripts/pi05/tests -p test_versioned_recovery.py -v",
+    "total": 13,
+    "passed": 13,
+    "skipped": 0,
+    "elapsed_seconds": 1.314,
+    "real_summarizer_integration": {
+      "models": 2,
+      "episodes": 1800,
+      "protocols": 2,
+      "new_protocol_initial_state_mismatch_rejected": true,
+      "failed_pairing_did_not_publish_partial_merge": true
+    },
+    "other_verified_behaviors": [
+      "Inherited results cannot be relabelled or resubmitted",
+      "Interrupted preparation resumes without submission",
+      "Ambiguous parent receipt and unknown parent queue states fail closed",
+      "Old rotation routes remain quarantined",
+      "Native evidence binds the exact reviewed validation SHA"
+    ]
+  },
+  "production_read_only_preflight": {
+    "checked_at_unix": 1796662710.4367976,
+    "parent_status": "paused",
+    "inherited_models": 10,
+    "inherited_cells": 288,
+    "inherited_episodes": 14400,
+    "quarantined_parent_route_count": 27,
+    "parent_journal_files": 12,
+    "historical_job_ids": [
+      159679,
+      159874,
+      159988,
+      160102,
+      160830,
+      169449,
+      194443,
+      195372,
+      196464,
+      197310,
+      198192,
+      198938
+    ],
+    "relevant_squeue_entries": [],
+    "protocol_changed_files": [
+      "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/mdp/events.py"
+    ],
+    "native_validation_and_review_binding_passed": true
+  },
+  "native_review": {
+    "path": "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/native-review.json",
+    "sha256": "5b384e9ba402aa71d2756034f8e8f42d8e90325c10b6e78ac18b8f25452e2a72",
+    "validation_sha256": "e4836aa0388a76a31da071c6741939e422542c5b13d8bc1a1375a6bfeac311bf",
+    "candidate_protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09"
+  },
+  "findings": [],
+  "conditions": [
+    "Production prepare must pass its full inherited artifact verification and parent lock checks",
+    "New formal cells require subsequent independent protocol and paired-initial-state acceptance"
+  ],
+  "reviewer_performed_no_slurm_mutation": true
+}
