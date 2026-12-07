@@ -1,0 +1,394 @@
+{
+  "time": 1796669238.0563006,
+  "profile_id": "fa5cc6e91c5a066a694af5754f3e338d168806417c52d45f0c061ea5a1fb0163",
+  "accounting": {
+    "command": [
+      "sacct",
+      "-j",
+      "202583",
+      "--array",
+      "--allocations",
+      "--noheader",
+      "--parsable2",
+      "--format=JobID%64,State%32,ExitCode,NodeList%64,Comment%256"
+    ],
+    "stdout": "202583_450|COMPLETED|0:0|node3|reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f\n202583_451|COMPLETED|0:0|node5|reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f\n202583_452|FAILED|0:9|node4|memguard: node memory low (MemAvailable 63G), killed\n202583_453|FAILED|0:9|node4|memguard: node memory low (MemAvailable 64G), killed\n202583_454|FAILED|0:9|node4|memguard: node memory low (MemAvailable 63G), killed\n202583_455|FAILED|0:9|node4|memguard: node memory low (MemAvailable 64G), killed\n202583_456|FAILED|0:9|node4|memguard: node memory low (MemAvailable 63G), killed\n202583_457|FAILED|0:9|node4|memguard: node memory low (MemAvailable 64G), killed\n202583_458|FAILED|0:9|node4|memguard: node memory low (MemAvailable 59G), killed\n202583_459|FAILED|0:9|node4|memguard: node memory low (MemAvailable 64G), killed\n202583_460|FAILED|0:9|node4|memguard: node memory low (MemAvailable 60G), killed\n202583_461|FAILED|0:9|node4|memguard: node memory low (MemAvailable 62G), killed\n202583_462|FAILED|0:9|node4|memguard: node memory low (MemAvailable 60G), killed\n202583_463|FAILED|0:9|node4|memguard: node memory low (MemAvailable 57G), killed\n202583_464|COMPLETED|0:0|node4|reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f\n202583_465|RUNNING|0:0|node2|\n202583_466|RUNNING|0:0|node3|\n202583_467|PENDING|0:0|None assigned|\n202583_468|PENDING|0:0|None assigned|\n202583_469|PENDING|0:0|None assigned|\n202583_470|PENDING|0:0|None assigned|\n202583_471|PENDING|0:0|None assigned|\n202583_472|PENDING|0:0|None assigned|\n202583_473|PENDING|0:0|None assigned|\n202583_474|PENDING|0:0|None assigned|\n202583_475|PENDING|0:0|None assigned|\n202583_476|PENDING|0:0|None assigned|\n202583_477|PENDING|0:0|None assigned|\n202583_478|PENDING|0:0|None assigned|\n202583_479|PENDING|0:0|None assigned|\n202583_480|PENDING|0:0|None assigned|\n202583_481|PENDING|0:0|None assigned|\n202583_482|PENDING|0:0|None assigned|\n202583_483|PENDING|0:0|None assigned|\n202583_484|PENDING|0:0|None assigned|\n202583_485|PENDING|0:0|None assigned|",
+    "rows": {
+      "450": {
+        "job_id": 202583,
+        "index": 450,
+        "status": "COMPLETED",
+        "exit_code": "0:0",
+        "node": "node3",
+        "comment": "reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f"
+      },
+      "451": {
+        "job_id": 202583,
+        "index": 451,
+        "status": "COMPLETED",
+        "exit_code": "0:0",
+        "node": "node5",
+        "comment": "reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f"
+      },
+      "452": {
+        "job_id": 202583,
+        "index": 452,
+        "status": "FAILED",
+        "exit_code": "0:9",
+        "node": "node4",
+        "comment": "memguard: node memory low (MemAvailable 63G), killed"
+      },
+      "453": {
+        "job_id": 202583,
+        "index": 453,
+        "status": "FAILED",
+        "exit_code": "0:9",
+        "node": "node4",
+        "comment": "memguard: node memory low (MemAvailable 64G), killed"
+      },
+      "454": {
+        "job_id": 202583,
+        "index": 454,
+        "status": "FAILED",
+        "exit_code": "0:9",
+        "node": "node4",
+        "comment": "memguard: node memory low (MemAvailable 63G), killed"
+      },
+      "455": {
+        "job_id": 202583,
+        "index": 455,
+        "status": "FAILED",
+        "exit_code": "0:9",
+        "node": "node4",
+        "comment": "memguard: node memory low (MemAvailable 64G), killed"
+      },
+      "456": {
+        "job_id": 202583,
+        "index": 456,
+        "status": "FAILED",
+        "exit_code": "0:9",
+        "node": "node4",
+        "comment": "memguard: node memory low (MemAvailable 63G), killed"
+      },
+      "457": {
+        "job_id": 202583,
+        "index": 457,
+        "status": "FAILED",
+        "exit_code": "0:9",
+        "node": "node4",
+        "comment": "memguard: node memory low (MemAvailable 64G), killed"
+      },
+      "458": {
+        "job_id": 202583,
+        "index": 458,
+        "status": "FAILED",
+        "exit_code": "0:9",
+        "node": "node4",
+        "comment": "memguard: node memory low (MemAvailable 59G), killed"
+      },
+      "459": {
+        "job_id": 202583,
+        "index": 459,
+        "status": "FAILED",
+        "exit_code": "0:9",
+        "node": "node4",
+        "comment": "memguard: node memory low (MemAvailable 64G), killed"
+      },
+      "460": {
+        "job_id": 202583,
+        "index": 460,
+        "status": "FAILED",
+        "exit_code": "0:9",
+        "node": "node4",
+        "comment": "memguard: node memory low (MemAvailable 60G), killed"
+      },
+      "461": {
+        "job_id": 202583,
+        "index": 461,
+        "status": "FAILED",
+        "exit_code": "0:9",
+        "node": "node4",
+        "comment": "memguard: node memory low (MemAvailable 62G), killed"
+      },
+      "462": {
+        "job_id": 202583,
+        "index": 462,
+        "status": "FAILED",
+        "exit_code": "0:9",
+        "node": "node4",
+        "comment": "memguard: node memory low (MemAvailable 60G), killed"
+      },
+      "463": {
+        "job_id": 202583,
+        "index": 463,
+        "status": "FAILED",
+        "exit_code": "0:9",
+        "node": "node4",
+        "comment": "memguard: node memory low (MemAvailable 57G), killed"
+      },
+      "464": {
+        "job_id": 202583,
+        "index": 464,
+        "status": "COMPLETED",
+        "exit_code": "0:0",
+        "node": "node4",
+        "comment": "reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f"
+      },
+      "465": {
+        "job_id": 202583,
+        "index": 465,
+        "status": "RUNNING",
+        "exit_code": "0:0",
+        "node": "node2",
+        "comment": ""
+      },
+      "466": {
+        "job_id": 202583,
+        "index": 466,
+        "status": "RUNNING",
+        "exit_code": "0:0",
+        "node": "node3",
+        "comment": ""
+      },
+      "467": {
+        "job_id": 202583,
+        "index": 467,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "468": {
+        "job_id": 202583,
+        "index": 468,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "469": {
+        "job_id": 202583,
+        "index": 469,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "470": {
+        "job_id": 202583,
+        "index": 470,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "471": {
+        "job_id": 202583,
+        "index": 471,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "472": {
+        "job_id": 202583,
+        "index": 472,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "473": {
+        "job_id": 202583,
+        "index": 473,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "474": {
+        "job_id": 202583,
+        "index": 474,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "475": {
+        "job_id": 202583,
+        "index": 475,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "476": {
+        "job_id": 202583,
+        "index": 476,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "477": {
+        "job_id": 202583,
+        "index": 477,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "478": {
+        "job_id": 202583,
+        "index": 478,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "479": {
+        "job_id": 202583,
+        "index": 479,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "480": {
+        "job_id": 202583,
+        "index": 480,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "481": {
+        "job_id": 202583,
+        "index": 481,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "482": {
+        "job_id": 202583,
+        "index": 482,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "483": {
+        "job_id": 202583,
+        "index": 483,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "484": {
+        "job_id": 202583,
+        "index": 484,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      },
+      "485": {
+        "job_id": 202583,
+        "index": 485,
+        "status": "PENDING",
+        "exit_code": "0:0",
+        "node": "None assigned",
+        "comment": ""
+      }
+    },
+    "checked_at_unix": 1796669237.8467038
+  },
+  "operation_sha256": {
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_465-exclude-intent.json": "b0be8f6ca03fc69b988cf39a3b08949105c87572a4f4b877ad3ed807386dd003",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_465-exclude-receipt.json": "fc396c4ca58009d4e9e2e8002ce535c730e5761ca292a658807ddf55bb3b07a8",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_465-release-intent.json": "23276941ff11473443bdf616a4f4469ff3fa97ea1be87da6682490c29abe5b0d",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_465-release-receipt.json": "7a08b8c99813fdbe4437c47d090def1b16c2293e8fed518e1dc4d7c546af1ba3",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_466-exclude-intent.json": "6fecbff380e8901c904b8c90a630ac4249b977c61131b16b158e1aec6a86839b",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_466-exclude-receipt.json": "f1132020d0b5767fc5792bdc84cf722250b49a5d943d4065813ce3475a558691",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_466-release-intent.json": "1920d039b0b4bcd1ea3f5ad15e8c7456071ffd1c135e61af469c49c953f7fd9f",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_466-release-receipt.json": "45a2b249fdde80f462bf383ea3b5568ade5435252a9ee04c8ca9b90fc26a850b",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_467-exclude-intent.json": "d134445c43db16369578e9cc4580cf10b0aa69a0d43561c3592d8db250c47be5",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_467-exclude-receipt.json": "d1bc493da389a7c7b27c8fa4be3ec351587aea7b63488077ca105ed11f79d4d8",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_467-release-intent.json": "584463c1963c1f2b749ad5d11f2a252fed1212ac73ea50c17e7f7ec16a159367",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_467-release-receipt.json": "7fbd27e1fb3a84e3793b048c73d4629e6485677bd1e0d018b4bec5141814d704",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_468-exclude-intent.json": "c5d7296830455c0607fab32e04b75709c01a2beec011d344a842565c0d8b4128",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_468-exclude-receipt.json": "28f76e906328420ed0891b19492d98719b6dad50c8474bab3a55a4c634d0a486",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_468-release-intent.json": "4f3f689ec61ebd2e0cfdd34363a999fa2a93c5b513d6baa98e44dfc484d7da56",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_468-release-receipt.json": "55804d0e8d69d8b13a269c46912f48fb32e0b1616c4c20202b82ae7c3f00bf79",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_469-exclude-intent.json": "8b558138d298d270dedecc13b12a5395fcb42b236c553f28ce3c438657862373",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_469-exclude-receipt.json": "d29f1b060ffe742866e8e37360b53798822f8c6f6e0cb6c486e8f1d6532dae91",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_469-release-intent.json": "e25cfce9f45770cd048b511698f0f163f82b48688c50a99c44ffcec3b71bb069",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_469-release-receipt.json": "feeacf24e070d454c01a15ff832ef5e6bab6c0746ee8aec67b3ff245af3dd038",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_470-exclude-intent.json": "bf6c795cc1bcf05e6c0b9b3e8ae14c9d2c5b717d695cdd37f7dcb98901ea3d00",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_470-exclude-receipt.json": "cfc74adf9f32b51ca74476d1a7122e5f706b25e6f6e863e9380b1a97499d3990",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_470-release-intent.json": "ec4c17844089b77a7e023cf3b873fad3e6bc4b7dad16c6015cfa513632161a0e",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_470-release-receipt.json": "0dead1827c3fc9a803c44a73d138a0d92cbe494202ca9f24098a61223dfb2094",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_471-exclude-intent.json": "5fae7cd3d74762b4b7c9cbcfbbfb4baebf2622ca13a7d057de6f49813992f1b3",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_471-exclude-receipt.json": "9ad711d703d06e0ae670257d9d2ad27369a2e85311d127241871208ee957887f",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_471-release-intent.json": "9887f88c630de2f827b3e35ce523a5521afd9e2c699e9fa91f68905681d7193f",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_471-release-receipt.json": "c0da78b5509083b3aa22f4fc3c90d85ea91c7ba6129742dc6c8329dfafd0ca0b",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_472-exclude-intent.json": "780c8234485fe52f284f6d9b6183e3c979b00f4c95bf17feba6eb1e34095d942",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_472-exclude-receipt.json": "e19cc016318b0cfe734231ef028f5fec331fa2e32d9627c873341df3bf847746",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_472-release-intent.json": "c59bb5dd74f7703e67bcd739cf76e3f75916a791b1260efff02118b5e7cd1282",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_472-release-receipt.json": "7388330ed2812eb00a9e177d3d3c8bdf6a6f873871524e9cb5c4b29069df3dfe",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_473-exclude-intent.json": "45029fa768a07f7d47bdd2a431870af0f831a257cc0138ae1f56388268b0b370",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_473-exclude-receipt.json": "d690d9f74e176686a71e09fc459421c8aecd3dd7375bfd28f4525731c3ef9bbc",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_473-release-intent.json": "7a2ac6128e7dcae9ac418b3db049210dfd2b654e93468d955bbd24277ff30a27",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_473-release-receipt.json": "23e9ee3db3595611d018a095a721d3c2046bee6c5f9a244ecd9c0bf944e34f50",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_474-exclude-intent.json": "2826d77fe43192e0ed2ceb4e269a3ead285a9fb10487cb8ab1433df971942951",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_474-exclude-receipt.json": "5c8217f4fa5d8edab44b4d40452416b03ef8f9b53cd77793e588619dbdfac11b",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_474-release-intent.json": "43662f284d48b976fb02edafd410be77ea6a602dc4f7b3cd86da8c0645ad55d9",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_474-release-receipt.json": "164af8101c532b133aec50904f8f7f3f000181dd8ed110a56185e63ccdfa7705",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_475-exclude-intent.json": "bd70f8aa737741d97a2e2c5074ef40694ca57fdcb8d9b53ea164025f8d23c31a",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_475-exclude-receipt.json": "520fbcdaf4aade123541ce9eb0a7b738fda16487c9cb2edece5a51772ba8fc35",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_475-release-intent.json": "93132a6b65599b7cb912dffef4a955d8f2cae59d5997770fe2427476c6adce8d",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_475-release-receipt.json": "5a50d4a5e634c6f41335ca66cdcc015b5403915e33d1479bc7b97bc27b0c5674",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_476-exclude-intent.json": "c84b2474e0a4bbef034134753ea4d3598ab3a93193ac3f183c2e40402974c2f7",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_476-exclude-receipt.json": "96b460ab77731fd5499390fac0eff2a793c497b1af958beea4b49932b680cf24",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_476-release-intent.json": "c9dc5418044a32b7f0f47bd97c27a1b708be9b4233c2d626cc2b8a6b040e752d",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_476-release-receipt.json": "bdcc92a43ed7707dae3694e88cd2a1d6b58474aeb6eae338695f81d056512811",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_477-exclude-intent.json": "153387b4686cbb402e30b6218b77cffd0f4b19e9f804c2a292905a495994bfc8",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_477-exclude-receipt.json": "07cb9016fd371393e8d0dbeb612909ce5b6fff2c9478f49239a3f747ee4fd3f4",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_477-release-intent.json": "b9d49e6e50c2a2356e0ecb4b856fffa0a0234ffb523eb2ce9a22e4e714d557c3",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_477-release-receipt.json": "2dbbdc8fe5e8069eed2e61879406caa21c7a63fbde4c522c5b7d5093b2d05cd4",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_478-exclude-intent.json": "82065c6d9858d87717b2f4511d208d1062f85ef15f44614533583c1152094b86",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_478-exclude-receipt.json": "e006aabaad916cfab1ca3ec682e99d4223c56fea564526a462949ef4dc7c8999",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_478-release-intent.json": "e61102cd00b63b4c182ac77f829cfe69aa82d95aa441f72265326b0c1bbdd944",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_478-release-receipt.json": "364fe0bfc8d5f3fb71c3cc61b5c48ba28d4a977a91e991f3f2d45d9bccfa371e",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_479-exclude-intent.json": "803d5032a72848c53eb8b0885e6cf85791e4e4dab7cb04e1bcce3d9809c20fb5",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_479-exclude-receipt.json": "3e54276d50ef439f866a358982599b4410d8d54a693ff448e474e2ac658e196b",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_479-release-intent.json": "5b54409cba47883e50fcbc00870219a93d983ec5945448f2ebfd73fe0c8bc572",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_479-release-receipt.json": "d6453fb90601e6e44f7e777ce3d0e11ff5361c5c32f2de066eadcac2ba81345a",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_480-exclude-intent.json": "262d0c3e2978f5c72ddc962d68b38a9bfa52000aed2ed57c0f3887eb265cbffe",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_480-exclude-receipt.json": "fc163bd4a9a5621afa84c982ce6f0cac697046d5d484ed6b2b6aed0b5b4f9fee",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_480-release-intent.json": "139693b8fe380fd1d4d37c6c447b8d3b9839f6a5de3e908d34f8018f13db4e84",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_480-release-receipt.json": "c99c31fef13a8b9d908c40aad2e11198f92d53d43e6ac37ef7e739af02c8a1bd",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_481-exclude-intent.json": "493e71e715a6323bfeee29722949f37ca2a1f9dc531f0e735a86b76a57ca436a",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_481-exclude-receipt.json": "5a09a425c18e2ae39ac662b0db5e0178158d56b15b0284a87bc0fb5f1b022fc4",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_481-release-intent.json": "7bdef7f94fee252ff440db53fea6a4a31355b3ca697ae5602b927bb97cac29f0",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_481-release-receipt.json": "111bb5ab4830d2abe7f9da106d79cd77f493b5694afb4d2dca938a0ce05b57f5",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_482-exclude-intent.json": "6a886ff5bbda7a1c7cc19cab9a98a6b9636e9345c5e37fb59a9c98eb2256c23a",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_482-exclude-receipt.json": "9ed39786fd57f2063abd0a3f9a32a3e6f20da37e22689f6ad3c2a0905c049474",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_482-release-intent.json": "4efe740da9b13d7eff5c0a0a865d7ca9f7e19ad828c206a2a9f3ce7ce66dece5",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_482-release-receipt.json": "32feed94cff430d809e0e87d666ae6e0469eb2181c0c30e82cf56aa1749b1c0c",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_483-exclude-intent.json": "6f174c7614e9defb42e401e38e89fcdbf72f27cb7229ee397de833409d90a2eb",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_483-exclude-receipt.json": "e209639cc692c76a5a8ffcd8dced60bfcaa9036c57641656baca7b3ad69a59ec",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_483-release-intent.json": "3041cc2b35c5a52d6c69aa9e1ae5ef383fa2256d666c60a942ff4447fcf686d1",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_483-release-receipt.json": "502cf1345e20ea23ec8351efabe4aecc5420e9d71c253915bae4cdb27e518f33",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_484-exclude-intent.json": "62c60a714322c173e293c6719cf5f53a2df3d26fc4ead728d33507cfadae3c75",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_484-exclude-receipt.json": "dfda21e6b3f95f96265c7158ac58c6be8cdc1931103e98c664cc9abe6fffd8fd",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_484-release-intent.json": "5baee91eb061379ca6ea9f83d0442f489a951ce3a8c643a71f36caa2492be41e",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_484-release-receipt.json": "a8803ae38a762cab366e95bfb24d071739be439abf893a8f7474f617b3dce31a",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_485-exclude-intent.json": "f207ce7e31f0592bfc675c050dd4514a80966f779783c309ea5aac890defc47b",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_485-exclude-receipt.json": "5f0a9a719daf3555181e4ce7c75d26200e1b857c76c5daeebed82fa59188c8f8",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_485-release-intent.json": "a6c43b5a3bb7864d0e96e76c7b9cb5474d86ed2b9016715a3ff92f337b5eb84a",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/placement-operations/202583_485-release-receipt.json": "ad42f6adc2a49792b24343ef21d25700b3c6f03664d7e80d343d854570e80a0d"
+  }
+}

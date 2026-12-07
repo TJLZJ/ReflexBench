@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "folder": "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2",
+  "profile_file": "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/profile.json",
+  "contract_id": "bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f",
+  "exclude_nodes": [
+    "node4"
+  ],
+  "array": 202583,
+  "wrapper_sha256": "ab85fe68907293b2173caf34f7ae377891177752d8079b8cb13185281eeaee9a",
+  "frozen_code_sha256": {
+    "versioned_recovery.py": "e7eae8f54ab022401cecab849930f83282d81823a512a777b074e1488f399f08",
+    "versioned_recovery_cell.sbatch": "c5f7b0fd29d1ff353530e4797d7219c95ccafc21b2a9cd5ae8cd5dde048ecf23",
+    "recovery_dispatcher.py": "a9d3bac0ef114539b601d2dc26ab81144ca7078a2a606a523635d07d19090069",
+    "progress_watchdog.py": "69b720bdd7ed007e38dfa8615f54ba6e5c14d1f8831614bb80d64e8b6a0e46b9",
+    "summarize.py": "8b8d4c74d47ce497e735f9c8806472b1f1c3932a32ddc294b585e08ed59268cf"
+  },
+  "failures": {
+    "202583_452": {
+      "job_id": 202583,
+      "index": 452,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 63G), killed",
+      "output_folder": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_452-rotating_peg_insertion-sync-e3-seed30000",
+      "output_sha256": {
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_452-rotating_peg_insertion-sync-e3-seed30000/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_452-rotating_peg_insertion-sync-e3-seed30000/watchdog/resource-samples.jsonl": "54425ede4656be9ea23c038d0c06475141d969458f41512892c375ce44ceba0f"
+      }
+    },
+    "202583_453": {
+      "job_id": 202583,
+      "index": 453,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 64G), killed",
+      "output_folder": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_453-rotating_peg_insertion-async-e3-seed10000",
+      "output_sha256": {
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_453-rotating_peg_insertion-async-e3-seed10000/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_453-rotating_peg_insertion-async-e3-seed10000/watchdog/resource-samples.jsonl": "140084330bd2fba80ca75687b9b71d2f780a1cb96d60e1c0fa1b3fc93661e053"
+      }
+    },
+    "202583_454": {
+      "job_id": 202583,
+      "index": 454,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 63G), killed",
+      "output_folder": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_454-rotating_peg_insertion-async-e3-seed20000",
+      "output_sha256": {
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_454-rotating_peg_insertion-async-e3-seed20000/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_454-rotating_peg_insertion-async-e3-seed20000/watchdog/resource-samples.jsonl": "26c30e67400863e5a2cc989fb3a50e4fc05b36287fb0a33fb447265b7856d5cc"
+      }
+    },
+    "202583_455": {
+      "job_id": 202583,
+      "index": 455,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 64G), killed",
+      "output_folder": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_455-rotating_peg_insertion-async-e3-seed30000",
+      "output_sha256": {
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_455-rotating_peg_insertion-async-e3-seed30000/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_455-rotating_peg_insertion-async-e3-seed30000/watchdog/resource-samples.jsonl": "c3a18b0e2f2f57f36982406c41871bb5f8b8a55b6b57c0f53898be0db563824d"
+      }
+    },
+    "202583_456": {
+      "job_id": 202583,
+      "index": 456,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 63G), killed",
+      "output_folder": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_456-rotating_peg_insertion-rtc-e3-seed10000",
+      "output_sha256": {
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_456-rotating_peg_insertion-rtc-e3-seed10000/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_456-rotating_peg_insertion-rtc-e3-seed10000/watchdog/resource-samples.jsonl": "4594586837f639721c3000ab5a89ea82cb889c370dcc9ed22681ce5116b3cc9e"
+      }
+    },
+    "202583_457": {
+      "job_id": 202583,
+      "index": 457,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 64G), killed",
+      "output_folder": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_457-rotating_peg_insertion-rtc-e3-seed20000",
+      "output_sha256": {
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_457-rotating_peg_insertion-rtc-e3-seed20000/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_457-rotating_peg_insertion-rtc-e3-seed20000/watchdog/resource-samples.jsonl": "5edf8b2f04abd46fc142581f525c6ebdcbb8dbd3a8a100175debb72354e9d078"
+      }
+    },
+    "202583_458": {
+      "job_id": 202583,
+      "index": 458,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 59G), killed",
+      "output_folder": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_458-rotating_peg_insertion-rtc-e3-seed30000",
+      "output_sha256": {
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_458-rotating_peg_insertion-rtc-e3-seed30000/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_458-rotating_peg_insertion-rtc-e3-seed30000/watchdog/resource-samples.jsonl": "49716d3732a419853b3098004fe7156b68db249339481dbc1426f702474825f3"
+      }
+    },
+    "202583_459": {
+      "job_id": 202583,
+      "index": 459,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 64G), killed",
+      "output_folder": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_459-rotating_peg_insertion-sync-e10-seed10000",
+      "output_sha256": {
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_459-rotating_peg_insertion-sync-e10-seed10000/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_459-rotating_peg_insertion-sync-e10-seed10000/watchdog/resource-samples.jsonl": "900b8a2be92e7656765572d8495c611043279e364832f9dfce2fcad341378c86"
+      }
+    },
+    "202583_460": {
+      "job_id": 202583,
+      "index": 460,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 60G), killed",
+      "output_folder": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_460-rotating_peg_insertion-sync-e10-seed20000",
+      "output_sha256": {
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_460-rotating_peg_insertion-sync-e10-seed20000/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_460-rotating_peg_insertion-sync-e10-seed20000/watchdog/resource-samples.jsonl": "15af1ec58e1efcee5b2c611f4ebc5cfc8f16e6b712caf5f659b930437978c287"
+      }
+    },
+    "202583_461": {
+      "job_id": 202583,
+      "index": 461,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 62G), killed",
+      "output_folder": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_461-rotating_peg_insertion-sync-e10-seed30000",
+      "output_sha256": {
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_461-rotating_peg_insertion-sync-e10-seed30000/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_461-rotating_peg_insertion-sync-e10-seed30000/watchdog/resource-samples.jsonl": "8f41ae15c5ac1a07e2211977cf55b3998b4df060f42a47c4e64c5ee0ee77c3cc"
+      }
+    },
+    "202583_462": {
+      "job_id": 202583,
+      "index": 462,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 60G), killed",
+      "output_folder": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_462-rotating_peg_insertion-async-e10-seed10000",
+      "output_sha256": {
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_462-rotating_peg_insertion-async-e10-seed10000/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_462-rotating_peg_insertion-async-e10-seed10000/watchdog/resource-samples.jsonl": "49427eb007399d278e6076111aa4f400e32d7af645390d81aec29a977e1092ab"
+      }
+    },
+    "202583_463": {
+      "job_id": 202583,
+      "index": 463,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 57G), killed",
+      "output_folder": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_463-rotating_peg_insertion-async-e10-seed20000",
+      "output_sha256": {
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_463-rotating_peg_insertion-async-e10-seed20000/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_463-rotating_peg_insertion-async-e10-seed20000/watchdog/resource-samples.jsonl": "3e6d1f386a9c224b1771042f8e2c2318e614f61887156686bc0414f5208314d1"
+      }
+    }
+  },
+  "held_jobs": [
+    "202583_465",
+    "202583_466",
+    "202583_467",
+    "202583_468",
+    "202583_469",
+    "202583_470",
+    "202583_471",
+    "202583_472",
+    "202583_473",
+    "202583_474",
+    "202583_475",
+    "202583_476",
+    "202583_477",
+    "202583_478",
+    "202583_479",
+    "202583_480",
+    "202583_481",
+    "202583_482",
+    "202583_483",
+    "202583_484",
+    "202583_485"
+  ],
+  "evidence_sha256": {
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/contract.json": "e4f0f7e8920647f1fdfff132ba2fa8653fab211de0ee27549f945fc9e3269f48",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/submissions/001-receipt.json": "fbb37ed28180a60af0377ee7b5b1591eca786da1dd1d8e3a3896ef1816cf3c45",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/submissions/001-intent.json": "b2f7a8a9ceabb461397f4c5a8bec4b541825999ff8e38572d94029d011df690c",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/memguard-placement-v3/accounting.json": "a030ee5b4fc13a2291dca32a2e568e130eac00fd750074eabd819ec97610eef8",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/after.json": "da021b1b567f539b5ce4572a17c106905913ded35bcfc7b6842558bf4f46603f",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/before.json": "2c32c2d0fc07aef2338e41fc11def21fc943077a7ee05f0247cf79c87a748fbf",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_465.json": "fa676a7966d58d76e8967c0daaf2d5775e55fb59d8038ccc01c32fe37a15d4a1",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_466.json": "8e7c25f25191c8a8020d13ca615e465006935071a2548b0e9d6922ab4e7fa661",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_467.json": "ef394f639386f1b5c47d7117e0bb36854f01dbdddb6073d996720618831a7843",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_468.json": "77d7628b16f49fa3f8c3fd4b50b03e162e7be1a54a7b3abcfd7aa067a4a8208a",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_469.json": "d4e6553fe884da92c225a8d01d8c96af83edb295b274802a3fcfe1ad38c69fce",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_470.json": "1bff94f64399b43f3504e06aed943292e624ec961969a1fef0bbe1227ee1ec66",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_471.json": "a2750382d2e55cd28e6e94102cb6b902de0101a30c86cc47711ad3c3d1113c68",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_472.json": "60bd224f363a40ea28e328263a78a6b5c8154bf18631dfa0249947961679e15a",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_473.json": "51fe96e9cbded9a23e1daa9845e457ab9b101d76ba065f4971d247f912ee2bc7",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_474.json": "7b039130556542969d264a6ee124f43b8c9f8ce7c3eca8521bb49a24e69826cb",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_475.json": "852f634be40f9964e5f8d1cacddf762f7c066040c90cf67ad6eb49dd6d26a894",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_476.json": "9a5177d4639ff4159ab3d78a1571c7f372c6b35265e96b722ca281dac24ae2a1",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_477.json": "ef19782ad104215f8ba7502bac27a7767b27c471f47de2ec658e1683c9487f95",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_478.json": "50089086f020cb05a2cbd42dad523a6ef3c0a67592a2e1b0196146de09572770",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_479.json": "e21492e959439bdcb1228082ddfef0f6080cf0030b619abe81633d9cb4c49194",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_480.json": "926e391807b3a492724b203adf334eadd321354518ba1390238ee4289c8a3346",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_481.json": "9fc24029623403c6f9b6146532379374b1220d80df58317ac911f9cc249c910d",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_482.json": "d543d8984a01100a3d3389a7c778b51993d243eb32b3dd2cac78bf32ecc6026a",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_483.json": "a5e183f697a09163fb3e6bfab96b05722993185de18330410f75e7bbad4b52c4",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_484.json": "36957e31c9aaf7559da49b80273626276e07569ca56d7ff0821fc61e2bce0727",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-202583_485.json": "9b43eddd85f98198a2ed48e0988ca4dc409f3a80de7699577d89d13c82b41587",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/hold-intent.json": "b4c1b16f8719c9a115d9cd80bfe5284038a530491f60138d7f24d5efe159e5e4",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/pause-intent.json": "77a9a33c271ce22b7fdd080407725d25682d983f7be867dd00e2bb1eac493f9b",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/pause-receipt.json": "609e6adec11b52ef4c478dec858529f1b8053117db84cb145695f16894f013c0",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/node4-memguard-audit/paused-final.json": "8ea15d991950f9c0bc85a9cd882f7d52afa84ee72c88dc21d4de3bf9b849673a",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/logs/reflex-v2-bec329504191-1-202583_452.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/logs/reflex-v2-bec329504191-1-202583_453.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/logs/reflex-v2-bec329504191-1-202583_454.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/logs/reflex-v2-bec329504191-1-202583_455.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/logs/reflex-v2-bec329504191-1-202583_456.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/logs/reflex-v2-bec329504191-1-202583_457.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/logs/reflex-v2-bec329504191-1-202583_458.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/logs/reflex-v2-bec329504191-1-202583_459.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/logs/reflex-v2-bec329504191-1-202583_460.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/logs/reflex-v2-bec329504191-1-202583_461.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/logs/reflex-v2-bec329504191-1-202583_462.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/logs/reflex-v2-bec329504191-1-202583_463.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "retry_policy": "Existing maximum two total attempts; only sealed memguard additions",
+  "created_at_unix": 1796669128.0140865,
+  "profile_id": "fa5cc6e91c5a066a694af5754f3e338d168806417c52d45f0c061ea5a1fb0163"
+}

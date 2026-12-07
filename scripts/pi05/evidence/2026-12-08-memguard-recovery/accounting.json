@@ -1,0 +1,304 @@
+{
+  "command": [
+    "sacct",
+    "-j",
+    "202583",
+    "--array",
+    "--allocations",
+    "--noheader",
+    "--parsable2",
+    "--format=JobID%64,State%32,ExitCode,NodeList%64,Comment%256"
+  ],
+  "stdout": "202583_450|COMPLETED|0:0|node3|reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f\n202583_451|COMPLETED|0:0|node5|reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f\n202583_452|FAILED|0:9|node4|memguard: node memory low (MemAvailable 63G), killed\n202583_453|FAILED|0:9|node4|memguard: node memory low (MemAvailable 64G), killed\n202583_454|FAILED|0:9|node4|memguard: node memory low (MemAvailable 63G), killed\n202583_455|FAILED|0:9|node4|memguard: node memory low (MemAvailable 64G), killed\n202583_456|FAILED|0:9|node4|memguard: node memory low (MemAvailable 63G), killed\n202583_457|FAILED|0:9|node4|memguard: node memory low (MemAvailable 64G), killed\n202583_458|FAILED|0:9|node4|memguard: node memory low (MemAvailable 59G), killed\n202583_459|FAILED|0:9|node4|memguard: node memory low (MemAvailable 64G), killed\n202583_460|FAILED|0:9|node4|memguard: node memory low (MemAvailable 60G), killed\n202583_461|FAILED|0:9|node4|memguard: node memory low (MemAvailable 62G), killed\n202583_462|FAILED|0:9|node4|memguard: node memory low (MemAvailable 60G), killed\n202583_463|FAILED|0:9|node4|memguard: node memory low (MemAvailable 57G), killed\n202583_464|COMPLETED|0:0|node4|reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f\n202583_465|PENDING|0:0|None assigned|\n202583_466|PENDING|0:0|None assigned|\n202583_467|PENDING|0:0|None assigned|\n202583_468|PENDING|0:0|None assigned|\n202583_469|PENDING|0:0|None assigned|\n202583_470|PENDING|0:0|None assigned|\n202583_471|PENDING|0:0|None assigned|\n202583_472|PENDING|0:0|None assigned|\n202583_473|PENDING|0:0|None assigned|\n202583_474|PENDING|0:0|None assigned|\n202583_475|PENDING|0:0|None assigned|\n202583_476|PENDING|0:0|None assigned|\n202583_477|PENDING|0:0|None assigned|\n202583_478|PENDING|0:0|None assigned|\n202583_479|PENDING|0:0|None assigned|\n202583_480|PENDING|0:0|None assigned|\n202583_481|PENDING|0:0|None assigned|\n202583_482|PENDING|0:0|None assigned|\n202583_483|PENDING|0:0|None assigned|\n202583_484|PENDING|0:0|None assigned|\n202583_485|PENDING|0:0|None assigned|",
+  "rows": {
+    "450": {
+      "job_id": 202583,
+      "index": 450,
+      "status": "COMPLETED",
+      "exit_code": "0:0",
+      "node": "node3",
+      "comment": "reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f"
+    },
+    "451": {
+      "job_id": 202583,
+      "index": 451,
+      "status": "COMPLETED",
+      "exit_code": "0:0",
+      "node": "node5",
+      "comment": "reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f"
+    },
+    "452": {
+      "job_id": 202583,
+      "index": 452,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 63G), killed"
+    },
+    "453": {
+      "job_id": 202583,
+      "index": 453,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 64G), killed"
+    },
+    "454": {
+      "job_id": 202583,
+      "index": 454,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 63G), killed"
+    },
+    "455": {
+      "job_id": 202583,
+      "index": 455,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 64G), killed"
+    },
+    "456": {
+      "job_id": 202583,
+      "index": 456,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 63G), killed"
+    },
+    "457": {
+      "job_id": 202583,
+      "index": 457,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 64G), killed"
+    },
+    "458": {
+      "job_id": 202583,
+      "index": 458,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 59G), killed"
+    },
+    "459": {
+      "job_id": 202583,
+      "index": 459,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 64G), killed"
+    },
+    "460": {
+      "job_id": 202583,
+      "index": 460,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 60G), killed"
+    },
+    "461": {
+      "job_id": 202583,
+      "index": 461,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 62G), killed"
+    },
+    "462": {
+      "job_id": 202583,
+      "index": 462,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 60G), killed"
+    },
+    "463": {
+      "job_id": 202583,
+      "index": 463,
+      "status": "FAILED",
+      "exit_code": "0:9",
+      "node": "node4",
+      "comment": "memguard: node memory low (MemAvailable 57G), killed"
+    },
+    "464": {
+      "job_id": 202583,
+      "index": 464,
+      "status": "COMPLETED",
+      "exit_code": "0:0",
+      "node": "node4",
+      "comment": "reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f"
+    },
+    "465": {
+      "job_id": 202583,
+      "index": 465,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "466": {
+      "job_id": 202583,
+      "index": 466,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "467": {
+      "job_id": 202583,
+      "index": 467,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "468": {
+      "job_id": 202583,
+      "index": 468,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "469": {
+      "job_id": 202583,
+      "index": 469,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "470": {
+      "job_id": 202583,
+      "index": 470,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "471": {
+      "job_id": 202583,
+      "index": 471,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "472": {
+      "job_id": 202583,
+      "index": 472,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "473": {
+      "job_id": 202583,
+      "index": 473,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "474": {
+      "job_id": 202583,
+      "index": 474,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "475": {
+      "job_id": 202583,
+      "index": 475,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "476": {
+      "job_id": 202583,
+      "index": 476,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "477": {
+      "job_id": 202583,
+      "index": 477,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "478": {
+      "job_id": 202583,
+      "index": 478,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "479": {
+      "job_id": 202583,
+      "index": 479,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "480": {
+      "job_id": 202583,
+      "index": 480,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "481": {
+      "job_id": 202583,
+      "index": 481,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "482": {
+      "job_id": 202583,
+      "index": 482,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "483": {
+      "job_id": 202583,
+      "index": 483,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "484": {
+      "job_id": 202583,
+      "index": 484,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    },
+    "485": {
+      "job_id": 202583,
+      "index": 485,
+      "status": "PENDING",
+      "exit_code": "0:0",
+      "node": "None assigned",
+      "comment": ""
+    }
+  },
+  "checked_at_unix": 1796669127.763429
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "reviewer": "independent-agent/libero_final_verify",
+  "reviewed_at_utc": "2026-12-07T18:46:14.016847+00:00",
+  "profile_sha256": "e9898671d938a5bf3a99cb244388fb588f5252cb1437a7c39c5dfa1acae595d0",
+  "profile_id": "fa5cc6e91c5a066a694af5754f3e338d168806417c52d45f0c061ea5a1fb0163",
+  "wrapper_sha256": "ab85fe68907293b2173caf34f7ae377891177752d8079b8cb13185281eeaee9a",
+  "scope": "Scheduler-only recovery of sealed memguard failures and held-job exclusion; not benchmark result acceptance",
+  "verification": {
+    "sealed_failure_count": 12,
+    "exact_failure_indices": [
+      452,
+      453,
+      454,
+      455,
+      456,
+      457,
+      458,
+      459,
+      460,
+      461,
+      462,
+      463
+    ],
+    "real_accounting_failed_0_9_node4_memguard_comment_verified": true,
+    "failure_output_and_evidence_sha256_verified": true,
+    "original_receipt_and_frozen_contract_code_sha256_verified": true,
+    "held_jobs_live_owner_resource_command_metadata_verified": 21,
+    "all_held_still_pending_priority_zero_before_execution": true,
+    "unaffected_450_451_464_naturally_completed_0_0": true,
+    "two_phase_exclusion_before_any_release": true,
+    "unknown_operation_or_submission_receipt_fails_closed": true,
+    "existing_two_total_attempt_budget_unchanged": true,
+    "independent_cpu_suite_tests": 11,
+    "independent_cpu_suite_seconds": 0.037,
+    "final_real_scontrol_missing_job_regression_passed": true,
+    "final_incremental_test_seconds": 0.022
+  },
+  "findings": [],
+  "limitations": [
+    "Review records pre-execution state; agent must execute reviewed placement and verify durable readbacks before resuming dispatcher",
+    "No Slurm mutation was performed by this reviewer",
+    "SWEEP capacity8 remains disabled"
+  ]
+}
