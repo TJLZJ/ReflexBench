@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "First four completed cells only; not a complete H30 model or final benchmark acceptance",
+  "reviewer": "independent-agent/libero_final_verify",
+  "reviewed_at_utc": "2026-12-07T17:19:18.503512+00:00",
+  "contract_id": "bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f",
+  "contract_sha256": "e4f0f7e8920647f1fdfff132ba2fa8653fab211de0ee27549f945fc9e3269f48",
+  "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+  "cells": [
+    {
+      "index": 423,
+      "job_id": 200533,
+      "slurm": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_423-rotating_peg_insertion-sync-e3-seed10000/results.json",
+      "result_sha256": "3ddba72fe41f60bd365d0a4ffe269f359424fd5a711f8387d6a19770779abe90",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "1231802fbc2b3953899f5a220d57bfd81f0a32b4c748c1dff41dc62a65cec8d8",
+      "all_artifact_sha256_match_controller": true,
+      "episodes": 50,
+      "videos": 50,
+      "seed": 10000,
+      "mode": "sync",
+      "E": 3,
+      "H": 30,
+      "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+      "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+      "initial_states_sha256": "99c5e10d1b53f43773793679ab6bae8ccc28701d010dcc5f2ed94f14b7217c41",
+      "successes": 7
+    },
+    {
+      "index": 424,
+      "job_id": 200533,
+      "slurm": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_424-rotating_peg_insertion-sync-e3-seed20000/results.json",
+      "result_sha256": "91452d53f167170a4f60938cb06b27a9628622a38a119356915acd1df2cc5ad6",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "528c27e93e837aaa1b6aaba045a80d9976eee586dcebc9a5f9a8ee2586e7a1b9",
+      "all_artifact_sha256_match_controller": true,
+      "episodes": 50,
+      "videos": 50,
+      "seed": 20000,
+      "mode": "sync",
+      "E": 3,
+      "H": 30,
+      "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+      "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+      "initial_states_sha256": "766d41312dbd90eeae46753dfd6122afc01ae372d8b476eeccd02a03ebe557f1",
+      "successes": 3
+    },
+    {
+      "index": 425,
+      "job_id": 200533,
+      "slurm": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_425-rotating_peg_insertion-sync-e3-seed30000/results.json",
+      "result_sha256": "3c7bb01ec08b12c4d30c4ff4394e94c09dceb1008f2b3c312b8fc9d5e6f84f40",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "3d24d03eac8126ecd42ba4a271979a6eaa4306184dea0c74911a056c894ee80c",
+      "all_artifact_sha256_match_controller": true,
+      "episodes": 50,
+      "videos": 50,
+      "seed": 30000,
+      "mode": "sync",
+      "E": 3,
+      "H": 30,
+      "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+      "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+      "initial_states_sha256": "11d0fbea7497d2d45aa25483beb782131eedcdda0ad9aacb8312d611b68cd90c",
+      "successes": 3
+    },
+    {
+      "index": 426,
+      "job_id": 200533,
+      "slurm": [
+        "COMPLETED",
+        "0:0"
+      ],
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_426-rotating_peg_insertion-async-e3-seed10000/results.json",
+      "result_sha256": "10b0a443b78ed79b4c19721cd8bf9bd82a1d28706f7f1478053873f9dd7ddc16",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "40262cea5c68b026ea0369c930394fc1816db9396ae902b292ad106ede03ef11",
+      "all_artifact_sha256_match_controller": true,
+      "episodes": 50,
+      "videos": 50,
+      "seed": 10000,
+      "mode": "async",
+      "E": 3,
+      "H": 30,
+      "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+      "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+      "initial_states_sha256": "99c5e10d1b53f43773793679ab6bae8ccc28701d010dcc5f2ed94f14b7217c41",
+      "successes": 28
+    }
+  ],
+  "total_cells": 4,
+  "total_episodes": 200,
+  "artifact_files_verified": 216,
+  "paired_initial_states": {
+    "left_index": 423,
+    "right_index": 426,
+    "modes": [
+      "sync",
+      "async"
+    ],
+    "E": 3,
+    "H": 30,
+    "seed_range": [
+      10000,
+      10049
+    ],
+    "pairs": 50,
+    "full_records_including_state_exactly_equal": true
+  },
+  "limitations": [
+    "Only four of the rotating H30 model 27 cells are included",
+    "No final-acceptance.json is created; overall 15-model 21600-episode acceptance remains outstanding",
+    "Video files were counted and hashed, not fully decoded"
+  ]
+}

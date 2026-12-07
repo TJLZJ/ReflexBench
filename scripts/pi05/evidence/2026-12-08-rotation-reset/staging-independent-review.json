@@ -1,0 +1,309 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "reviewer": "independent-agent/libero_final_verify",
+  "reviewed_at_utc": "2026-12-07T18:08:43.203988+00:00",
+  "scope": "Nine newly staged trained checkpoints; not evaluation-result acceptance",
+  "contract_id": "bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f",
+  "models": 9,
+  "full_target_manifest_files_verified": 454,
+  "full_target_bytes_verified": 111973015892,
+  "checkpoint_rows": [
+    {
+      "key": "ball_throwing:h30",
+      "checkpoint_id": "03bd4c5a0d01bb23bf560964f8d1e6a34bc99eefa9e1d9a9bbd8d4833774988c",
+      "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/03bd4c5a0d01bb23bf560964f8d1e6a34bc99eefa9e1d9a9bbd8d4833774988c",
+      "completed_training_steps": 10000,
+      "best_step": 1000,
+      "manifest_sha256": "a731004eead4dc88122532c8a830c3fb2562e3d883b4db72f61f5f286275a7c5",
+      "files_verified_full_sha256": 50,
+      "bytes_verified": 12441451074,
+      "source": {
+        "source": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_ball_throwing_h30/seed42/best-step-1000",
+        "checkpoint_id": "03bd4c5a0d01bb23bf560964f8d1e6a34bc99eefa9e1d9a9bbd8d4833774988c",
+        "completed_training_steps": 10000,
+        "best_step": 1000,
+        "manifest_files": 50,
+        "manifest_sha256": "a731004eead4dc88122532c8a830c3fb2562e3d883b4db72f61f5f286275a7c5",
+        "completed_sha256": "319f555b593c56ad16a85b6e81df2694164324a58d68416c71a13cb3565c0345",
+        "training_run_sha256": "29e462fe971dd2ff9f23194a7e62b4e83f3e9e5ae0658fca889891cae6b9e5dd",
+        "exported_run_sha256": "29e462fe971dd2ff9f23194a7e62b4e83f3e9e5ae0658fca889891cae6b9e5dd"
+      },
+      "transfer_receipt": {
+        "path": "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/recovery-20261207/03bd4c5a0d01bb23bf560964f8d1e6a34bc99eefa9e1d9a9bbd8d4833774988c.json",
+        "sha256": "635d5bf2494e03c42136494f3fe0d6da732f54dc1cde9a35002feadd145841c8",
+        "content": {
+          "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/03bd4c5a0d01bb23bf560964f8d1e6a34bc99eefa9e1d9a9bbd8d4833774988c",
+          "checkpoint_id": "03bd4c5a0d01bb23bf560964f8d1e6a34bc99eefa9e1d9a9bbd8d4833774988c",
+          "files_verified": 51
+        }
+      }
+    },
+    {
+      "key": "ball_throwing:h50",
+      "checkpoint_id": "f49e58fc6295fb8b9731db0f16b95070868b956f0f31eeac0c0de604e020bae1",
+      "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/f49e58fc6295fb8b9731db0f16b95070868b956f0f31eeac0c0de604e020bae1",
+      "completed_training_steps": 10000,
+      "best_step": 1000,
+      "manifest_sha256": "3f5e9990dc77324dfea8479b6929679471f721093fe2e314626d6d7f328c9f91",
+      "files_verified_full_sha256": 47,
+      "bytes_verified": 12441449743,
+      "source": {
+        "source": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_ball_throwing_h50/seed42/best-step-1000",
+        "checkpoint_id": "f49e58fc6295fb8b9731db0f16b95070868b956f0f31eeac0c0de604e020bae1",
+        "completed_training_steps": 10000,
+        "best_step": 1000,
+        "manifest_files": 47,
+        "manifest_sha256": "3f5e9990dc77324dfea8479b6929679471f721093fe2e314626d6d7f328c9f91",
+        "completed_sha256": "ffef268daa3b3eb53b76b2e72da3a4e30450b432de2f448fc9b7ab9bb5c70ade",
+        "training_run_sha256": "1a1786e360d74dbcc7712c66fea5d25d558164a40aa571354f1f2510d0ca1916",
+        "exported_run_sha256": "1a1786e360d74dbcc7712c66fea5d25d558164a40aa571354f1f2510d0ca1916"
+      },
+      "transfer_receipt": {
+        "path": "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/recovery-20261207/f49e58fc6295fb8b9731db0f16b95070868b956f0f31eeac0c0de604e020bae1.json",
+        "sha256": "38fe284e43670006bdbd2d16b0ad53a74979cafac85a5d0fd179659a83ab08d4",
+        "content": {
+          "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/f49e58fc6295fb8b9731db0f16b95070868b956f0f31eeac0c0de604e020bae1",
+          "checkpoint_id": "f49e58fc6295fb8b9731db0f16b95070868b956f0f31eeac0c0de604e020bae1",
+          "files_verified": 48
+        }
+      }
+    },
+    {
+      "key": "rolling_ball_interception:h30",
+      "checkpoint_id": "7ac6d2d7b1916b42a0753a1a8e2bdf37fffbbcbf76cd9929ab1dc826a071eeae",
+      "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/7ac6d2d7b1916b42a0753a1a8e2bdf37fffbbcbf76cd9929ab1dc826a071eeae",
+      "completed_training_steps": 10000,
+      "best_step": 2000,
+      "manifest_sha256": "11bed3d45f456cc82d60831ce4e251e2c3c96e3384c774aeee35b3405498d081",
+      "files_verified_full_sha256": 47,
+      "bytes_verified": 12441430829,
+      "source": {
+        "source": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_rolling_ball_interception_h30/seed42/best-step-2000",
+        "checkpoint_id": "7ac6d2d7b1916b42a0753a1a8e2bdf37fffbbcbf76cd9929ab1dc826a071eeae",
+        "completed_training_steps": 10000,
+        "best_step": 2000,
+        "manifest_files": 47,
+        "manifest_sha256": "11bed3d45f456cc82d60831ce4e251e2c3c96e3384c774aeee35b3405498d081",
+        "completed_sha256": "8bf0812e2b4b4d37fe1e7d94814181177388d7591bd351ac87d9f84e8e1da524",
+        "training_run_sha256": "22b9a7036a9355ddadc34c42ff86b433708af2a1dc4f622e51c553bc13c84f63",
+        "exported_run_sha256": "22b9a7036a9355ddadc34c42ff86b433708af2a1dc4f622e51c553bc13c84f63"
+      },
+      "transfer_receipt": {
+        "path": "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/recovery-20261207/7ac6d2d7b1916b42a0753a1a8e2bdf37fffbbcbf76cd9929ab1dc826a071eeae.json",
+        "sha256": "ce8e420c9b2841b6d9239beee1573a1d6ef74f5740a06a34b2cc87315e2ba1a8",
+        "content": {
+          "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/7ac6d2d7b1916b42a0753a1a8e2bdf37fffbbcbf76cd9929ab1dc826a071eeae",
+          "checkpoint_id": "7ac6d2d7b1916b42a0753a1a8e2bdf37fffbbcbf76cd9929ab1dc826a071eeae",
+          "files_verified": 48
+        }
+      }
+    },
+    {
+      "key": "rolling_ball_interception:h50",
+      "checkpoint_id": "e0f1f79b8d15521267937cce2253f2cc7cc32b7116472789dc5d906b594fb043",
+      "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/e0f1f79b8d15521267937cce2253f2cc7cc32b7116472789dc5d906b594fb043",
+      "completed_training_steps": 10000,
+      "best_step": 2000,
+      "manifest_sha256": "442e1007877c1b378eac81bb5d088558045d395bd43b4929c04263102894d98c",
+      "files_verified_full_sha256": 51,
+      "bytes_verified": 12441424792,
+      "source": {
+        "source": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_rolling_ball_interception_h50/seed42/best-step-2000",
+        "checkpoint_id": "e0f1f79b8d15521267937cce2253f2cc7cc32b7116472789dc5d906b594fb043",
+        "completed_training_steps": 10000,
+        "best_step": 2000,
+        "manifest_files": 51,
+        "manifest_sha256": "442e1007877c1b378eac81bb5d088558045d395bd43b4929c04263102894d98c",
+        "completed_sha256": "44c30c66d839cc6af052531518b0e807d0473963a836f5f766c57bc9bb435e9d",
+        "training_run_sha256": "6f84f057924ff27fd0fc03fbbd5cc44389af11b3ae562a13ba27bfd341d497b4",
+        "exported_run_sha256": "6f84f057924ff27fd0fc03fbbd5cc44389af11b3ae562a13ba27bfd341d497b4"
+      },
+      "transfer_receipt": {
+        "path": "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/recovery-20261207/e0f1f79b8d15521267937cce2253f2cc7cc32b7116472789dc5d906b594fb043.json",
+        "sha256": "56adc8dea75a8d14ca2c40c154a15b0c22a78a5bae51542b9358304c69ccf4d7",
+        "content": {
+          "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/e0f1f79b8d15521267937cce2253f2cc7cc32b7116472789dc5d906b594fb043",
+          "checkpoint_id": "e0f1f79b8d15521267937cce2253f2cc7cc32b7116472789dc5d906b594fb043",
+          "files_verified": 52
+        }
+      }
+    },
+    {
+      "key": "rotating_peg_insertion:h30",
+      "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+      "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+      "completed_training_steps": 10000,
+      "best_step": 1000,
+      "manifest_sha256": "c792b0dd2a9242e134476188f4943245ab9e862489ff73673b6cddf0bf0161c7",
+      "files_verified_full_sha256": 54,
+      "bytes_verified": 12441452899,
+      "source": {
+        "source": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_rotating_peg_insertion_h30/seed42/best-step-1000",
+        "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+        "completed_training_steps": 10000,
+        "best_step": 1000,
+        "manifest_files": 54,
+        "manifest_sha256": "c792b0dd2a9242e134476188f4943245ab9e862489ff73673b6cddf0bf0161c7",
+        "completed_sha256": "6e955d81dad0c94064871131f7c4af93a92728a7f3314e47b22b54bbecc57be4",
+        "training_run_sha256": "150529731ef4bcfaee1214370c1adb45f8acda4cf595f3ef4f9da8648e231c66",
+        "exported_run_sha256": "150529731ef4bcfaee1214370c1adb45f8acda4cf595f3ef4f9da8648e231c66"
+      },
+      "transfer_receipt": {
+        "path": "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/recovery-20261207/b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03.json",
+        "sha256": "5174eb2492fac355b121d0cdbe3b39bd4514ba102efc9e56dcd423bc787ed746",
+        "content": {
+          "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+          "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+          "files_verified": 55
+        }
+      }
+    },
+    {
+      "key": "rotating_peg_insertion:h50",
+      "checkpoint_id": "b445972fc3e6da971a266bb7ea76210f4d703a4d5d00d91c647745c09ef7d17f",
+      "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/b445972fc3e6da971a266bb7ea76210f4d703a4d5d00d91c647745c09ef7d17f",
+      "completed_training_steps": 10000,
+      "best_step": 1000,
+      "manifest_sha256": "4a2a04ce75924567263eb252fd75a49306ebd765b64103773cb3bf1502c39ea3",
+      "files_verified_full_sha256": 49,
+      "bytes_verified": 12441450921,
+      "source": {
+        "source": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_rotating_peg_insertion_h50/seed42/best-step-1000",
+        "checkpoint_id": "b445972fc3e6da971a266bb7ea76210f4d703a4d5d00d91c647745c09ef7d17f",
+        "completed_training_steps": 10000,
+        "best_step": 1000,
+        "manifest_files": 49,
+        "manifest_sha256": "4a2a04ce75924567263eb252fd75a49306ebd765b64103773cb3bf1502c39ea3",
+        "completed_sha256": "fabf7f0f5404ef77be7b915a412273dbf39b262dc099d0ea970cc558ed9d8813",
+        "training_run_sha256": "f4dfb93e610bbf00ea50609d7e675536a3b925dceed0242b5ca2023dbfc8dd5b",
+        "exported_run_sha256": "f4dfb93e610bbf00ea50609d7e675536a3b925dceed0242b5ca2023dbfc8dd5b"
+      },
+      "transfer_receipt": {
+        "path": "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/recovery-20261207/b445972fc3e6da971a266bb7ea76210f4d703a4d5d00d91c647745c09ef7d17f.json",
+        "sha256": "c12a8151be022c30dcf02c78ebcf75a696266585c0fddd835c6678c33c0f78f9",
+        "content": {
+          "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/b445972fc3e6da971a266bb7ea76210f4d703a4d5d00d91c647745c09ef7d17f",
+          "checkpoint_id": "b445972fc3e6da971a266bb7ea76210f4d703a4d5d00d91c647745c09ef7d17f",
+          "files_verified": 50
+        }
+      }
+    },
+    {
+      "key": "whack_a_mole:h10",
+      "checkpoint_id": "639a8ba5b9f64cfc962d779171881fd11886488bf03b25b29c7e457e1ff54e64",
+      "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/639a8ba5b9f64cfc962d779171881fd11886488bf03b25b29c7e457e1ff54e64",
+      "completed_training_steps": 10000,
+      "best_step": 1000,
+      "manifest_sha256": "c1a29fdb8ead33691e3ca15d6fc1b575728539c340ac202e2851b6ea16cfe123",
+      "files_verified_full_sha256": 50,
+      "bytes_verified": 12441450530,
+      "source": {
+        "source": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_whack_a_mole_h10/seed42/best-step-1000",
+        "checkpoint_id": "639a8ba5b9f64cfc962d779171881fd11886488bf03b25b29c7e457e1ff54e64",
+        "completed_training_steps": 10000,
+        "best_step": 1000,
+        "manifest_files": 50,
+        "manifest_sha256": "c1a29fdb8ead33691e3ca15d6fc1b575728539c340ac202e2851b6ea16cfe123",
+        "completed_sha256": "eb96040b8daba4336561493cbf215c2c2ddd9753bae536a9a8105506362b6bb9",
+        "training_run_sha256": "a0848ff1a3e7a67eb16054814a10c9048b99e4ac223e06b63a431d93da65d07f",
+        "exported_run_sha256": "a0848ff1a3e7a67eb16054814a10c9048b99e4ac223e06b63a431d93da65d07f"
+      },
+      "transfer_receipt": {
+        "path": "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/recovery-20261207/639a8ba5b9f64cfc962d779171881fd11886488bf03b25b29c7e457e1ff54e64.json",
+        "sha256": "8e531e835fc8b5bceac06e9396fa23f626fa63f3a1fb4ebb3b5145d29c36a335",
+        "content": {
+          "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/639a8ba5b9f64cfc962d779171881fd11886488bf03b25b29c7e457e1ff54e64",
+          "checkpoint_id": "639a8ba5b9f64cfc962d779171881fd11886488bf03b25b29c7e457e1ff54e64",
+          "files_verified": 51
+        }
+      }
+    },
+    {
+      "key": "whack_a_mole:h30",
+      "checkpoint_id": "1ed026b0b3f1356c491d56ab29983e000b9b7d5894fb2f7b378de38f93e907ce",
+      "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/1ed026b0b3f1356c491d56ab29983e000b9b7d5894fb2f7b378de38f93e907ce",
+      "completed_training_steps": 10000,
+      "best_step": 1000,
+      "manifest_sha256": "6372891bce3ec2509c68983a1cac3a29f37e160284627781f13f2ac0d8c39592",
+      "files_verified_full_sha256": 53,
+      "bytes_verified": 12441454826,
+      "source": {
+        "source": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_whack_a_mole_h30/seed42/best-step-1000",
+        "checkpoint_id": "1ed026b0b3f1356c491d56ab29983e000b9b7d5894fb2f7b378de38f93e907ce",
+        "completed_training_steps": 10000,
+        "best_step": 1000,
+        "manifest_files": 53,
+        "manifest_sha256": "6372891bce3ec2509c68983a1cac3a29f37e160284627781f13f2ac0d8c39592",
+        "completed_sha256": "c9fc4a7ff090da0da37986765b6d3c4499bd41416643c6169510ef19e928d5a3",
+        "training_run_sha256": "5bc24abdd8ea5c8e8fe2d757bebcf9e789a823af778df6712d8bcca3dc8700f4",
+        "exported_run_sha256": "5bc24abdd8ea5c8e8fe2d757bebcf9e789a823af778df6712d8bcca3dc8700f4"
+      },
+      "transfer_receipt": {
+        "path": "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/recovery-20261207/1ed026b0b3f1356c491d56ab29983e000b9b7d5894fb2f7b378de38f93e907ce.json",
+        "sha256": "0f1642bf1757ec138668c20807ca35eb9d5b06f63768d0195998d566c9feb44d",
+        "content": {
+          "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/1ed026b0b3f1356c491d56ab29983e000b9b7d5894fb2f7b378de38f93e907ce",
+          "checkpoint_id": "1ed026b0b3f1356c491d56ab29983e000b9b7d5894fb2f7b378de38f93e907ce",
+          "files_verified": 54
+        }
+      }
+    },
+    {
+      "key": "whack_a_mole:h50",
+      "checkpoint_id": "d16774a595879a35f1d7f78f52e8c94a1630a8e25426b7963948cf6feb1bf107",
+      "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/d16774a595879a35f1d7f78f52e8c94a1630a8e25426b7963948cf6feb1bf107",
+      "completed_training_steps": 10000,
+      "best_step": 1000,
+      "manifest_sha256": "f7d571fcf2dd249fde7d470c645c93deb1c939a847db1e9805d70690c67a321f",
+      "files_verified_full_sha256": 53,
+      "bytes_verified": 12441450278,
+      "source": {
+        "source": "/mnt/public/jzc/ReflexBench/runs/v1/pi05_reflex_whack_a_mole_h50/seed42/best-step-1000",
+        "checkpoint_id": "d16774a595879a35f1d7f78f52e8c94a1630a8e25426b7963948cf6feb1bf107",
+        "completed_training_steps": 10000,
+        "best_step": 1000,
+        "manifest_files": 53,
+        "manifest_sha256": "f7d571fcf2dd249fde7d470c645c93deb1c939a847db1e9805d70690c67a321f",
+        "completed_sha256": "fc72dd9ef94ca287de804dd0e0b375b945a1c0884945bfa5574e0b4f5b9b5e8d",
+        "training_run_sha256": "13174c04d71ce90bf1235a07135b7bc7fc7c699f23f3757e032dae1667ff1d9a",
+        "exported_run_sha256": "13174c04d71ce90bf1235a07135b7bc7fc7c699f23f3757e032dae1667ff1d9a"
+      },
+      "transfer_receipt": {
+        "path": "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/recovery-20261207/d16774a595879a35f1d7f78f52e8c94a1630a8e25426b7963948cf6feb1bf107.json",
+        "sha256": "fed841877b87f6be9ec6aad53fe516ad242a154dfbfaffe41785c079700b7069",
+        "content": {
+          "destination": "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/d16774a595879a35f1d7f78f52e8c94a1630a8e25426b7963948cf6feb1bf107",
+          "checkpoint_id": "d16774a595879a35f1d7f78f52e8c94a1630a8e25426b7963948cf6feb1bf107",
+          "files_verified": 54
+        }
+      }
+    }
+  ],
+  "local_snapshot_sha256": {
+    "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/recovery-20261207/transfer-plan.json": "6ac2cf2e1844f671e5c0c54a3cc26ccff764438062b033268e2f1db47f2037b5",
+    "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/recovery-20261207/planned-models.json": "abfeb39a4245732dbff6e2f3a87631f8003601f62ebacbf379744167e21fdc32",
+    "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/recovery-20261207/transfer-status.json": "6251b15fe7a9db81785d0cc80daf1be22a31fb32b58894b925f1214b3f322917",
+    "/Users/tjlzj/Projects/Dynamic/.reflexbench-install/ReflexBench/.tmp/recovery-20261207/ready-models.json": "b214009a05217ffc067ab1966a9608f2189c3b4d153e41369eb5923bcfd9afa0"
+  },
+  "remote_registry": {
+    "path": "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261207/ready-models.json",
+    "sha256": "b214009a05217ffc067ab1966a9608f2189c3b4d153e41369eb5923bcfd9afa0"
+  },
+  "v2_ready_symlink": {
+    "path": "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/ready-models.json",
+    "resolved_target": "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261207/ready-models.json"
+  },
+  "checks": {
+    "nine_local_ready_and_nine_remote_registered": true,
+    "plan_receipts_registry_and_contract_match": true,
+    "all_sources_completed_10000_steps": true,
+    "source_best_steps_match_export_and_registry": true,
+    "all_target_manifest_file_sha256_recomputed": true,
+    "source_and_target_manifests_identical": true
+  },
+  "limitations": [
+    "Source checkpoint manifests, sizes, completion and provenance metadata were independently read; source parameter bytes were not rehashed again. All target manifest files were fully rehashed using project checkpoint_manifest.verify(full=True).",
+    "Best checkpoints at step 1000 or 2000 were selected from completed 10000-step training runs."
+  ]
+}
