@@ -1,0 +1,1207 @@
+{
+  "schema": 1,
+  "snapshot_date": "2026-12-07",
+  "scope": {
+    "trained_models": 15,
+    "target_episodes": 21600,
+    "accepted_models": 6,
+    "accepted_cells": 162,
+    "accepted_episodes": 8100,
+    "complete": false,
+    "untrained_h10_paused": 3
+  },
+  "code_commit": "82d7cab399644f1bb6b3d948b469b7972ff56000",
+  "contract_id": "6c29d2f0ffc488652b9c6c6794f66e8fd02d4409dd37997416c77517b6bfa8e7",
+  "protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+  "orchestration_sha256": {
+    "recovery_dispatcher.py": "a9d3bac0ef114539b601d2dc26ab81144ca7078a2a606a523635d07d19090069",
+    "progress_watchdog.py": "69b720bdd7ed007e38dfa8615f54ba6e5c14d1f8831614bb80d64e8b6a0e46b9",
+    "recovery_cell.sbatch": "ff9997bd8ec5f5f93b5f65a237d4048a144a97ad2f9cf016376682e69ebcc188"
+  },
+  "remote_recovery_root": "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261207",
+  "controller_state": "waiting_checkpoints",
+  "controller_tmux": "reflex-pi05-recovery",
+  "retry": {
+    "cell": 141,
+    "original_job": "169449_141",
+    "original_status": "TIMEOUT",
+    "replacement_job": "194443_141",
+    "replacement_status": "COMPLETED",
+    "exit_code": "0:0",
+    "elapsed": "00:33:16",
+    "episodes": 50,
+    "successes": 1,
+    "success_rate": 0.02,
+    "mean_success_time_s": 2.68,
+    "original_directory_preserved": true,
+    "original_freeze_episode": 10034,
+    "original_freeze_step": 63
+  },
+  "snapshot_files_sha256": {
+    "summary.json": "5a653773f5b36cd2725f55174f85af101c3b85b21ba71c4011f0270453fa9aff",
+    "summary.csv": "f35bbe42b8b880f7c2ec3ec109ab531d31166acd760cc68c456709e7cbb331c6",
+    "accepted-routes.json": "c6df2ca876fab207ad9aa38287c80f1544a6e3dae7e0d6a3d8fdf30e4cec9b8a",
+    "contract.json": "2013da85bedae708343cbc2514512b158902f032dd0d710f7af6e08abe05b8d1",
+    "recovery-state.json": "e1a1a2c1810d2c2c69bbe85f14287a43d0d8ebf8d11d4bbf06a67742ec4568b4"
+  },
+  "selected_routes": {
+    "0": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_0-ball_catching-sync-e3-seed10000/results.json",
+      "result_sha256": "83f0c68e08d213d8850c06820b666af41ef854d10f6e585b1f9825b70e66f3b1",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "a0d28aa390655078cd71f0cb5089af52e12af922a6ccad4abea66eddb5bdc2ed"
+    },
+    "1": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_1-ball_catching-sync-e3-seed20000/results.json",
+      "result_sha256": "66c94250d04df08d62bd5eb8d9da31dbc1bdb19eba0a94ee8c6bb0f591e9df70",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "2e64894cdba02bb955656a009f5373f16c4d5b14c2bba5577a993cb2c5e3ec3e"
+    },
+    "2": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_2-ball_catching-sync-e3-seed30000/results.json",
+      "result_sha256": "01aebdc045b23ed058d1a0a8c36ca1cda001fa216776674adcae955fd57a483e",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "2cb78dc432ff326311605c7d9a1471d61f5a239e9369533e47bbf0691db4dbfe"
+    },
+    "3": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_3-ball_catching-async-e3-seed10000/results.json",
+      "result_sha256": "2485d6edb4f2c57861a7e7debf28fedff1c53b7d0162db9c98e9adacf41e730a",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "5c807adceea9b9b2090337d85ec4beb4e8dae5df97cd5ba9fbb818e99bc08c1b"
+    },
+    "4": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_4-ball_catching-async-e3-seed20000/results.json",
+      "result_sha256": "c4a95cd0db8c7bea7a1c6f06c9ebe5d6df0ea113070f92ebfaeef2b506cd56f0",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "4bc9d88b87c8a9b5b67cd6a3906d8a6baee3c3cae36306b6b134d78ff306a7c0"
+    },
+    "5": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_5-ball_catching-async-e3-seed30000/results.json",
+      "result_sha256": "8858c9e648ca3fdb9c7cec290979096ff7f1087bda1f762361fc95e306013c09",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "2b3ab2bc6d4c4f94dcaa5be710fdb640e7091b707bd26f66a9022bf6fc9d3191"
+    },
+    "6": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_6-ball_catching-rtc-e3-seed10000/results.json",
+      "result_sha256": "b2b686a1d20584170e692c10f97b2856203b1e4027c133e7967e8f26ef04f0e1",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "9270e6519e2bb004e490b71d9be2f17abcfcb4c1c3644169c1d84318aa2ac128"
+    },
+    "7": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_7-ball_catching-rtc-e3-seed20000/results.json",
+      "result_sha256": "2c9c12b7d596f3470d4ecdb16906e93522c8a9a8ed813d1f669524471355016e",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "45fabd773e4384e2bf197ff29d1d3a2947c18a2a9491931ef87fb2700bef7857"
+    },
+    "8": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_8-ball_catching-rtc-e3-seed30000/results.json",
+      "result_sha256": "0ffbf0a6c80630fcecff10fbbe034786f5ff7b6cd06c6fc261afb623a31d07f5",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "7f9ff5cbe23eb32984d723eac9582117a1c97f49643f3cc197d2ccb3b4d4254a"
+    },
+    "9": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_9-ball_catching-sync-e10-seed10000/results.json",
+      "result_sha256": "c9b940b1b991252a64f9ed6ec4b6486ae0ff21eae9e05ad50642da5dc54ba1f0",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "27eb3eb90850c4ba4cc7779d87acab3bc36ee02741a9cfed353ea689ff1e387f"
+    },
+    "10": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_10-ball_catching-sync-e10-seed20000/results.json",
+      "result_sha256": "0d25b895c818b12da406c0d57a6148f8c21d52885e166f3d1cc388ba76bed920",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "d15b0dbad5f9d84c85bbeb717110b18b58e09679ae0b321ede94aec57eb1b3a9"
+    },
+    "11": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_11-ball_catching-sync-e10-seed30000/results.json",
+      "result_sha256": "9d3903788ff27c0e5217624d2e8b1417ca669309b6c0f9d6aef1b38f0878157b",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "ac2065925e6895ff502641b7e3de4dba45115d84f024b6b5b564672be6164e08"
+    },
+    "12": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_12-ball_catching-async-e10-seed10000/results.json",
+      "result_sha256": "053532ff2e49bdc8f7833f81fbf53438096d52839e1ab4161f64ce99f2cd6992",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "812f844ab7d1099417f41f24b864884bad89c8b16f5f958dc1a4eb0c5e2b63cf"
+    },
+    "13": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_13-ball_catching-async-e10-seed20000/results.json",
+      "result_sha256": "f2cdba4122bc5e87901c9b9e4d7b0214db334fcfff567598863f78efb184ded8",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "2011f669d3d52b75fd7c565a0aca30be47a01968edf8c4c88df574d0ef0c4a35"
+    },
+    "14": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_14-ball_catching-async-e10-seed30000/results.json",
+      "result_sha256": "e5cebca1f91aa89cdcbea1d628f169874490120f9b83b266366241ba8e3c3112",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "6d59049b9a8ade7d40d9cb552e762d10f9cc2e01ec06ff5307d911e9bb516f78"
+    },
+    "15": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_15-ball_catching-rtc-e10-seed10000/results.json",
+      "result_sha256": "812c5791a087fb02130d511939d4be8a22f56301d8b9717f0c02e84f7fb72e86",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "59effb1f8093f3243ba81043a559d0c69f869e4e33eb407475206afea212e9c0"
+    },
+    "16": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_16-ball_catching-rtc-e10-seed20000/results.json",
+      "result_sha256": "126010f01f35d1f82ed159ea26a482c1eaec0d6bee66010fcc31209466b9fb51",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "5160536748d21a39cea52016d27712a0457df7564a92349692121a093db6b780"
+    },
+    "17": {
+      "job_id": 159679,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159679_17-ball_catching-rtc-e10-seed30000/results.json",
+      "result_sha256": "907731da556c7cf74229ae0acea095b82ac845075d47c9edec5349cd5c6f71cd",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "0acfbcaaaa09ba6f6848d0b780d26ddaae5aae5206ca092bba3422e61fda3976"
+    },
+    "18": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_18-ball_catching-sync-e3-seed10000/results.json",
+      "result_sha256": "a1167ad52808e9aae759793dd87a76dbad9337035e10105dba985daa11f74b3c",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "8b321ad22a99c098046358d9c7461a23ebb81626173bf21123ae3c0834446624"
+    },
+    "19": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_19-ball_catching-sync-e3-seed20000/results.json",
+      "result_sha256": "66e6120807a09a150c5a33d626437174efb351493e35b6ba161f10eb1a9fedab",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "e58b2c0baba69f15141c4490b67c5086a92f2d419cede6a1c50a2ff81ce7e5e7"
+    },
+    "20": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_20-ball_catching-sync-e3-seed30000/results.json",
+      "result_sha256": "1afa6528e1efc2105e62a3710fb5532ee82aa58324fd587695171c25e0fe0ffa",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "8a64379c8817b2a27d0b11e515487a6aa33354a0346133e8418d2bcd454d3ec8"
+    },
+    "21": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_21-ball_catching-async-e3-seed10000/results.json",
+      "result_sha256": "8e3a64b018492ce2095bfa1538f502d077ca94bf72722982d23c4cd0fc58185b",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "adb0ee547fcb67dbb26bb16601c92d28ff5f8f4e3bdb6ae60af967ffe8d56fc6"
+    },
+    "22": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_22-ball_catching-async-e3-seed20000/results.json",
+      "result_sha256": "bc5ead131c65dabf1383fd7676c8ff6e1c908d293264a9924fce7413a6364dcf",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "a2494721e165bc9067595f953d4b2c8048f8d30491090283d111b750ade250a1"
+    },
+    "23": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_23-ball_catching-async-e3-seed30000/results.json",
+      "result_sha256": "7a3f449c2ce0c198c765a281a70fda5f89ca248bc2f6a0d5ffd0e207fe2c5ba8",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "69c47eeced898ffabe3b4084c53dc2b40289771839e6120370c1b7cca242eaed"
+    },
+    "24": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_24-ball_catching-rtc-e3-seed10000/results.json",
+      "result_sha256": "f6f47c37d5d248accc013d87bf078e627424cd7f57ed15331eddf0625ddf79d2",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "c02087122170847cb57d26451df74068e906b3cd8b5660ddf93659df33f3fe88"
+    },
+    "25": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_25-ball_catching-rtc-e3-seed20000/results.json",
+      "result_sha256": "a75040fb373b77aa48bf83cd2b3afd3f8f4387ca9bbbf8b6e7542ab29ec08cec",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "b7909b1f40df461e061891f16a79a4d193ed35b3f0c28796b1ac2b1ea044b949"
+    },
+    "26": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_26-ball_catching-rtc-e3-seed30000/results.json",
+      "result_sha256": "97f1d0bcdd4ddb1a0695ad46949d56fd008c7e3f8e86c1db574168c99fe4334d",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "715f8ac29737ba02cbc631a4d1c72344ffd89eef02611a22c0a3511544e68076"
+    },
+    "27": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_27-ball_catching-sync-e10-seed10000/results.json",
+      "result_sha256": "be1cfaab957e47014b3c50ac9d5fc11f9594b35d33b4d71a64c935958d3d4359",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "2555c74c0cae23532d34051ffe61b3d960dffe30a1927a49514b9cd54934164a"
+    },
+    "28": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_28-ball_catching-sync-e10-seed20000/results.json",
+      "result_sha256": "4a2ae021fa0e8b5e06ba0757c1f85a861b9819fafa76ebedc64cfda868a05b50",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "72514c199a8b7a4b348e39927f4054d924f412ce487a5b7ad6f909e41186b104"
+    },
+    "29": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_29-ball_catching-sync-e10-seed30000/results.json",
+      "result_sha256": "4847b75a2a6c093835e4d444420b37d640e6c854ec00666bd74a494a16fef5e5",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "35ca908330a48016af0d72e73cd8d9df39e6a4abdf44563fa5d4d90566ef1289"
+    },
+    "30": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_30-ball_catching-async-e10-seed10000/results.json",
+      "result_sha256": "be84b49a0137991c5eb614c09f11ada678de9e6d0e61169ee69f8d38310e3251",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "2b5c7e35287961920ef46e08a43cdb9e555ce9764a6283f777dcd6e440acc1b0"
+    },
+    "31": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_31-ball_catching-async-e10-seed20000/results.json",
+      "result_sha256": "2262eb6df19e65d70de7184ac8cf1659d5beda3612c4cfb96c688842e9b87600",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "fee39329c080e9afc98b11904fece0066f7d572ab2dac3bbc9e601bc521c8dc5"
+    },
+    "32": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_32-ball_catching-async-e10-seed30000/results.json",
+      "result_sha256": "6e226d51811aa9443c7d8e096f5c6c26060c4870f45d196afe205a527ea1b960",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "cc8658ba87acdef7ae14ffa62378cb4fd81fce0635093dc5c410e37164a1b3b8"
+    },
+    "33": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_33-ball_catching-rtc-e10-seed10000/results.json",
+      "result_sha256": "f201afa16f268153bb0d073eedc6c383a6050c50beced630f7e127a24153df67",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "aa0513ef306458b857ed173db07dcf1bf282eb9965ab6f80f3f5b07668d13026"
+    },
+    "34": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_34-ball_catching-rtc-e10-seed20000/results.json",
+      "result_sha256": "839375492f9fc1d583cebbc35a7441b115d34e7a09c41baaf66b471e40941e07",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "069ea65ab4582c741542c0ac3cc389a4b3142dcd5cb3d4c3871614666e419240"
+    },
+    "35": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_35-ball_catching-rtc-e10-seed30000/results.json",
+      "result_sha256": "14a2a0167eb7e1bdc07bb079989de720bd3f1f15674e6cf8eebdaf42c09f98b8",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "7d15d4f1b4a2684bd25b777013c0b3ec8a137bcfd2c99c333f9881c8f9a682a3"
+    },
+    "36": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_36-ball_catching-sync-e30-seed10000/results.json",
+      "result_sha256": "b09bf2eaa3caabd40bc1c5eaf29bcd1a6dbaf2b0a9e7f44712d7aca9fc7ec7b2",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "7296b2d4528169eab87ebb42523a9296c027d73e9034591ad95e717b578764b7"
+    },
+    "37": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_37-ball_catching-sync-e30-seed20000/results.json",
+      "result_sha256": "c30b79cf0386a22dcf5392aec15bf4c42330e5e74b3f80df770675e2feb4dd52",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "a8274bb9cb5ea71150ec984e27367a5736a6e3c9c6c3d15e83050bcf6d23351c"
+    },
+    "38": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_38-ball_catching-sync-e30-seed30000/results.json",
+      "result_sha256": "c8ec8ff201440087038e8bdf2c163f6be355c0b189d5cd5953f6a5e846ea241b",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "b98f238760f8cf6f9734048002253f2551f85cd5be5ac248adb0dafb7ae2540b"
+    },
+    "39": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_39-ball_catching-async-e30-seed10000/results.json",
+      "result_sha256": "ab457e52579e55570932ab2c00fa7259f67adc7066d63ee4992226fa78088203",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "52a055e60cc1bf34ead8d71edf07244eedb63502d92cfe01e7cca5648a03bf64"
+    },
+    "40": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_40-ball_catching-async-e30-seed20000/results.json",
+      "result_sha256": "59eb307b5997e65ec405ece917180416e2012ebe7a345f7e754a5ccfa1345fee",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "b13c7e32bb3bf95880893b28e40b8a7a6ef2c8233daf6a35c2c7c9931e4f7a42"
+    },
+    "41": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_41-ball_catching-async-e30-seed30000/results.json",
+      "result_sha256": "b7242b57a202dd8575e801567ef5857d047e32a5e2de34c15485f6c7e7add0ab",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "c0350d850d327114dd13a8a1f75ff5acefec1a487831c61d4222c7ad6a6a8dff"
+    },
+    "42": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_42-ball_catching-rtc-e30-seed10000/results.json",
+      "result_sha256": "8332d78d7ea500216170852386df9f233b140ae557363d994f60d3e60be98a7c",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "9fb35b6b3b4becb5c8d65da357409939c8ff85b420f0014ec1e8c589a867e9dd"
+    },
+    "43": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_43-ball_catching-rtc-e30-seed20000/results.json",
+      "result_sha256": "f04a10f7227ca18b3909e5fe12b4858cc9272b75b320ebd6510fed71cb8a9a0a",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "13785504151a2a12e0db4c2622089cd996f488ff5046de3c7816218660fd6aa0"
+    },
+    "44": {
+      "job_id": 159874,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159874_44-ball_catching-rtc-e30-seed30000/results.json",
+      "result_sha256": "be78c3df158b60677499b6126732e069d6a6911373e7dc9f148290168e4a8c0b",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "2a78003554c72c53b74884d5b4d3fce10259fb8f712914964c71800d3b6f12cd"
+    },
+    "45": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_45-ball_catching-sync-e3-seed10000/results.json",
+      "result_sha256": "ac736437c5d72b517452b2b79709b39aa022f4519e01239fff730919af56b80b",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "d30ca96f5fc8659e3313fbd4149172656acc2741020cd6039e1ed23787322919"
+    },
+    "46": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_46-ball_catching-sync-e3-seed20000/results.json",
+      "result_sha256": "1db850943ad0dd1c4ce80e4e8255a202b108ba84d00b9afb3ea840b7978adb71",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "39819218329869294e0dc0f3330dc1ad0561115b30730faf12accc75a1aae649"
+    },
+    "47": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_47-ball_catching-sync-e3-seed30000/results.json",
+      "result_sha256": "f1a191d9fa45074fa45392c4c9711905c6bb42857566505e24908f0afdbe6253",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "1715ddad0e926f5e45d24e5c45c1969de64dbcd40328eaf56bf6dcf36c4d544d"
+    },
+    "48": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_48-ball_catching-async-e3-seed10000/results.json",
+      "result_sha256": "bcf10bd7d7a10595a75f769b1f31362389f58f7ff66264ff221a168004609424",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "e77c29fa03aad31cf0ac11d2eacb148fb6a799ed8e7ea628cee8bce676102b3b"
+    },
+    "49": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_49-ball_catching-async-e3-seed20000/results.json",
+      "result_sha256": "25248d6b58dd5fbacbbfb8ac9ffaf14acd59cc7b378c9a08b3dd73bffc337256",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "bf02748629366225b99b68a7af3f553bc277e19ed3bcefc8b7c73de54ab026e0"
+    },
+    "50": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_50-ball_catching-async-e3-seed30000/results.json",
+      "result_sha256": "39bcec29d42718d214425ef9db607580e23818b1f223be9f6d5081d06d8912e7",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "9b864451693e88d39805bf86976bd5b899cc09fdb4c0672a09e8ee0aa9114324"
+    },
+    "51": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_51-ball_catching-rtc-e3-seed10000/results.json",
+      "result_sha256": "a92deef1c16b65dc2002f75992d1060ee4f9808f5d656e2a2db15dbfefc23120",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "05a528364a07f8d13df805c4039342746b9b1519344e586d9762911d264f7591"
+    },
+    "52": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_52-ball_catching-rtc-e3-seed20000/results.json",
+      "result_sha256": "d532c9059a5c8d1fa10db07efc62b83ce14649712815e538f3e69b5b969b17b6",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "96a52961b04d2b77600996689b9407826b995c842db08a8cc3d0e3547c90babe"
+    },
+    "53": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_53-ball_catching-rtc-e3-seed30000/results.json",
+      "result_sha256": "589094ae7a4069c5d78a2b6d69a89b980ed2afce9083373d2e6cac63393b8f4a",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "b702fa79a5f8c3dc1ac6a5574912aa836dd87af0412f648c21bbe23589f4ccd0"
+    },
+    "54": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_54-ball_catching-sync-e10-seed10000/results.json",
+      "result_sha256": "34c7d62bfd0c0ee4b7653e7e7980188c4babc186bdb43bc26094b923a6844959",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "7f532c71b1c6b3a16f518c275f743c6776b648ba8588401842668bf697485ba6"
+    },
+    "55": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_55-ball_catching-sync-e10-seed20000/results.json",
+      "result_sha256": "0db10fb8527252880544edb93733cb8411f693d07dd9e3b3a24b2dcd6d580aad",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "23d0dbb27ba6a3d985c214372327178fdbcbd733c71c9510e7d2073d53cb9462"
+    },
+    "56": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_56-ball_catching-sync-e10-seed30000/results.json",
+      "result_sha256": "44c73e7dc82f80ebefa02cf10f4a6ce757e3e76f8a9485d17fb76819a299fcaf",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "edfeca862a28f85b71c5abd8fb692cc1908e2cbae4e3ca24f284d92f9df67b53"
+    },
+    "57": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_57-ball_catching-async-e10-seed10000/results.json",
+      "result_sha256": "d9d79564eb28cfdf5e6c2762d8139f49dd551c7023ad46031ab261d9e5aac6e4",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "8a2d0103fc864e1155bdf43a6eefc8402d18bc48cb5543c982eac2a4abf2a24e"
+    },
+    "58": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_58-ball_catching-async-e10-seed20000/results.json",
+      "result_sha256": "42cce15a3ce86192dffe0d3e914c535e570300f449c7a575ac8e2bbf727f98c8",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "9efb1a8fd9a33e8c81af8bf9f8d108013b9c26e506b404e7412b09630d5ef298"
+    },
+    "59": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_59-ball_catching-async-e10-seed30000/results.json",
+      "result_sha256": "7c64b2dcd72639a70a7ea8a6de901514422fb031b79872a0216c3ad41cd6f46f",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "e6540256ae59006fe8695d261f293bb49dd8adef0163f207b9453c08d2ffdd1c"
+    },
+    "60": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_60-ball_catching-rtc-e10-seed10000/results.json",
+      "result_sha256": "63ca0df6c7d1071c00b82b2c89f83019521ab3936fa691969a4c0b118a532d83",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "36fd72d9cf6d04d49b66ddc191ad700cca8e3180add00cc40177ba1bbd994fda"
+    },
+    "61": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_61-ball_catching-rtc-e10-seed20000/results.json",
+      "result_sha256": "344e88b79dbe97657a0221704d904675512a7ec29ef3ab67b5f9775c7f6795fb",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "e6ccd5bea80847046a336f13f51b0e908b1b55ed407d6609d6615804d12ed59b"
+    },
+    "62": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_62-ball_catching-rtc-e10-seed30000/results.json",
+      "result_sha256": "fcd7cc7f79a100eb82414d947313ec8110ce02b81dc0bcc8b43f82153ffaf335",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "e7f20b69b99ba0bd0278c839766175999c840761f15031ee0c76149c246da2cc"
+    },
+    "63": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_63-ball_catching-sync-e30-seed10000/results.json",
+      "result_sha256": "999df4c67b4c071a9b4b8896df6f2ba6fc4cd1f72e376895413a5831c2c5bad1",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "7b9eb91ca536d55acd6b6eb0932f10d9a2a20c876f4ffdf954b818df27939f4b"
+    },
+    "64": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_64-ball_catching-sync-e30-seed20000/results.json",
+      "result_sha256": "b7cde2dbb07dedc02b0067b84281ce68d96c94eb1e177c6ad17edd45e35f7624",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "6d70daf87c67e08891901fd7a1c38282ac415cc08ef9abbfd544f60904ea79e9"
+    },
+    "65": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_65-ball_catching-sync-e30-seed30000/results.json",
+      "result_sha256": "4c4112bf249ca7a6219858e264356b387ba1a5d232dfac18f33b2e928b573ea6",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "bce0ef3a93227b6deb3d841dffac9539fbbebda3e771f4a386009f238d49a11c"
+    },
+    "66": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_66-ball_catching-async-e30-seed10000/results.json",
+      "result_sha256": "549c5c432c2634b0418df836223212e0571a50527f7741d27a1a09f76fe2db1d",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "2a90efec311cc4cb980d1849da1d82c9004a38f2ec4ca558d311b79da0a5da95"
+    },
+    "67": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_67-ball_catching-async-e30-seed20000/results.json",
+      "result_sha256": "0742a3f7a9fb0ec602ddda4c61a68d853cd73d03ec5484d9b02d4ac8ee0e5e80",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "c820f43e2991e58f5eee23ea7e182bd86efbc16154db97ac1c5e09a9998cf4fb"
+    },
+    "68": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_68-ball_catching-async-e30-seed30000/results.json",
+      "result_sha256": "736c884a176b86d2dc84d515f8c623f6183b0e44b04f3e86f4afe9e35047d4e4",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "c2089c46731ab5c4a964a829bebaccb2863ca10683cff80751935df2b7b1f80a"
+    },
+    "69": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_69-ball_catching-rtc-e30-seed10000/results.json",
+      "result_sha256": "225da028cf3577b90edf7e1b5ca107f1a5c1d52325283735fc9b9e72871bcef7",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "27b99ce1526fae766b67f7db587aea1397ab972a595549be6a5dcb66d12c8280"
+    },
+    "70": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_70-ball_catching-rtc-e30-seed20000/results.json",
+      "result_sha256": "e0cf46c7d2776b824ce4305aeedec054f371e0f367cb9bf513b9ad72b0b1ef5b",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "bf4eeafe4f1b3cb4146221cbd79429cff792a14a671268678ff8f30fb31be053"
+    },
+    "71": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_71-ball_catching-rtc-e30-seed30000/results.json",
+      "result_sha256": "907f0464b2ac8dc2566fbde1c4574858af242767f6348c15823f9b9b17dbe65c",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "46d3aa9d93b9fa41a944af344f1a20d00bbcc0cb353238a77a5652cdc0d496de"
+    },
+    "72": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_72-ball_catching-sync-e50-seed10000/results.json",
+      "result_sha256": "b4ed2233630ae14e45908aeda910d7be9c7405d22ca2725308858223be9ddd37",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "04169bd1e1deb8c0226682aac46a47d931eccd2d2bc94c71581248841e812dd3"
+    },
+    "73": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_73-ball_catching-sync-e50-seed20000/results.json",
+      "result_sha256": "441af9035754267e51051da5ec8fe0e45c38f460ea5a0f2e821b00e6a99c26b9",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "318f4e0395dc42ea30bb6f650e1d72442198a747d8882546808fe70ffb4e3f7f"
+    },
+    "74": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_74-ball_catching-sync-e50-seed30000/results.json",
+      "result_sha256": "25f968cf58b79e2214fd184a00ccea051fa62b3a4164c64e24a3ee3e870746bf",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "652db280806c8f0c70d624ebd5f78d8ed1205e8c00d88320b62168f1ef96bdf1"
+    },
+    "75": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_75-ball_catching-async-e50-seed10000/results.json",
+      "result_sha256": "95bfae7d33dd848d04a1d18313f3c36fddc12d5bc41b6e64e5b88ef0d3ab7f8d",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "36c45ec7815a17e0aff2ce5476612a633d5a09f0ee3f444cb0fbace6a1425168"
+    },
+    "76": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_76-ball_catching-async-e50-seed20000/results.json",
+      "result_sha256": "92ad0542418922c6fa92160555d4841b1c53afea341691972ecdac62078bee23",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "ddc2237a2215a4ced57037d7e3b0680c00e0da8e24d867bf36bbd9679fc7d545"
+    },
+    "77": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_77-ball_catching-async-e50-seed30000/results.json",
+      "result_sha256": "1a0458590526ace6cccc58b822d4b95fcac987c26e190a221083911fc7f88e0d",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "5059af2ea1935973e986847490d27efae54a59128c893791cdf5f1c4546529e8"
+    },
+    "78": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_78-ball_catching-rtc-e50-seed10000/results.json",
+      "result_sha256": "c23ea1e1dad7f7df215df21563cf80cd5f58f1a0a9fc18aa7672e99b490f0722",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "a49452ae5dea7708c25d520d9f8630c754e49cb666ab4a7de18b8f5409667d26"
+    },
+    "79": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_79-ball_catching-rtc-e50-seed20000/results.json",
+      "result_sha256": "735780da2e430a0be3701e645d46dea24df3aaee2fdd3aef7ae784e485d7913a",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "9a0a5dd2e9f6dd1c5b1affbc914e62924d91d92c0f68aa31d8831ec1b3d8de6b"
+    },
+    "80": {
+      "job_id": 159988,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/159988_80-ball_catching-rtc-e50-seed30000/results.json",
+      "result_sha256": "fd2270a4134ae0bb5e36c968ed119ec435ec7ff7db127ee0a0a9b3b07a58596b",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "a0c5954c42588920d959673c7db3b0a9ab7673e1923a14130936c34147a63b73"
+    },
+    "81": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_81-conveyor_belt_pick_and_place-sync-e3-seed10000/results.json",
+      "result_sha256": "1a9ffd306bd5636997675b9467e3d3a5e87179dbd014c4f21ef58a5e94758061",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "bca21f7c01ac06d4f8c928ad52b12e3931f543f3c3dc42bec3a0c140f8eddd54"
+    },
+    "82": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_82-conveyor_belt_pick_and_place-sync-e3-seed20000/results.json",
+      "result_sha256": "f5dffad9f9eb581916c8912cff4e10cf09aff2fad9964059ab1a03a5c64a06a2",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "501b09d381e0eb6310c2a8df4ab82e90f47b42d2edfbb21918bb2e3555110122"
+    },
+    "83": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_83-conveyor_belt_pick_and_place-sync-e3-seed30000/results.json",
+      "result_sha256": "e9579b62dfe6a4e8d9823cd50f945ba9c1d239da353de369260a30bea9ff6170",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "9e236ede44d38819694d39096169cc4cc39dd26f410e51872cd4be7875ddf36b"
+    },
+    "84": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_84-conveyor_belt_pick_and_place-async-e3-seed10000/results.json",
+      "result_sha256": "5b2256bae684fd8558395ae66675390825869f0b82f48a1d566411c81fcfe5d6",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "545dc1ba445f12c4450b78eced9b1aa9837e58bbe301df1c5292798fe8a225d0"
+    },
+    "85": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_85-conveyor_belt_pick_and_place-async-e3-seed20000/results.json",
+      "result_sha256": "11d3bfa2e35e377cf5ef403974fe1cbe57ee65c8b1feacd78c88f21d0c9b3ccb",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "477da48b304bed2da6ace2a2f8c751dc4316ec264292353cbf92691a2ee3c9b1"
+    },
+    "86": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_86-conveyor_belt_pick_and_place-async-e3-seed30000/results.json",
+      "result_sha256": "86c2b36bb18588f4ebb7905a6923fa569315c8e0a375aeb3ed2fd2261d6a2b0a",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "7ba8efde99b49e1f35ba50fe2fb867a8fb3869dfeb7a8ce1f19bfca70ee69a6f"
+    },
+    "87": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_87-conveyor_belt_pick_and_place-rtc-e3-seed10000/results.json",
+      "result_sha256": "b6231c4cac67d4a50307ba2d9c70149218d50e30e0fd152046d4ece04fecf564",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "dafcf38dcd2d55f94f99efec18b6321bc022596fef16b8b9e821a0cd2b614c8e"
+    },
+    "88": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_88-conveyor_belt_pick_and_place-rtc-e3-seed20000/results.json",
+      "result_sha256": "6cd4a671613b717efd1d58872e85ec278ae8ff3b17e606ade6b7dd61e953e525",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "422ef4208744fb6a25d1ccfbcea8d7550fc000b28d84387528ea46ff3cc9b660"
+    },
+    "89": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_89-conveyor_belt_pick_and_place-rtc-e3-seed30000/results.json",
+      "result_sha256": "b3403153edaa3f6a0a237aa096e1ad28271a3c7a6a3a2b98bbd0dec51eaf2ed5",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "afdbd65d0b767fbbf730dd436b6acb312f5e0db2cff83f25837e8c7ee5c7da22"
+    },
+    "90": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_90-conveyor_belt_pick_and_place-sync-e10-seed10000/results.json",
+      "result_sha256": "859d970bb01fffb9778783d5f9481d48cb2d187264e555cf42befb114cdb3c04",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "cd9397c0c90c554685a10c04e2da1b547fff990a8b29597d232488df5d2def5c"
+    },
+    "91": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_91-conveyor_belt_pick_and_place-sync-e10-seed20000/results.json",
+      "result_sha256": "28487d9270a3a903520a5a61d05a9ae1e593dec94ca223a135d9f8bd0ae78f94",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "4f15e40135c84688d2cb58667b387cbbe2ba67baa590057b105fa15b740b434d"
+    },
+    "92": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_92-conveyor_belt_pick_and_place-sync-e10-seed30000/results.json",
+      "result_sha256": "9e5a1f9550f19d85a407adc44c9f83e623c2f95e399a086d4f17db22418f19e4",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "a0bf57feba96e2b789a67709c9c90e4d99a49f78c08d6aa2f7f46b5dab3eb719"
+    },
+    "93": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_93-conveyor_belt_pick_and_place-async-e10-seed10000/results.json",
+      "result_sha256": "fe933fb86350921fdaf9b458403dfcea4684d35f8e9b8656f3440f25644e8f60",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "778c2bc9c33d4963f56fecf5e733e0c51e3d4ecce7f29f97e29778ed6ab3932f"
+    },
+    "94": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_94-conveyor_belt_pick_and_place-async-e10-seed20000/results.json",
+      "result_sha256": "d0c94bc9baf3c7af2a2add6001fb1b8821c9fc768a02102260ee10ea461ec368",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "73f78187a642da10ced91d9033b3178cfdf57d12573a8d87e23a4fa17db43d7e"
+    },
+    "95": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_95-conveyor_belt_pick_and_place-async-e10-seed30000/results.json",
+      "result_sha256": "712d63daf1184045b9619bc57e67c222507eb3b3c5e6593b12d07bd4098163d9",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "c3a8e6217ed33bd919a4ba9e562d475304503303e4f1709d08e9706b4d717432"
+    },
+    "96": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_96-conveyor_belt_pick_and_place-rtc-e10-seed10000/results.json",
+      "result_sha256": "a5186410d0409e2617993ad775a25227aacacb011ff6af47f3b926a9c698c2e0",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "4a616b1c98f40e6b5e7aabd14403c58ad88605af0180b191c0301535c1e56397"
+    },
+    "97": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_97-conveyor_belt_pick_and_place-rtc-e10-seed20000/results.json",
+      "result_sha256": "e321e709b27e1ebbcdea18b0856bdfdd77420dd052d6f403f3fe54d602680347",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "abd1c674784a3bcd9bee3115d800faf45f647f956790eab891f874687a95d463"
+    },
+    "98": {
+      "job_id": 160102,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160102_98-conveyor_belt_pick_and_place-rtc-e10-seed30000/results.json",
+      "result_sha256": "3deddafc2c473f0a82205bf9a20f2caf3261fe0ecd380221f065d6932cb19835",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "7f3d63c94790ced1a4fc44b580ecc6b1c59849257e2359b3705fccda2154fc7f"
+    },
+    "99": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_99-conveyor_belt_pick_and_place-sync-e3-seed10000/results.json",
+      "result_sha256": "d31a969f765d1eaaab950b2a3d4c670f825b9fcc395ab5dfa8e6d8a8dc3e4f1c",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "b333cbb581c56eff71e4d2c6b0a4f3734e4e1cad0116d0ff60f9e6049a27b1ca"
+    },
+    "100": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_100-conveyor_belt_pick_and_place-sync-e3-seed20000/results.json",
+      "result_sha256": "132ba63ed7882d4b155c039a8d5c4261492f34f4e915e4f6b6949134bf121ef4",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "6877a1e30f06bde4c0171d275d96a90da8c8d1546f34ac4583efdbaf1d7243cf"
+    },
+    "101": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_101-conveyor_belt_pick_and_place-sync-e3-seed30000/results.json",
+      "result_sha256": "cf36f4505b57993cdab492304e2d5063e68b0add030762b16ebf31773636f4e8",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "3b5acd643e392406f024b58dbb344e896edf653384154ff46a8f5b68b69a4153"
+    },
+    "102": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_102-conveyor_belt_pick_and_place-async-e3-seed10000/results.json",
+      "result_sha256": "7638e44ec8195c829dcd00191b0d34c3615f8ecc011a77762e70a374d6913641",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "6a6c2988a2346ff180bd01050a4a266d4584ac8fc03f196e5e3d73ab128abdab"
+    },
+    "103": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_103-conveyor_belt_pick_and_place-async-e3-seed20000/results.json",
+      "result_sha256": "18e99605b46d56b221bd5c607dac4ed34d66e35b0fb04fd0080171f900275e3b",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "160a411433f98a51f75f74c35a69296c01300bb647cf5d6c5d3f77c3f9022c75"
+    },
+    "104": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_104-conveyor_belt_pick_and_place-async-e3-seed30000/results.json",
+      "result_sha256": "357b573295c1ea94095fd9c6de9a6a27fbd0caf70973fc5c42548b49de13c527",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "9acc4325785efa5f5c47017bb54e38b902f1c63e34e7f8278de7cada691ba49b"
+    },
+    "105": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_105-conveyor_belt_pick_and_place-rtc-e3-seed10000/results.json",
+      "result_sha256": "7324586d8f5d66f0837b4577f086c081ba1c9ba161965cc2a368722c46d20c87",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "cfbe3defe28d7ec921ac5b8e69d864301fa82dc8fa2a97dbd3fe4b1d6f13e04a"
+    },
+    "106": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_106-conveyor_belt_pick_and_place-rtc-e3-seed20000/results.json",
+      "result_sha256": "904e7f929450b80f29cec139e4cdbe51a831a9e75a4318f3db112c8311bc78c4",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "e59fed23d44b7feab8e3318dbba4dda9046ce8729b2dc1c94019cced2e1be663"
+    },
+    "107": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_107-conveyor_belt_pick_and_place-rtc-e3-seed30000/results.json",
+      "result_sha256": "3921c5729582fc911f0df1e6fb3646f1141dd2c0c29802d72b5091c02066a983",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "239a53d93824c22438ccadd19e640dcc2598bb592169e041d6717a1f146ed41d"
+    },
+    "108": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_108-conveyor_belt_pick_and_place-sync-e10-seed10000/results.json",
+      "result_sha256": "053d3e8167ff3156d0fee817af707d99a1611ec6af5917f22942e76a289b8bd0",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "2daddb9ea0327b4555745234798c154f0c381d92366f6db63c0369948f04a0be"
+    },
+    "109": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_109-conveyor_belt_pick_and_place-sync-e10-seed20000/results.json",
+      "result_sha256": "6095c7595154b54849b8fea2301577d84a13f1c1ccda43f004510294e9ace00c",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "dd7e6f5f44b74530fb5d873f0f549446131433d939bd1df2960e53411c9cbaa5"
+    },
+    "110": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_110-conveyor_belt_pick_and_place-sync-e10-seed30000/results.json",
+      "result_sha256": "95f3b80b8ce2ffc2ca153260fa7424700f75681b6a4fcccc2c53cf0647309e10",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "03a76cd84a7d9f8c3e14448763ac1b368d4bee80f9058dc586117e7d2be298b1"
+    },
+    "111": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_111-conveyor_belt_pick_and_place-async-e10-seed10000/results.json",
+      "result_sha256": "1387dc4c8dced5773771541605c83ec350decfc80cf0e261838af9cb9623a1e1",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "22cc757b2407c806b36def70f6e8ecd86b898f806a8b8b3d7566370acfc01165"
+    },
+    "112": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_112-conveyor_belt_pick_and_place-async-e10-seed20000/results.json",
+      "result_sha256": "8182db2c7c84745a384e62f4a9b3fc8960bf78a33633c53a2955e0a820af5be2",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "0509d7a79aefe9ebd8a48108af740d786abe67c482aef6e037ab7606f692b167"
+    },
+    "113": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_113-conveyor_belt_pick_and_place-async-e10-seed30000/results.json",
+      "result_sha256": "6e50df367a758004c36067217d7706b25867d12ac602c99fb1cee79c2c9d44fe",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "d159f071608c10cc276fa5c905228f7f7e1951541b043699f7440090db4b499e"
+    },
+    "114": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_114-conveyor_belt_pick_and_place-rtc-e10-seed10000/results.json",
+      "result_sha256": "2b9151517ea3554ede28c695b56f7faf0c9873b522093e6efb59edbc77b06d16",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "feb9a6b9e4b9cb6b371fd403958169ea2aaa026011a478b352535261486785b8"
+    },
+    "115": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_115-conveyor_belt_pick_and_place-rtc-e10-seed20000/results.json",
+      "result_sha256": "e1b3f482756ce76f4f2d9574780cea825316a81129bf7f1be6c1f2b53a0ac604",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "2c24f8f6635802b547338a3fcbc5d354d97629fd99c58f44280fcfddc3235e4f"
+    },
+    "116": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_116-conveyor_belt_pick_and_place-rtc-e10-seed30000/results.json",
+      "result_sha256": "f36995cb9619e4ff6dc4344038a0074e93910cb5e31020c29f735cafd3fa8746",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "a1d0e9c9cefe827fd6e3671d6358dce561206d3a55ceac80808efed537c24552"
+    },
+    "117": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_117-conveyor_belt_pick_and_place-sync-e30-seed10000/results.json",
+      "result_sha256": "ee18b3e89a3c14d1763065166b8b6fbf666d2ea5fa39acc80e5d14ed44477f32",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "4482a544b1703668e46ec846767ee4aa528a41dec885952b9575fadc58c9051c"
+    },
+    "118": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_118-conveyor_belt_pick_and_place-sync-e30-seed20000/results.json",
+      "result_sha256": "673fe9f3b618c9e7a28e3ed30a2f64517cf04b858724fd7b5f9d7959871a7831",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "ade841e6ca31eda22032a6bc927a584e136d8a6427d84084d4ae0febba29c865"
+    },
+    "119": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_119-conveyor_belt_pick_and_place-sync-e30-seed30000/results.json",
+      "result_sha256": "6fdb8030d9f95d7c6c497d6a375cd07468c99006a8eeb410f071bc0dfb4c92a3",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "4cceddf7c900785caf0a23090fa044e6cdff8e07bfd6ff41cf1162fa437220e5"
+    },
+    "120": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_120-conveyor_belt_pick_and_place-async-e30-seed10000/results.json",
+      "result_sha256": "b252d56f3c6f8e9ca423df41da92f0e8f4924e0a6d03c2ff5cd6cca0af2ebfba",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "c0e78e90091d78a80e9d3a73df5e55971618857dd25cc1cd00899b894a8eb944"
+    },
+    "121": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_121-conveyor_belt_pick_and_place-async-e30-seed20000/results.json",
+      "result_sha256": "a727db4b7ebf0231c8cb3bc6465ca58ba9bbb8e5982fc32132625dd3d1c985fa",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "590661dd819f2b98e2903c5288855974b1abde167f56b9ed0f9c79774f97a308"
+    },
+    "122": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_122-conveyor_belt_pick_and_place-async-e30-seed30000/results.json",
+      "result_sha256": "9ff6fa5e9250986b040de513b248f60b45f2bc971321f6873c34e4604c1e16f1",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "f6f9dda813be88068b38ac072dd36738dbfd08c7311e8871e07473f2debf2bf1"
+    },
+    "123": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_123-conveyor_belt_pick_and_place-rtc-e30-seed10000/results.json",
+      "result_sha256": "f40cded4a5a0c32c6927727ebeaa277a120e22d2cb90cb68aeac8f2f632a3a39",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "e0afa10f39a61c82235568b61b029b0943760cd788d09417aaa3ae432b8c0114"
+    },
+    "124": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_124-conveyor_belt_pick_and_place-rtc-e30-seed20000/results.json",
+      "result_sha256": "d164d12900952ad9a9c6d9a61bfb636e8bf984c364fd9c0c3e5590f1d12cc5b4",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "277a238038325463155b5de0f097207ccda2f40a958ca5e0ff46adc697e25be4"
+    },
+    "125": {
+      "job_id": 160830,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/160830_125-conveyor_belt_pick_and_place-rtc-e30-seed30000/results.json",
+      "result_sha256": "3073ddb5fc21c75f86ac49cd30d7938b8758c6bc9f4c6ab2ac1dc307c3979057",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "ba4df31007d9994f6373d62d069f1946bc7d1e4cdf18ef70c7ace47992057de6"
+    },
+    "126": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_126-conveyor_belt_pick_and_place-sync-e3-seed10000/results.json",
+      "result_sha256": "ae2820b475d0184987225b83f905594b0153b255d1429c30abae4e1b59c04e62",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "9e6cfac0c031a0c7b1df11ffd741144e6b1f291067b1b22dfbe7e45d96f50529"
+    },
+    "127": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_127-conveyor_belt_pick_and_place-sync-e3-seed20000/results.json",
+      "result_sha256": "cad53556b923968d56f7229ca899cae232094001fe84aa928a339945d8f86165",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "2fcbde43187baf1924e08bd01b1f36a0c7df29889b59c17abea7ecc420cc34ef"
+    },
+    "128": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_128-conveyor_belt_pick_and_place-sync-e3-seed30000/results.json",
+      "result_sha256": "4e59337a5b80c94495098175c1d6d2f503e270cd8ebc8568a806529561c4d541",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "7bc45248652140142f9ffecd04168f9873cbc966ab78e1d5027f696a27139307"
+    },
+    "129": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_129-conveyor_belt_pick_and_place-async-e3-seed10000/results.json",
+      "result_sha256": "f3bbe7c1e2c505633d1f0a9f206c6470fb8a53d978748f4ab25189184384d640",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "038480ff596ecd0ce585c340ea341fb4139b759bf8bca5de87c73f395810e253"
+    },
+    "130": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_130-conveyor_belt_pick_and_place-async-e3-seed20000/results.json",
+      "result_sha256": "20cc60151c545f0ee0ecef32fdbc635e7feaaee29247e11a63e719c0ecfebf6a",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "adc70aaadb2ca94e766a22aad420150cb21778f5c6632a0174bc07b45c6fa425"
+    },
+    "131": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_131-conveyor_belt_pick_and_place-async-e3-seed30000/results.json",
+      "result_sha256": "9b40774eaa3b6c11e529ba238ba149dd285440fcaa8953842ace521937830a9b",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "e31c10814a9a6f8e62c476abd9e98717d149d0416e6b98d94886554b1384926a"
+    },
+    "132": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_132-conveyor_belt_pick_and_place-rtc-e3-seed10000/results.json",
+      "result_sha256": "f476cf213d6d0cb33b50fd823ac5bedd8d1fef8e2c5646be0810d22c0f1d7ab5",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "07fb88345caf5ea891763be93748b95f9a9939173c2e4f1a5252089652545e43"
+    },
+    "133": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_133-conveyor_belt_pick_and_place-rtc-e3-seed20000/results.json",
+      "result_sha256": "6f202e5ca3f7f49995eab451b1f0e953213fddc8ab3eb5da51ea5274effa9fc7",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "9d584e8a60993cf51a3259e13088d19cd18b6f390b6fb84ecfa2fbfe08bad698"
+    },
+    "134": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_134-conveyor_belt_pick_and_place-rtc-e3-seed30000/results.json",
+      "result_sha256": "9127b13cf6ed7e8ab181efbd9e726b012976b1ec1973b306af941130ce31a576",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "ef2ef1728a313d30a602dc2f325896a63e3d263eb1d54bc91d94826df0089bea"
+    },
+    "135": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_135-conveyor_belt_pick_and_place-sync-e10-seed10000/results.json",
+      "result_sha256": "a1daa0b21de6910267993616b8de3de3e0c47871a10e240557b70d3f4b01cadd",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "a787f08e29a79ac08c693245481db2ae8e0e4acdc3c16f4edbaa4ebe89551671"
+    },
+    "136": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_136-conveyor_belt_pick_and_place-sync-e10-seed20000/results.json",
+      "result_sha256": "b9ec5f16bd299ce89aa3b80c2f2d2a902322db0efc3d12fee7cd1eb7e7703a09",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "8c4b94ab155ba6348bf2278d77771aafc50809d30474ab6a3f21bcb8ca4c62af"
+    },
+    "137": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_137-conveyor_belt_pick_and_place-sync-e10-seed30000/results.json",
+      "result_sha256": "70db1a8aff55b0a18f34ea6b0b21212876fbe445d253aa56ecf42ea8956f30fc",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "c140c328e077622fcb3bb262cd7a46571f1c8871960c5c3c2ac9b40f1cf2dbe8"
+    },
+    "138": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_138-conveyor_belt_pick_and_place-async-e10-seed10000/results.json",
+      "result_sha256": "7ca96eb0dd742e7c1fbf17d28a6bbd78f223de0df5e8d3442f62af7faa16dcdf",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "f4fa2b89d957a3279e6245d1eb6de328ab7058552473929062ada83a1a2e5488"
+    },
+    "139": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_139-conveyor_belt_pick_and_place-async-e10-seed20000/results.json",
+      "result_sha256": "ff90f97a4026f5b67ccd3fe8716757f5a040dd8d69cd752def3474ab4af380bf",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "55f8c986e4d0eb99113fb2e3894fff989a6d7de5ab7dc501a8a022c62e5cd0f9"
+    },
+    "140": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_140-conveyor_belt_pick_and_place-async-e10-seed30000/results.json",
+      "result_sha256": "0b7ea8dc5c70f1118c3446c7ba77060ede7b9687acc127890c6be7549fe80244",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "4d86f59f83ef2be19e370e5ff07296f0e1a5dd610b98a007f7dad8fe18dc7d51"
+    },
+    "141": {
+      "job_id": 194443,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/194443_141-conveyor_belt_pick_and_place-rtc-e10-seed10000/results.json",
+      "result_sha256": "5b5dc33d5a182ecc13174071f707a908429fccfc62c501556e504003751559a5",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "b949bb27fc1fab4b4756c57ed4fd15a141e3f1b9a9579d40ed9afee230095c17"
+    },
+    "142": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_142-conveyor_belt_pick_and_place-rtc-e10-seed20000/results.json",
+      "result_sha256": "0de84798fb379d9d079f22fd7ac1abf53907026d06557263f1355574d6930fe4",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "7f01e74af6c9dd864a48c8f554fa0e4de054407aae1fd868fc8912d7699bbd1f"
+    },
+    "143": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_143-conveyor_belt_pick_and_place-rtc-e10-seed30000/results.json",
+      "result_sha256": "9c4616bc7253302e4c8a5fd6a21b39b954244c2c9c23437f33176db33f94ffcf",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "a50e02d6761dc29017fe56f838d9dc4ce4f8b93f4f4a32ca54ed06cc012b1312"
+    },
+    "144": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_144-conveyor_belt_pick_and_place-sync-e30-seed10000/results.json",
+      "result_sha256": "451a790436675b4963470ef2cdc018f0724d75fd525b3c8c6b2d65d6a4fb4138",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "1f5e862149f0c02792a4ae9b3556989228bf81c23212e2451963d39351d1036b"
+    },
+    "145": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_145-conveyor_belt_pick_and_place-sync-e30-seed20000/results.json",
+      "result_sha256": "3b64f2e20a1509bdb48b39174bd74864a4feca5c749830d68a52cc9ad401bfcf",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "17d869950b94b869c8c30092a88714a12180f3aca0e3c80b7b34f81ae5dfcddc"
+    },
+    "146": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_146-conveyor_belt_pick_and_place-sync-e30-seed30000/results.json",
+      "result_sha256": "6783ddf9d3c04357270f9f81ebd83769b6cc1ef174b9c7f62e80e250ec178561",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "149ad7a74f6b7dc4754bebebce8a971abfd066c123087e7980345e5c890afeb6"
+    },
+    "147": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_147-conveyor_belt_pick_and_place-async-e30-seed10000/results.json",
+      "result_sha256": "358f365454af6a322cd028aa66d78769b8492612abc6d20edf5c87c80cf77aeb",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "fb951da5f230748f2bf82049637471392411a7fa46eda90ad880b55bd991ddc5"
+    },
+    "148": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_148-conveyor_belt_pick_and_place-async-e30-seed20000/results.json",
+      "result_sha256": "5611ff177a44cb3cdf2781f1c675159e785e39566c3d42b6ae665fcb92bd12e7",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "a3f1299440e97877832948b13b51a500a41d30a93e9904780a461923127259ef"
+    },
+    "149": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_149-conveyor_belt_pick_and_place-async-e30-seed30000/results.json",
+      "result_sha256": "d419094c92ea255e7c6716eec72ea20c913feb08b35b3fdbddcdfbe8699ae8e5",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "118e4bc8da66dc56de216e8944c33f4bc883839df55b19e5b8c93998447976b5"
+    },
+    "150": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_150-conveyor_belt_pick_and_place-rtc-e30-seed10000/results.json",
+      "result_sha256": "1db61e2df62fd75173ed975cb41a6ffb669e5e27b1695d570c2c23e8234cd902",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "5a165ad139e2875d5d6d187c863dc135ef93662afb7ca070601232da0eaeea57"
+    },
+    "151": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_151-conveyor_belt_pick_and_place-rtc-e30-seed20000/results.json",
+      "result_sha256": "03dae558fea5812bb1fa2a8e3cd1da05d796833e2a8f6ee2e542c5fdee0073a6",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "519814fee9ada5de519c810478fd097212d8c262ad3f6d6dbd9bb9965b4277d2"
+    },
+    "152": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_152-conveyor_belt_pick_and_place-rtc-e30-seed30000/results.json",
+      "result_sha256": "ac85e9e9f0c193c90046718925486ca24d82eeecfa972cc09387f86b3cfa43d2",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "1c1dd8abfaae988780a55e0e25742fcce6f64c53de76554f6e28dfa435e59bc8"
+    },
+    "153": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_153-conveyor_belt_pick_and_place-sync-e50-seed10000/results.json",
+      "result_sha256": "d10fbac0101b97926f235f7b398bbfafddc120e4e374ccd4a91e466ba00e662b",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "c50a157b77f0c760d93e041655859bbed48cfce1289579b1c2c8f178dfdbfe0b"
+    },
+    "154": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_154-conveyor_belt_pick_and_place-sync-e50-seed20000/results.json",
+      "result_sha256": "ed26d1d84ad98db175fb9e8ae5c9a52dd83aa4ea30a6595e6bf06c569b16e289",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "afaad622c3666da758c853bddf4c9ede3242fd7b7f98d4d5c0471116734bd2db"
+    },
+    "155": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_155-conveyor_belt_pick_and_place-sync-e50-seed30000/results.json",
+      "result_sha256": "84b0aad4e1731c09cf3bbd463109ca08d5e5b6ba78beaa2fd380993f3e66ed4d",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "ad86011a196d62e25af8fae8292a9a6764b763e42ddf7aba3427013610fe3417"
+    },
+    "156": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_156-conveyor_belt_pick_and_place-async-e50-seed10000/results.json",
+      "result_sha256": "5e016d4fd4435dc831e58c2262b12160e90ac504d08b6bfd8667e1b291caaffa",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "50f962986d723cbbc2f5ab0cff0ab91e725aee5aeca2c20d1df74248eb470e29"
+    },
+    "157": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_157-conveyor_belt_pick_and_place-async-e50-seed20000/results.json",
+      "result_sha256": "a46d503fad1444b56007a95acc81b02a74aeb3c56f964a464a1e0d8197c30e35",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "740ea7837620a28381a8d3710fc19d274eb72bd2db9dc12c75b15e9fe2d059ea"
+    },
+    "158": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_158-conveyor_belt_pick_and_place-async-e50-seed30000/results.json",
+      "result_sha256": "740bdb4901d2e164ef9c23f714fa9f57c6d96c551cfc55df1bb6773226bf9da7",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "038f38925fc9b4ecec2c7ac92a6cb02826967786ea42c1efc84e770649739438"
+    },
+    "159": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_159-conveyor_belt_pick_and_place-rtc-e50-seed10000/results.json",
+      "result_sha256": "df15e799b50b8ac1f9ffa4c06b13c1f25b4746f40ab65797b3c12337701320f9",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "1a0fe38d9c783dbe7c59674b2fb6dde821bdc0ae96798eb1a585e06f8454a30f"
+    },
+    "160": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_160-conveyor_belt_pick_and_place-rtc-e50-seed20000/results.json",
+      "result_sha256": "8070ec00a4f45a6094fd457e02fe59599283a2b1a138e4fdb17a6739fae63072",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "bd9da538bcd50d56df6cc68f8a4d0105e497278e89e9395b23f01d4c8681d13e"
+    },
+    "161": {
+      "job_id": 169449,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/169449_161-conveyor_belt_pick_and_place-rtc-e50-seed30000/results.json",
+      "result_sha256": "293761eb83089ef6ca4e3c1a78810a97be988c3af4f4c684f36caacacf8d69b0",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "1080de445197e208076657dd41b1f3c914d977891fa5337e3daffd62eff0b4c5"
+    }
+  },
+  "validation": {
+    "cpu_tests_local": 9,
+    "cpu_tests_linux": 9,
+    "frozen_protocol_unchanged": true,
+    "paired_initial_states_checked_by": "unchanged summarize.py",
+    "review_agent": "/root/libero_final_verify",
+    "code_review_passed": true,
+    "runtime_independent_review": "passed",
+    "independent_runtime_checks": {
+      "cells_revalidated": 162,
+      "artifact_hashes_recomputed": 8748,
+      "summary_groups_recomputed": 54,
+      "paired_seeds_and_initial_states": true,
+      "old_failed_directory_preserved": true,
+      "old_and_new_seed_initial_hash_overlap": 35,
+      "slurm_accounting_independently_checked": true
+    }
+  },
+  "limitations": [
+    "The precise native simulator/driver stall cause remains unproven.",
+    "The recovery is failure containment and a successful same-seed rerun, not proof of a native-code fix.",
+    "This is a six-model snapshot; remaining nine trained models await verified checkpoint staging.",
+    "All video files were nonempty and SHA-checked; the independent review did not decode all 8100 videos."
+  ]
+}
