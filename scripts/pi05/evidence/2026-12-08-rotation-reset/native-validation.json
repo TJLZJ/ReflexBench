@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "baseline_protocol_id": "33864740cc65faade66e8b1fe4dce25fd28c30b059b1c44b46e241ea2c235cb7",
+  "candidate_protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+  "changed_files": [
+    "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/mdp/events.py"
+  ],
+  "file_sha256": {
+    "source/reflexbench/reflexbench/tasks/manager_based/rotating_peg_insertion/mdp/events.py": {
+      "baseline": "e81ac83ac893041ea98d6edade546dd5075a5c2de27015c71ae46328d3dc9450",
+      "candidate": "8be7500feb5272df36e8e1bf02ed72f7a7f4a3af9a9fecda9da27e30277356f2"
+    }
+  },
+  "checks": {
+    "native_baseline_red": true,
+    "native_candidate_green": true,
+    "zero_physics_advance": true,
+    "rng_unchanged": true,
+    "partial_env_isolation": true,
+    "autoreset_paired": true,
+    "first_reset_nonpeg_fields_unchanged": true,
+    "instrumentation_transparent": true
+  },
+  "runs": {
+    "baseline_single": {
+      "job_id": "200235",
+      "report": "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200235-baseline-final-n1/report.json",
+      "exit_code": 1
+    },
+    "candidate_single": {
+      "job_id": "200240",
+      "report": "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200240-candidate-n1-n1/report.json",
+      "exit_code": 0
+    },
+    "candidate_multi": {
+      "job_id": "200264",
+      "report": "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200264-candidate-n2-n2/report.json",
+      "exit_code": 0
+    }
+  },
+  "probe_sha256": {
+    "rotation_reset_probe.py": "cc16d0f609c27f8622f04f16927437fc1af2c3ceac4cbfa50fda19676b17cb3e",
+    "rotation_reset_probe.sbatch": "2804390afe8fc0e66cb0837acbbdc2c9ae007c80c54813e01e6be7d229dfaea2"
+  },
+  "artifact_sha256": {
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200235-baseline-final-n1/first-fixed_cam.png": "0fe0d5d89521131e9dbef07711679c9cb9d3840e9536f0cf2628c6c0fdaa1e35",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200235-baseline-final-n1/report.json": "8149d9e6a46fcabf80541e1d5fc5130e5d0bd7cc29f96e08842dd8ce98d14b94",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200235-baseline-final-n1/progress.jsonl": "0ea7fb2e7202467eb245d4b76254dee14ea68f4222dccf7900032ff8b2c816f0",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200235-baseline-final-n1/first-wrist_cam.png": "b555d242618b9d577fda78c6b6ba5c7c172c33e27a8187d8115508ef7f19c81a",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200235-baseline-final-n1/watchdog/watchdog-result.json": "931f8fb6f62d1ad557c46012bd4f89f075609cbb4bcb58741f9ce97bc1edcbdf",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200235-baseline-final-n1/watchdog/resource-samples.jsonl": "e9b84396f8016d20db47eac14d40b97b1a3c353986a536fbd237b7b04dd26f77",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200235-baseline-final-n1/watchdog/failure-diagnostics.json": "bee1f1af9f2cae1635a650aeae0cd0066effcd2d1bfa37b2dfd1bfe8632c3219",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200240-candidate-n1-n1/first-fixed_cam.png": "544dcc25f49e3550f30f29ce0c889c0806e88ed459725c1b4eed82ca10a60310",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200240-candidate-n1-n1/report.json": "2051a2a1bedac4377b429d29dc2f9cbdd1791eb614358fa3f79095ebb24edacc",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200240-candidate-n1-n1/progress.jsonl": "0ea7fb2e7202467eb245d4b76254dee14ea68f4222dccf7900032ff8b2c816f0",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200240-candidate-n1-n1/first-wrist_cam.png": "54711dfcf18f836ded085c13f0236c26cffd4454fae4165830902404398ca745",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200240-candidate-n1-n1/watchdog/watchdog-result.json": "b2189d9730f997babc9caf10f1e7cfad3300c160fb24d20d9eae1b147989cb80",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200240-candidate-n1-n1/watchdog/resource-samples.jsonl": "530ca16c5e14ac35c9f7b6833ebcfec25cc4eb24f7649c08ae7f6078c82808af",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200264-candidate-n2-n2/first-fixed_cam.png": "5c81c4602162a318b4bd28202d319adb96ca21c10beddc5dfd662a48610c43fc",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200264-candidate-n2-n2/report.json": "05ed76819e287ab5d4322b1f29819410a3977f7f0a1b85da5d4a8c5caa6105d0",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200264-candidate-n2-n2/progress.jsonl": "f0a5fb379bd2af276b3b03e1e2bca0df84d7489165d7842cb1396bbd0ce41ca5",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200264-candidate-n2-n2/first-wrist_cam.png": "6fb2f6b8f52bb20d3ee05ad9ca764614950043f49d41443dc4e36bdd6c7c5aaf",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200264-candidate-n2-n2/watchdog/watchdog-result.json": "c3c880cbf0094e5c14df3dc3b2a3759afce85e6335b22e8392b4532df2fcb604",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/200264-candidate-n2-n2/watchdog/resource-samples.jsonl": "95d5c4fefd7a3952f08c54af52f96ce5b337d937b97d465c8560dfeb5430100f",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/baseline-protocol.json": "6050117e168a48f4d9b9a86e0983956121f0e7e3457f09fc409e85ed402983f8",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/candidate-protocol.json": "933c3cf1185117e4784fc897e1aaac86ab2abd40e3cdfc3beed4ae8a8d868052",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/cpu-baseline.log": "ea656d5dae5fd65f58da59d2aa5e226e354707eb5b7116dcc48e30a0337b2630",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/rotation-reset-validation-20261208/cpu-candidate.log": "55acadf0454ddcc94b077c0c2c736842df089ee096c225ff97919952791f409d",
+    "/shared/home/jianzhongchen/Projects/ReflexBench/scripts/pi05/diagnostics/validate_rotation_reset.py": "a9836f8d456138dc49fb95980dc0518c70c4a16326e837695923e48fc3c94db8"
+  },
+  "limitations": [
+    "Diagnostic process explicitly exits after both env.close and app.close return; the separately observed interpreter-finalization SIGSEGV is not claimed fixed.",
+    "Reset determinism fix does not establish the cause of earlier native step stalls."
+  ]
+}

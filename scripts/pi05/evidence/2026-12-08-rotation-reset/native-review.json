@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "reviewer": "independent-agent/libero_final_verify",
+  "validation_sha256": "e4836aa0388a76a31da071c6741939e422542c5b13d8bc1a1375a6bfeac311bf",
+  "candidate_protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+  "review_scope": "Native reset fix and frozen diagnostic evidence; no formal-result acceptance implied",
+  "verification": {
+    "validator_recomputed_equals_saved": true,
+    "artifact_sha256_verified": 24,
+    "actual_bare_and_instrumented_states_recompared": true,
+    "first_and_four_bare_cases_nonpeg_fields_unchanged": true,
+    "candidate_all_recorded_peg_max_abs_error_zero": true,
+    "partial_environment_1_isolated": true,
+    "candidate_cpu_tests_passed": 3,
+    "baseline_job": "200235",
+    "candidate_jobs": [
+      "200240",
+      "200264"
+    ],
+    "same_probe_sha256": {
+      "rotation_reset_probe.py": "cc16d0f609c27f8622f04f16927437fc1af2c3ceac4cbfa50fda19676b17cb3e",
+      "rotation_reset_probe.sbatch": "2804390afe8fc0e66cb0837acbbdc2c9ae007c80c54813e01e6be7d229dfaea2"
+    }
+  },
+  "findings": [],
+  "limitations": [
+    "Diagnostic process explicitly exits after both env.close and app.close return; the separately observed interpreter-finalization SIGSEGV is not claimed fixed.",
+    "Reset determinism fix does not establish the cause of earlier native step stalls."
+  ]
+}

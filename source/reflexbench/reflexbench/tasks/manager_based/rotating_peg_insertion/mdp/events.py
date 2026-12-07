@@ -141,6 +141,10 @@ def reset_peg_to_gripper(
     peg: RigidObject = env.scene[asset_cfg.name]
     ee_frame: FrameTransformer = env.scene[ee_frame_cfg.name]
 
+    # Reset joint writes precede the environment's forward pass. Refresh FK and
+    # this sensor before placing the peg, without advancing physics or time.
+    env.sim.forward()
+    ee_frame.reset(env_ids)
     ee_pos_w = ee_frame.data.target_pos_w[env_ids, 0, :]
 
     root_state = peg.data.default_root_state.clone()[env_ids]
