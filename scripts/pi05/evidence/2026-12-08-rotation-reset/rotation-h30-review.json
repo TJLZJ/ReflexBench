@@ -1,0 +1,1122 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "reviewer": "independent-agent/libero_final_verify",
+  "reviewed_at_utc": "2026-12-07T18:26:18.092431+00:00",
+  "scope": "Complete rotating H30 model only, not final 15-model benchmark acceptance",
+  "contract_id": "bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f",
+  "contract_sha256": "e4f0f7e8920647f1fdfff132ba2fa8653fab211de0ee27549f945fc9e3269f48",
+  "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+  "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+  "training_step": 1000,
+  "model_key": "rotating_peg_insertion:h30",
+  "cells": 27,
+  "episodes": 1350,
+  "conditions": 9,
+  "files_verified": 1458,
+  "cell_reviews": [
+    {
+      "index": 423,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_423-rotating_peg_insertion-sync-e3-seed10000/results.json",
+      "result_sha256": "3ddba72fe41f60bd365d0a4ffe269f359424fd5a711f8387d6a19770779abe90",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "1231802fbc2b3953899f5a220d57bfd81f0a32b4c748c1dff41dc62a65cec8d8"
+    },
+    {
+      "index": 424,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_424-rotating_peg_insertion-sync-e3-seed20000/results.json",
+      "result_sha256": "91452d53f167170a4f60938cb06b27a9628622a38a119356915acd1df2cc5ad6",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "528c27e93e837aaa1b6aaba045a80d9976eee586dcebc9a5f9a8ee2586e7a1b9"
+    },
+    {
+      "index": 425,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_425-rotating_peg_insertion-sync-e3-seed30000/results.json",
+      "result_sha256": "3c7bb01ec08b12c4d30c4ff4394e94c09dceb1008f2b3c312b8fc9d5e6f84f40",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "3d24d03eac8126ecd42ba4a271979a6eaa4306184dea0c74911a056c894ee80c"
+    },
+    {
+      "index": 426,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_426-rotating_peg_insertion-async-e3-seed10000/results.json",
+      "result_sha256": "10b0a443b78ed79b4c19721cd8bf9bd82a1d28706f7f1478053873f9dd7ddc16",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "40262cea5c68b026ea0369c930394fc1816db9396ae902b292ad106ede03ef11"
+    },
+    {
+      "index": 427,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_427-rotating_peg_insertion-async-e3-seed20000/results.json",
+      "result_sha256": "b9700843d113965e1abc3f3a7e8e49e04a473a39bc64889e686be18964cd82d2",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "d10145a748cfe35136f37bd1214dd7b453eb953cd02d7b29a6d89f09f7a7da95"
+    },
+    {
+      "index": 428,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_428-rotating_peg_insertion-async-e3-seed30000/results.json",
+      "result_sha256": "6377b5bdb78b591145a8bc8e0635838d35d5cf9193a259cd7e56773da2e42305",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "5dd9d4e3f470bacf0d44c7ca05ac200527b51b36591374c70bf95eca522e1561"
+    },
+    {
+      "index": 429,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_429-rotating_peg_insertion-rtc-e3-seed10000/results.json",
+      "result_sha256": "6d6c48383b637c8aa68484984c136d82c6a224d11c8cc08497011f080c819187",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "09c59564a3ffe9127cc9c3aee4038a85be77047447aa704b6c81188178660c2f"
+    },
+    {
+      "index": 430,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_430-rotating_peg_insertion-rtc-e3-seed20000/results.json",
+      "result_sha256": "f2417f6e5284c6830254ab45927076a269c695a61f0b1221d94bb5059cac6ea9",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "40c864fd488e2c1bf601c6feb5b735f7f9deaaa386a1d9e3ec8c5bdb0382f984"
+    },
+    {
+      "index": 431,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_431-rotating_peg_insertion-rtc-e3-seed30000/results.json",
+      "result_sha256": "211b5b54ad53d1de5405bac2d02c61e267acc7850985657d009841ba2b299e8e",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "f9196eefeb4d8af91d84b7e4deda8df1bec2bee0be6898c3ddb1c1d248999ef3"
+    },
+    {
+      "index": 432,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_432-rotating_peg_insertion-sync-e10-seed10000/results.json",
+      "result_sha256": "c36900196a55d2c7f78aa97c4f286169c2ba9984f4ccb6d1cf98352ab73911e4",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "a30ec497d6a5a99a9d3659391acceec415238205663d4aad040698081e5e9056"
+    },
+    {
+      "index": 433,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_433-rotating_peg_insertion-sync-e10-seed20000/results.json",
+      "result_sha256": "d931803f5f46c769d5ae51002b3b93ce6187ac87e4c895bb400a28e38cee84c4",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "9264a56b6b4817b784677336f7497428a91edda904ab2cf200f577410814a043"
+    },
+    {
+      "index": 434,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_434-rotating_peg_insertion-sync-e10-seed30000/results.json",
+      "result_sha256": "cf20a8ab95565e48bd803f3a9737485de02369929d9254b0d3235d81b644b850",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "6ed1605a2ba844dfc2d1763eae8ce3f4ac516043c0bdffc6945ccda0676d6849"
+    },
+    {
+      "index": 435,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_435-rotating_peg_insertion-async-e10-seed10000/results.json",
+      "result_sha256": "25bc665863cf2a11fd9ea270c7c81e1fe149b5a981340bc131dbd7b49ce1b3fb",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "fcb41afc70464c152bee0d8094e4abf3335729e55750962decf56213d31b5688"
+    },
+    {
+      "index": 436,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_436-rotating_peg_insertion-async-e10-seed20000/results.json",
+      "result_sha256": "1ba3fc23d60a64f62dbcc9f373ac03de595e9d846f746a9b335be6ef22180835",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "a7f180d65476f1ebfa7f4d5c482124b545c7294d4d09f6f016b9640be12a6756"
+    },
+    {
+      "index": 437,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_437-rotating_peg_insertion-async-e10-seed30000/results.json",
+      "result_sha256": "389c22fb81cd4a37e05de928619401d69a835d5a47a72467d6d6064d8ad6ebdb",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "b590ce249e1d9fd4ce4095c08dda7ac5da62067c1fb2de26091baef618acb109"
+    },
+    {
+      "index": 438,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_438-rotating_peg_insertion-rtc-e10-seed10000/results.json",
+      "result_sha256": "102a52aa60dffdd5e3a5ad02686c2d57e65498586fe22b8f5423776f14ad8a25",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "9b015aeb8a0613c9cd4ac3966d9029ae9f1665057093ad4687d36b5085f5ee3a"
+    },
+    {
+      "index": 439,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_439-rotating_peg_insertion-rtc-e10-seed20000/results.json",
+      "result_sha256": "fc37a57e879c39c6a12ae623e446327a92dd848c66518dfc53fb91ffd0df6c2d",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "49207f045e5b509e9fb4380450eb09ad4daaa05b5464ef49e5d92499dac1a631"
+    },
+    {
+      "index": 440,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_440-rotating_peg_insertion-rtc-e10-seed30000/results.json",
+      "result_sha256": "c64b5fa2c0830aec8e1ebd57b6da3afaf6bbbe8ac0d743c0a2f8718fd2346d5e",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "fbe8d0af3596945f6288310f60cf36c9cdb474680620ffec68663aeb7b10bab7"
+    },
+    {
+      "index": 441,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_441-rotating_peg_insertion-sync-e30-seed10000/results.json",
+      "result_sha256": "d6d4ca519cfde181b16662d59871c5f8f9705fb34d4cf044673fec9e8ff0d4ef",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "93cc1cc80c25141b539e9d1cff844b8a60294f258a4466226f9051f1d8322a4b"
+    },
+    {
+      "index": 442,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_442-rotating_peg_insertion-sync-e30-seed20000/results.json",
+      "result_sha256": "69b67977992bd1ae1c7916affa324b91d1981ba34a26d9101591d6a770ed0750",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "bd65b9402a649b4505280f5103bfc2e354879f7d340dc809096efc3af58d0f9a"
+    },
+    {
+      "index": 443,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_443-rotating_peg_insertion-sync-e30-seed30000/results.json",
+      "result_sha256": "8328ecfef2a843f03c9325eff76d8ee5881be3b56e4c31e5486f5b3b720cbf8a",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "f348d562cd98ee5d3384a14de70a01a779adabd1a061c0232a323e66dfd45194"
+    },
+    {
+      "index": 444,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_444-rotating_peg_insertion-async-e30-seed10000/results.json",
+      "result_sha256": "e6719600020b0332e16783c147befe12f806191e95c49b92677bb2e5e24af496",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "9080446e94bdb5ea1027beb152b53c812d656c511a319e59ebbf3dcb546a0de9"
+    },
+    {
+      "index": 445,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_445-rotating_peg_insertion-async-e30-seed20000/results.json",
+      "result_sha256": "de14bebf3116a684bc2fabac5bf2a4ac227a3ae9eae58f02b80e10926abb6050",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "f33db3ca4149c2747bdaa03929aea25cab2f37558bf8e1bda73f700e511b369a"
+    },
+    {
+      "index": 446,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_446-rotating_peg_insertion-async-e30-seed30000/results.json",
+      "result_sha256": "661e26ac75c48b66324db4325d1f3eb2bd392f87cfb1020431e2add8e067f9ea",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "c453c49f09b0852b55891c9e71983814dbbc6de8ef3248c5103ee98bdff7e45a"
+    },
+    {
+      "index": 447,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_447-rotating_peg_insertion-rtc-e30-seed10000/results.json",
+      "result_sha256": "05698dab5dde577e9ba11a5fb733103e5463312701aae335dbc166b8dfa2df36",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "dc6f5d26d4754653e594e1145879f3c195bf596d048628a769ef1b5298394086"
+    },
+    {
+      "index": 448,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_448-rotating_peg_insertion-rtc-e30-seed20000/results.json",
+      "result_sha256": "ea68b6243e7ea0019d231c16196ab7f22b0bc8a7ddafac50ec128fd4936deb1e",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "583c8933e49ea30007c5c0adc8ac1c1827be23e234788798b78236f0d7a273de"
+    },
+    {
+      "index": 449,
+      "job_id": 200533,
+      "result": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/200533_449-rotating_peg_insertion-rtc-e30-seed30000/results.json",
+      "result_sha256": "4ec3e0385f4c759101eecd6168b6122b2a9aaf48bb7003a2f2f2bf18fb00e66c",
+      "artifact_count": 54,
+      "artifact_manifest_sha256": "04e6013ae05d60f65dc3f3142318d55e5f156b8dfbd61b521790465b472635d1"
+    }
+  ],
+  "initial_pairing": {
+    "distinct_episode_seeds": 150,
+    "conditions_per_seed": 9,
+    "full_records_exactly_equal": true,
+    "total_records_compared": 1350
+  },
+  "summary_recomputation": {
+    "source": "Raw per-episode data; independent standard-library statistics and linear p90",
+    "matched_controller_rows": true,
+    "reference_summary_sha256_at_review": "d3b9529f9df03352f77aeb70fb6ad2764e284f15328709a317f3924496c2f41e",
+    "rows": [
+      {
+        "task": "RotatingPegInsertion-Franka-DataCollection-v0",
+        "H": 30,
+        "E": 3,
+        "mode": "async",
+        "episodes": 150,
+        "successes": 79,
+        "success_rate": 0.5266666666666666,
+        "failures": 71,
+        "timeouts": 71,
+        "wilson95": [
+          0.44710055355423833,
+          0.6049010334127976
+        ],
+        "success_length": {
+          "mean": 53.59493670886076,
+          "median": 53,
+          "p90": 69.4
+        },
+        "success_time_s": {
+          "mean": 2.14379746835443,
+          "median": 2.12,
+          "p90": 2.7760000000000002
+        },
+        "per_eval_seed": [
+          {
+            "seed": 10000,
+            "episodes": 50,
+            "successes": 28,
+            "success_rate": 0.56,
+            "failures": 22,
+            "timeouts": 22,
+            "wilson95": [
+              0.4230602802165686,
+              0.6883780078874284
+            ],
+            "success_length": {
+              "mean": 54.07142857142857,
+              "median": 54.5,
+              "p90": 67.0
+            },
+            "success_time_s": {
+              "mean": 2.162857142857143,
+              "median": 2.18,
+              "p90": 2.68
+            }
+          },
+          {
+            "seed": 20000,
+            "episodes": 50,
+            "successes": 24,
+            "success_rate": 0.48,
+            "failures": 26,
+            "timeouts": 26,
+            "wilson95": [
+              0.34797135286578046,
+              0.6148825510995539
+            ],
+            "success_length": {
+              "mean": 53.708333333333336,
+              "median": 50.0,
+              "p90": 72.5
+            },
+            "success_time_s": {
+              "mean": 2.1483333333333334,
+              "median": 2.0,
+              "p90": 2.9
+            }
+          },
+          {
+            "seed": 30000,
+            "episodes": 50,
+            "successes": 27,
+            "success_rate": 0.54,
+            "failures": 23,
+            "timeouts": 23,
+            "wilson95": [
+              0.4039887139915748,
+              0.6703034780777566
+            ],
+            "success_length": {
+              "mean": 53,
+              "median": 53,
+              "p90": 70.60000000000001
+            },
+            "success_time_s": {
+              "mean": 2.12,
+              "median": 2.12,
+              "p90": 2.8240000000000003
+            }
+          }
+        ],
+        "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+        "training_step": 1000,
+        "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09"
+      },
+      {
+        "task": "RotatingPegInsertion-Franka-DataCollection-v0",
+        "H": 30,
+        "E": 3,
+        "mode": "rtc",
+        "episodes": 150,
+        "successes": 68,
+        "success_rate": 0.4533333333333333,
+        "failures": 82,
+        "timeouts": 82,
+        "wilson95": [
+          0.375824986079277,
+          0.5331722367284102
+        ],
+        "success_length": {
+          "mean": 50.85294117647059,
+          "median": 49.5,
+          "p90": 66.0
+        },
+        "success_time_s": {
+          "mean": 2.0341176470588236,
+          "median": 1.98,
+          "p90": 2.64
+        },
+        "per_eval_seed": [
+          {
+            "seed": 10000,
+            "episodes": 50,
+            "successes": 25,
+            "success_rate": 0.5,
+            "failures": 25,
+            "timeouts": 25,
+            "wilson95": [
+              0.3664451431682858,
+              0.6335548568317142
+            ],
+            "success_length": {
+              "mean": 52.12,
+              "median": 52,
+              "p90": 65.6
+            },
+            "success_time_s": {
+              "mean": 2.0848,
+              "median": 2.08,
+              "p90": 2.6239999999999997
+            }
+          },
+          {
+            "seed": 20000,
+            "episodes": 50,
+            "successes": 18,
+            "success_rate": 0.36,
+            "failures": 32,
+            "timeouts": 32,
+            "wilson95": [
+              0.24138749651846741,
+              0.49858983123887307
+            ],
+            "success_length": {
+              "mean": 49.333333333333336,
+              "median": 47.5,
+              "p90": 63.5
+            },
+            "success_time_s": {
+              "mean": 1.9733333333333334,
+              "median": 1.9,
+              "p90": 2.54
+            }
+          },
+          {
+            "seed": 30000,
+            "episodes": 50,
+            "successes": 25,
+            "success_rate": 0.5,
+            "failures": 25,
+            "timeouts": 25,
+            "wilson95": [
+              0.3664451431682858,
+              0.6335548568317142
+            ],
+            "success_length": {
+              "mean": 50.68,
+              "median": 49,
+              "p90": 64.4
+            },
+            "success_time_s": {
+              "mean": 2.0272,
+              "median": 1.96,
+              "p90": 2.576
+            }
+          }
+        ],
+        "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+        "training_step": 1000,
+        "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09"
+      },
+      {
+        "task": "RotatingPegInsertion-Franka-DataCollection-v0",
+        "H": 30,
+        "E": 3,
+        "mode": "sync",
+        "episodes": 150,
+        "successes": 13,
+        "success_rate": 0.08666666666666667,
+        "failures": 137,
+        "timeouts": 137,
+        "wilson95": [
+          0.051347178274724174,
+          0.14262822373621914
+        ],
+        "success_length": {
+          "mean": 70.23076923076923,
+          "median": 69,
+          "p90": 74.0
+        },
+        "success_time_s": {
+          "mean": 2.809230769230769,
+          "median": 2.76,
+          "p90": 2.96
+        },
+        "per_eval_seed": [
+          {
+            "seed": 10000,
+            "episodes": 50,
+            "successes": 7,
+            "success_rate": 0.14,
+            "failures": 43,
+            "timeouts": 43,
+            "wilson95": [
+              0.06950833427016294,
+              0.2618619371058554
+            ],
+            "success_length": {
+              "mean": 69.85714285714286,
+              "median": 69,
+              "p90": 73.4
+            },
+            "success_time_s": {
+              "mean": 2.7942857142857145,
+              "median": 2.76,
+              "p90": 2.9360000000000004
+            }
+          },
+          {
+            "seed": 20000,
+            "episodes": 50,
+            "successes": 3,
+            "success_rate": 0.06,
+            "failures": 47,
+            "timeouts": 47,
+            "wilson95": [
+              0.02061497034897397,
+              0.16217091688838173
+            ],
+            "success_length": {
+              "mean": 70.66666666666667,
+              "median": 70,
+              "p90": 73.2
+            },
+            "success_time_s": {
+              "mean": 2.8266666666666667,
+              "median": 2.8,
+              "p90": 2.928
+            }
+          },
+          {
+            "seed": 30000,
+            "episodes": 50,
+            "successes": 3,
+            "success_rate": 0.06,
+            "failures": 47,
+            "timeouts": 47,
+            "wilson95": [
+              0.02061497034897397,
+              0.16217091688838173
+            ],
+            "success_length": {
+              "mean": 70.66666666666667,
+              "median": 69,
+              "p90": 73.0
+            },
+            "success_time_s": {
+              "mean": 2.8266666666666667,
+              "median": 2.76,
+              "p90": 2.92
+            }
+          }
+        ],
+        "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+        "training_step": 1000,
+        "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09"
+      },
+      {
+        "task": "RotatingPegInsertion-Franka-DataCollection-v0",
+        "H": 30,
+        "E": 10,
+        "mode": "async",
+        "episodes": 150,
+        "successes": 68,
+        "success_rate": 0.4533333333333333,
+        "failures": 82,
+        "timeouts": 82,
+        "wilson95": [
+          0.375824986079277,
+          0.5331722367284102
+        ],
+        "success_length": {
+          "mean": 52.411764705882355,
+          "median": 54.0,
+          "p90": 69.0
+        },
+        "success_time_s": {
+          "mean": 2.0964705882352943,
+          "median": 2.16,
+          "p90": 2.76
+        },
+        "per_eval_seed": [
+          {
+            "seed": 10000,
+            "episodes": 50,
+            "successes": 21,
+            "success_rate": 0.42,
+            "failures": 29,
+            "timeouts": 29,
+            "wilson95": [
+              0.2937500335471198,
+              0.5576655823142176
+            ],
+            "success_length": {
+              "mean": 54.61904761904762,
+              "median": 56,
+              "p90": 67.0
+            },
+            "success_time_s": {
+              "mean": 2.184761904761905,
+              "median": 2.24,
+              "p90": 2.68
+            }
+          },
+          {
+            "seed": 20000,
+            "episodes": 50,
+            "successes": 19,
+            "success_rate": 0.38,
+            "failures": 31,
+            "timeouts": 31,
+            "wilson95": [
+              0.2586278931019359,
+              0.5184955306900703
+            ],
+            "success_length": {
+              "mean": 55.05263157894737,
+              "median": 55,
+              "p90": 71.0
+            },
+            "success_time_s": {
+              "mean": 2.202105263157895,
+              "median": 2.2,
+              "p90": 2.84
+            }
+          },
+          {
+            "seed": 30000,
+            "episodes": 50,
+            "successes": 28,
+            "success_rate": 0.56,
+            "failures": 22,
+            "timeouts": 22,
+            "wilson95": [
+              0.4230602802165686,
+              0.6883780078874284
+            ],
+            "success_length": {
+              "mean": 48.964285714285715,
+              "median": 49.0,
+              "p90": 66.2
+            },
+            "success_time_s": {
+              "mean": 1.9585714285714286,
+              "median": 1.96,
+              "p90": 2.648
+            }
+          }
+        ],
+        "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+        "training_step": 1000,
+        "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09"
+      },
+      {
+        "task": "RotatingPegInsertion-Franka-DataCollection-v0",
+        "H": 30,
+        "E": 10,
+        "mode": "rtc",
+        "episodes": 150,
+        "successes": 66,
+        "success_rate": 0.44,
+        "failures": 84,
+        "timeouts": 84,
+        "wilson95": [
+          0.3630449619604422,
+          0.519951467363727
+        ],
+        "success_length": {
+          "mean": 51.803030303030305,
+          "median": 52.5,
+          "p90": 65.5
+        },
+        "success_time_s": {
+          "mean": 2.0721212121212123,
+          "median": 2.1,
+          "p90": 2.62
+        },
+        "per_eval_seed": [
+          {
+            "seed": 10000,
+            "episodes": 50,
+            "successes": 18,
+            "success_rate": 0.36,
+            "failures": 32,
+            "timeouts": 32,
+            "wilson95": [
+              0.24138749651846741,
+              0.49858983123887307
+            ],
+            "success_length": {
+              "mean": 55.111111111111114,
+              "median": 55.5,
+              "p90": 69.0
+            },
+            "success_time_s": {
+              "mean": 2.2044444444444444,
+              "median": 2.22,
+              "p90": 2.76
+            }
+          },
+          {
+            "seed": 20000,
+            "episodes": 50,
+            "successes": 24,
+            "success_rate": 0.48,
+            "failures": 26,
+            "timeouts": 26,
+            "wilson95": [
+              0.34797135286578046,
+              0.6148825510995539
+            ],
+            "success_length": {
+              "mean": 51.375,
+              "median": 52.0,
+              "p90": 61.8
+            },
+            "success_time_s": {
+              "mean": 2.055,
+              "median": 2.08,
+              "p90": 2.472
+            }
+          },
+          {
+            "seed": 30000,
+            "episodes": 50,
+            "successes": 24,
+            "success_rate": 0.48,
+            "failures": 26,
+            "timeouts": 26,
+            "wilson95": [
+              0.34797135286578046,
+              0.6148825510995539
+            ],
+            "success_length": {
+              "mean": 49.75,
+              "median": 49.5,
+              "p90": 62.7
+            },
+            "success_time_s": {
+              "mean": 1.99,
+              "median": 1.98,
+              "p90": 2.508
+            }
+          }
+        ],
+        "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+        "training_step": 1000,
+        "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09"
+      },
+      {
+        "task": "RotatingPegInsertion-Franka-DataCollection-v0",
+        "H": 30,
+        "E": 10,
+        "mode": "sync",
+        "episodes": 150,
+        "successes": 43,
+        "success_rate": 0.2866666666666667,
+        "failures": 107,
+        "timeouts": 107,
+        "wilson95": [
+          0.22033812687205268,
+          0.36364917739166003
+        ],
+        "success_length": {
+          "mean": 57.76744186046512,
+          "median": 56,
+          "p90": 73.80000000000001
+        },
+        "success_time_s": {
+          "mean": 2.3106976744186047,
+          "median": 2.24,
+          "p90": 2.9520000000000004
+        },
+        "per_eval_seed": [
+          {
+            "seed": 10000,
+            "episodes": 50,
+            "successes": 14,
+            "success_rate": 0.28,
+            "failures": 36,
+            "timeouts": 36,
+            "wilson95": [
+              0.17474170665911232,
+              0.4166512369595657
+            ],
+            "success_length": {
+              "mean": 58.07142857142857,
+              "median": 55.5,
+              "p90": 66.0
+            },
+            "success_time_s": {
+              "mean": 2.322857142857143,
+              "median": 2.22,
+              "p90": 2.64
+            }
+          },
+          {
+            "seed": 20000,
+            "episodes": 50,
+            "successes": 16,
+            "success_rate": 0.32,
+            "failures": 34,
+            "timeouts": 34,
+            "wilson95": [
+              0.20758216260656848,
+              0.45810297308144077
+            ],
+            "success_length": {
+              "mean": 57.9375,
+              "median": 56.0,
+              "p90": 73.5
+            },
+            "success_time_s": {
+              "mean": 2.3175,
+              "median": 2.24,
+              "p90": 2.94
+            }
+          },
+          {
+            "seed": 30000,
+            "episodes": 50,
+            "successes": 13,
+            "success_rate": 0.26,
+            "failures": 37,
+            "timeouts": 37,
+            "wilson95": [
+              0.15871527493552393,
+              0.39553157264848837
+            ],
+            "success_length": {
+              "mean": 57.23076923076923,
+              "median": 57,
+              "p90": 73.6
+            },
+            "success_time_s": {
+              "mean": 2.289230769230769,
+              "median": 2.28,
+              "p90": 2.944
+            }
+          }
+        ],
+        "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+        "training_step": 1000,
+        "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09"
+      },
+      {
+        "task": "RotatingPegInsertion-Franka-DataCollection-v0",
+        "H": 30,
+        "E": 30,
+        "mode": "async",
+        "episodes": 150,
+        "successes": 64,
+        "success_rate": 0.4266666666666667,
+        "failures": 86,
+        "timeouts": 86,
+        "wilson95": [
+          0.3503209045656491,
+          0.5066747312750022
+        ],
+        "success_length": {
+          "mean": 58.171875,
+          "median": 61.0,
+          "p90": 72.0
+        },
+        "success_time_s": {
+          "mean": 2.326875,
+          "median": 2.44,
+          "p90": 2.88
+        },
+        "per_eval_seed": [
+          {
+            "seed": 10000,
+            "episodes": 50,
+            "successes": 19,
+            "success_rate": 0.38,
+            "failures": 31,
+            "timeouts": 31,
+            "wilson95": [
+              0.2586278931019359,
+              0.5184955306900703
+            ],
+            "success_length": {
+              "mean": 55.421052631578945,
+              "median": 55,
+              "p90": 69.2
+            },
+            "success_time_s": {
+              "mean": 2.216842105263158,
+              "median": 2.2,
+              "p90": 2.7680000000000002
+            }
+          },
+          {
+            "seed": 20000,
+            "episodes": 50,
+            "successes": 24,
+            "success_rate": 0.48,
+            "failures": 26,
+            "timeouts": 26,
+            "wilson95": [
+              0.34797135286578046,
+              0.6148825510995539
+            ],
+            "success_length": {
+              "mean": 57.5,
+              "median": 58.5,
+              "p90": 72.7
+            },
+            "success_time_s": {
+              "mean": 2.3,
+              "median": 2.34,
+              "p90": 2.908
+            }
+          },
+          {
+            "seed": 30000,
+            "episodes": 50,
+            "successes": 21,
+            "success_rate": 0.42,
+            "failures": 29,
+            "timeouts": 29,
+            "wilson95": [
+              0.2937500335471198,
+              0.5576655823142176
+            ],
+            "success_length": {
+              "mean": 61.42857142857143,
+              "median": 66,
+              "p90": 73.0
+            },
+            "success_time_s": {
+              "mean": 2.4571428571428573,
+              "median": 2.64,
+              "p90": 2.92
+            }
+          }
+        ],
+        "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+        "training_step": 1000,
+        "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09"
+      },
+      {
+        "task": "RotatingPegInsertion-Franka-DataCollection-v0",
+        "H": 30,
+        "E": 30,
+        "mode": "rtc",
+        "episodes": 150,
+        "successes": 65,
+        "success_rate": 0.43333333333333335,
+        "failures": 85,
+        "timeouts": 85,
+        "wilson95": [
+          0.35667590320996057,
+          0.5133201293724496
+        ],
+        "success_length": {
+          "mean": 57.753846153846155,
+          "median": 60,
+          "p90": 73.0
+        },
+        "success_time_s": {
+          "mean": 2.3101538461538462,
+          "median": 2.4,
+          "p90": 2.92
+        },
+        "per_eval_seed": [
+          {
+            "seed": 10000,
+            "episodes": 50,
+            "successes": 20,
+            "success_rate": 0.4,
+            "failures": 30,
+            "timeouts": 30,
+            "wilson95": [
+              0.27608389730256544,
+              0.5381856225241064
+            ],
+            "success_length": {
+              "mean": 55.35,
+              "median": 56.0,
+              "p90": 69.0
+            },
+            "success_time_s": {
+              "mean": 2.214,
+              "median": 2.24,
+              "p90": 2.76
+            }
+          },
+          {
+            "seed": 20000,
+            "episodes": 50,
+            "successes": 24,
+            "success_rate": 0.48,
+            "failures": 26,
+            "timeouts": 26,
+            "wilson95": [
+              0.34797135286578046,
+              0.6148825510995539
+            ],
+            "success_length": {
+              "mean": 57.875,
+              "median": 60.0,
+              "p90": 73.7
+            },
+            "success_time_s": {
+              "mean": 2.315,
+              "median": 2.4,
+              "p90": 2.948
+            }
+          },
+          {
+            "seed": 30000,
+            "episodes": 50,
+            "successes": 21,
+            "success_rate": 0.42,
+            "failures": 29,
+            "timeouts": 29,
+            "wilson95": [
+              0.2937500335471198,
+              0.5576655823142176
+            ],
+            "success_length": {
+              "mean": 59.904761904761905,
+              "median": 64,
+              "p90": 74.0
+            },
+            "success_time_s": {
+              "mean": 2.396190476190476,
+              "median": 2.56,
+              "p90": 2.96
+            }
+          }
+        ],
+        "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+        "training_step": 1000,
+        "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09"
+      },
+      {
+        "task": "RotatingPegInsertion-Franka-DataCollection-v0",
+        "H": 30,
+        "E": 30,
+        "mode": "sync",
+        "episodes": 150,
+        "successes": 55,
+        "success_rate": 0.36666666666666664,
+        "failures": 95,
+        "timeouts": 95,
+        "wilson95": [
+          0.2937744456533283,
+          0.44621761951149214
+        ],
+        "success_length": {
+          "mean": 59.45454545454545,
+          "median": 61,
+          "p90": 72.80000000000001
+        },
+        "success_time_s": {
+          "mean": 2.378181818181818,
+          "median": 2.44,
+          "p90": 2.9120000000000004
+        },
+        "per_eval_seed": [
+          {
+            "seed": 10000,
+            "episodes": 50,
+            "successes": 19,
+            "success_rate": 0.38,
+            "failures": 31,
+            "timeouts": 31,
+            "wilson95": [
+              0.2586278931019359,
+              0.5184955306900703
+            ],
+            "success_length": {
+              "mean": 57.63157894736842,
+              "median": 59,
+              "p90": 69.2
+            },
+            "success_time_s": {
+              "mean": 2.305263157894737,
+              "median": 2.36,
+              "p90": 2.7680000000000002
+            }
+          },
+          {
+            "seed": 20000,
+            "episodes": 50,
+            "successes": 17,
+            "success_rate": 0.34,
+            "failures": 33,
+            "timeouts": 33,
+            "wilson95": [
+              0.2243694922250009,
+              0.478461739497674
+            ],
+            "success_length": {
+              "mean": 59.705882352941174,
+              "median": 60,
+              "p90": 74.0
+            },
+            "success_time_s": {
+              "mean": 2.388235294117647,
+              "median": 2.4,
+              "p90": 2.96
+            }
+          },
+          {
+            "seed": 30000,
+            "episodes": 50,
+            "successes": 19,
+            "success_rate": 0.38,
+            "failures": 31,
+            "timeouts": 31,
+            "wilson95": [
+              0.2586278931019359,
+              0.5184955306900703
+            ],
+            "success_length": {
+              "mean": 61.05263157894737,
+              "median": 63,
+              "p90": 74.2
+            },
+            "success_time_s": {
+              "mean": 2.442105263157895,
+              "median": 2.52,
+              "p90": 2.968
+            }
+          }
+        ],
+        "checkpoint_id": "b7b74b6538b86d920899056d23260a563378fe8388ccf1521920c18d27e8cc03",
+        "training_step": 1000,
+        "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09"
+      }
+    ]
+  },
+  "controller_at_review": {
+    "status": "evaluating",
+    "aggregated_models": 11,
+    "aggregated_episodes": 15750
+  },
+  "limitations": [
+    "No final-acceptance.json is created; remaining models require subsequent acceptance",
+    "Video files were counted and hashed, not fully decoded",
+    "Old ten model artifacts were not reread in this incremental review"
+  ]
+}
