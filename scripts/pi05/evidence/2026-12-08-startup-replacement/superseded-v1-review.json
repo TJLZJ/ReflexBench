@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "Independent review of the sealed cell454 startup-replacement supplement; not H50 or final evaluation acceptance",
+  "reviewer": "libero_final_verify",
+  "time": 1796676038.915007,
+  "profile_sha256": "06a95e96c71183c7dbd359cc2d2eed462364fcffd76556b58709ac7573a15f64",
+  "profile_id": "2b96af1f859aa2ef248d016d158737db32067f44e89157c87bd810206aa2c96e",
+  "wrapper_sha256": "fd384291dfe9db582584f75c1c9493828cf111c0eb77d521b8fc2b896bc64ad6",
+  "contract_id": "bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f",
+  "contract_sha256": "e4f0f7e8920647f1fdfff132ba2fa8653fab211de0ee27549f945fc9e3269f48",
+  "tests": {
+    "count": 11,
+    "result": "passed",
+    "platform": "4090-40ka Linux CPU",
+    "elapsed_seconds": 0.026,
+    "test_source_sha256": "cdaa376c36d5f3fdcf5bd1e0e3ef475f9ed12ea0296e7c3bb0d3467e04d7a0e5",
+    "independently_observed_cancel_baseline": "SIGTERM during validation previously produced one submit; now validation and post-intent cancellation tests produce zero"
+  },
+  "verification": {
+    "profile_validator_passed": true,
+    "zero_start_gate_and_absence_verified": true,
+    "two_original_failures_unchanged": true,
+    "second_array_terminal": {
+      "completed": 12,
+      "failed": 1,
+      "failed_index": 454
+    },
+    "original_arrays_offqueue": true,
+    "dispatcher_lock_available": true,
+    "preserved_complete_h50_cells": 35,
+    "preserved_artifacts_sha_verified": 1890,
+    "preserved_episodes": 1750,
+    "preserved_cell_checkpoint_protocol_seed_metadata_verified": true,
+    "receipt_ingestion_unambiguous": true,
+    "extra_whack_or_replacement_submission_absent": true
+  },
+  "disclosure": {
+    "exception_index": 454,
+    "max_total_submissions": 3,
+    "max_effective_evaluation_attempts": 2,
+    "all_other_cells_max_total_submissions": 2,
+    "replacement_exclude_nodes": [
+      "node2",
+      "node4"
+    ],
+    "whack_exclude_nodes": [
+      "node4"
+    ],
+    "concurrency_limit": 4,
+    "original_contract_modified": false,
+    "original_failures_removed": false,
+    "fourth_submission_allowed": false
+  },
+  "snapshot_files_sha256": {
+    "contract.json": "e4f0f7e8920647f1fdfff132ba2fa8653fab211de0ee27549f945fc9e3269f48",
+    "recovery-state.json": "c8168fb9fe3c65d7c87c2944823dbd84008e0bf89e98193aaa6b1829eb71ab3f",
+    "accepted-routes.json": "af26ebff05365a949e9e9f19c1116be3d48ad8a17308b276c3d8ed563b0dfe9a",
+    "summary.json": "d3b9529f9df03352f77aeb70fb6ad2764e284f15328709a317f3924496c2f41e",
+    "aggregation-protocols.json": "8db7277bd0c713d1cf3fc5bc1712b856fffdc95c6445bc27a0edfc6453dd3fd1"
+  },
+  "limitations": [
+    "Approval is only for the exact sealed supplement and wrapper source hash.",
+    "A third submission is explicitly disclosed; it is not within the original two-submission budget.",
+    "The pending replacement must re-evaluate the whole cell; partial successes are not selected into the denominator.",
+    "Final independent acceptance must bind this supplement, its intent/receipt and budget report, retain both original failures, and confirm no fourth attempt."
+  ]
+}

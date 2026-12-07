@@ -1,0 +1,38 @@
+{
+  "sequence": 3,
+  "indices": [
+    454
+  ],
+  "contract_id": "bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f",
+  "job_name": "reflex-v2-bec329504191-3",
+  "placement_profile_id": "e29a345c2077a04144cd9a51b9a0453f2f2d8568829687da4d854a9c892fc7f4",
+  "placement_wrapper_sha256": "64e06f6e53b910e0ce14f32b12def437cf75147d2e3313c8689da49ca173566e",
+  "placement_exclude_nodes": [
+    "node2",
+    "node4"
+  ],
+  "command": [
+    "sbatch",
+    "--exclude=node2,node4",
+    "--parsable",
+    "--no-requeue",
+    "--job-name=reflex-v2-bec329504191-3",
+    "--comment=reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f",
+    "--export=ALL,REFLEX_EVAL_PROTOCOL_ID=36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+    "--array=454%4",
+    "/shared/home/jianzhongchen/Projects/ReflexBench/scripts/pi05/versioned_recovery_cell.sbatch",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/contract.json",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/submissions/003-intent.json"
+  ],
+  "startup_replacement_id": "e29a345c2077a04144cd9a51b9a0453f2f2d8568829687da4d854a9c892fc7f4",
+  "parent_placement_profile_id": "fa5cc6e91c5a066a694af5754f3e338d168806417c52d45f0c061ea5a1fb0163",
+  "budget_supplement": {
+    "index": 454,
+    "max_submissions": 3,
+    "max_effective_evaluations": 2
+  },
+  "recovery_supplement_id": "e29a345c2077a04144cd9a51b9a0453f2f2d8568829687da4d854a9c892fc7f4",
+  "recovery_supplement_wrapper_sha256": "64e06f6e53b910e0ce14f32b12def437cf75147d2e3313c8689da49ca173566e",
+  "recovery_supplement_sha256": "cd369526220d4cc4a6810c0d03a4fcaa3fb4b2270de6c9af9d6dd985f66dfb8f",
+  "recovery_supplement_review_sha256": "0c08af00c28b783adb1a93d1f0513405cc629cdeffd448d97eac5e0ae42eadfa"
+}

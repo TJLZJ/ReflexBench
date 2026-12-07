@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "cell": "202583_481",
+  "protocol_id": "36ff69529e7e86a161bb7150d762199ba87e8e0e63da15b64c9c01864ff7cd09",
+  "watchdog": {
+    "command": [
+      "bash",
+      "/shared/home/jianzhongchen/Projects/ReflexBench/scripts/pi05/evaluate.sbatch",
+      "/shared/public/jianzhongchen/ReflexBench/pi05/checkpoints/formal/b445972fc3e6da971a266bb7ea76210f4d703a4d5d00d91c647745c09ef7d17f",
+      "async",
+      "50",
+      "20000",
+      "50"
+    ],
+    "trace": "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_481-rotating_peg_insertion-async-e50-seed20000/results.trace.jsonl",
+    "started_at_unix": 1796671443.4506285,
+    "startup_timeout_s": 1800,
+    "stall_timeout_s": 600,
+    "pid": 3836171,
+    "status": "stalled",
+    "idle_seconds": 600.5121972910129,
+    "trace_bytes": 800707,
+    "returncode": -15,
+    "finished_at_unix": 1796672520.252043,
+    "wall_seconds": 1076.8014381220564
+  },
+  "sacct": "202583_481|FAILED|124:0|node2|00:18:04|reflex-recovery-bec3295041917778fff266e1f69438aaff469e70c108d6c08a10064861dd143f\n",
+  "last_request": {
+    "event": "request",
+    "episode_id": 20026,
+    "request_id": 45,
+    "observation_step": 0,
+    "ready_step": 2,
+    "prefix_end": 2,
+    "wall_latency_s": 0.10092595510650426,
+    "server_latency_s": 0.0956537650199607,
+    "model_s": 0.07661698700394481,
+    "preprocess_s": 0.01829231798183173
+  },
+  "last_action": {
+    "event": "action",
+    "episode_id": 20026,
+    "request_id": 45,
+    "step": 38,
+    "source": "new",
+    "time_s": 1.52,
+    "absolute_target": [
+      -0.11242052167654037,
+      -0.37602752447128296,
+      0.146467924118042,
+      -2.127143144607544,
+      0.07880254089832306,
+      1.7326728105545044,
+      0.7779187560081482,
+      0.0
+    ],
+    "env_action": [
+      0.35850560665130615,
+      0.04405021667480469,
+      0.3778962790966034,
+      -0.11875152587890625,
+      0.32929664850234985,
+      0.06637215614318848,
+      -0.025843381881713867,
+      -1.0
+    ]
+  },
+  "recorded_actions": 1646,
+  "all_recorded_action_values_finite": true,
+  "recorded_action_range": [
+    -2.426118850708008,
+    3.7482917308807373
+  ],
+  "gpu_uuid": "GPU-b0ea6d84-5129-7e49-cdc2-dd4404aba876",
+  "stall_samples": 60,
+  "gpu_memory_mib": [
+    13190
+  ],
+  "gpu_utilization_percent": {
+    "min": 1,
+    "max": 18,
+    "mean": 6.966666666666667
+  },
+  "native_error_lines": [],
+  "artifact_sha256": {
+    "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_481-rotating_peg_insertion-async-e50-seed20000/results.trace.jsonl": "88ec935172c3b80f33c27670d359010280e9784c3bda669f76d6b8a17f073223",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_481-rotating_peg_insertion-async-e50-seed20000/results.initial_states.jsonl": "02c37916eaa5938aef4c0a0ae3cde9a2e206025e76eac328561efb62bf1ca442",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_481-rotating_peg_insertion-async-e50-seed20000/watchdog/watchdog-result.json": "518669065101df43b2a834fecf41d52857c90095ebe1eaeedb6bc8688cd945ed",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_481-rotating_peg_insertion-async-e50-seed20000/watchdog/resource-samples.jsonl": "5aef8d4d9f974e7b06e63e2a5f94ea211140b4b1bb610cd3b9822aa2fdc9a9b4",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_481-rotating_peg_insertion-async-e50-seed20000/watchdog/failure-diagnostics.json": "6bbd3943d25f6d06bc7311e50284d61357bb10a5f23b3498153a5d87f403cc86",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/evaluations/202583_481-rotating_peg_insertion-async-e50-seed20000/server.log": "fc8740104af5233ea520bd6a3f2bd22e3f9f1453e06c1c5281bae2b555fd86ab",
+    "/shared/public/jianzhongchen/ReflexBench/pi05/logs/reflex-v2-bec329504191-1-202583_481.log": "533528534d27b59904add6fb2fc562f481fb7076918e0dda6e881ab2cd53a852"
+  },
+  "boundary": "Action step38 was logged after env.step and frame capture. The later _process_dones (including possible short-circuit reset) or next action/step/frame path is not instrumented sufficiently to localize the stall. Last predict completed; no second request is scheduled before E50. No native stack was available; cause is unproven."
+}

@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "tmux": "reflex-pi05-recovery-fk-v2-startup454",
+  "command": "cd /shared/home/jianzhongchen/Projects/ReflexBench && exec python3 -u scripts/pi05/startup_replacement.py --profile /shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/startup-replacement-v2/profile.json --review /shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/startup-replacement-v2/review.json --run >> /shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/controller-startup454.log 2>&1",
+  "log": "/shared/public/jianzhongchen/ReflexBench/pi05/recovery-20261208-fk-v2/controller-startup454.log",
+  "profile_id": "e29a345c2077a04144cd9a51b9a0453f2f2d8568829687da4d854a9c892fc7f4",
+  "profile_sha256": "cd369526220d4cc4a6810c0d03a4fcaa3fb4b2270de6c9af9d6dd985f66dfb8f",
+  "review_sha256": "0c08af00c28b783adb1a93d1f0513405cc629cdeffd448d97eac5e0ae42eadfa",
+  "wrapper_sha256": "64e06f6e53b910e0ce14f32b12def437cf75147d2e3313c8689da49ca173566e",
+  "at_unix": 1796676368.2980762,
+  "returncode": 0,
+  "stdout": "",
+  "stderr": "",
+  "pane": "308381 python3"
+}
